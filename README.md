@@ -273,6 +273,9 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Universal: in the "separated buttons" mode, shadows and glow of the buttons are no longer cut off at the edge of the widget
+
 ### 3.0.1 (2026-11-27)
 - Marquee widget: border radius, border and outer shadow (also usable via themes and presets), so it can look like the Universal widget
 - Universal: an empty outer shadow color now means no shadow (before, the default card shadow of MUI was shown)

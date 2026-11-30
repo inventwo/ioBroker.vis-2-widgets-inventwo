@@ -3579,11 +3579,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     style={{
                         display: 'flex',
                         height: '100%',
-                        overflow: 'auto',
+                        overflow: 'visible',
                         gap: `${this.state.rxData.btnSpacing}px`,
                         flexDirection: this.state.rxData.direction,
-                        padding: 10,
-                        margin: -10,
                     }}
                 >
                     {content}
