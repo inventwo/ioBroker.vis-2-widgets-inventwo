@@ -227,10 +227,16 @@ function ThemePreview(props: { tokens: ThemeTokens }): React.JSX.Element {
                             <LightbulbIcon fontSize="small" />
                         </Box>
                         <Box sx={{ minWidth: 0 }}>
-                            <Box sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
+                            <Box sx={{ fontSize: px(tk.fontSize), fontWeight: 600, lineHeight: tk.lineHeight }}>
                                 {t('theme_preview_title')}
                             </Box>
-                            <Box sx={{ fontSize: 12, color: String(tk.textMuted), lineHeight: 1.3 }}>
+                            <Box
+                                sx={{
+                                    fontSize: px(tk.fontSizeCard),
+                                    color: String(tk.textMuted),
+                                    lineHeight: tk.lineHeight,
+                                }}
+                            >
                                 {t('theme_preview_subtitle')}
                             </Box>
                         </Box>
@@ -685,7 +691,7 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
                             size="small"
                             min={min}
                             max={max}
-                            step={1}
+                            step={def.step ?? 1}
                             value={Number.isFinite(num) ? Math.min(max, Math.max(min, num)) : min}
                             onChange={(_e, v) => onChange(v)}
                             sx={{ flexGrow: 1 }}
@@ -698,16 +704,17 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
                             error={invalid}
                             onChange={e => onChange(e.target.value === '' ? '' : Number(e.target.value))}
                             slotProps={{
-                                htmlInput: { min, max, step: 1 },
+                                htmlInput: { min, max, step: def.step ?? 1 },
                                 input: {
-                                    endAdornment: (
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                        >
-                                            px
-                                        </Typography>
-                                    ),
+                                    endAdornment:
+                                        (def.unit ?? 'px') ? (
+                                            <Typography
+                                                variant="caption"
+                                                color="text.secondary"
+                                            >
+                                                {def.unit ?? 'px'}
+                                            </Typography>
+                                        ) : undefined,
                                 },
                             }}
                             sx={{ width: 80, flexShrink: 0 }}

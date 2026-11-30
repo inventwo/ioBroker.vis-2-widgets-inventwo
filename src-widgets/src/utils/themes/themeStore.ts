@@ -159,7 +159,7 @@ export function themeCssVariables(tokens: ThemeTokens): string {
         const value = sanitizeTokenValue(def.key, tokens[def.key]) ?? DEFAULT_TOKENS[def.key];
         let css: string;
         if (def.type === 'number') {
-            css = `${value}px`;
+            css = `${value}${def.unit ?? 'px'}`;
         } else if (def.key === 'fontFamily') {
             css = value === '' ? 'inherit' : String(value);
         } else {

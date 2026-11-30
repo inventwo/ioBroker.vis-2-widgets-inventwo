@@ -8,7 +8,7 @@ Jeder Wert eines Themes ist ein **ioBroker-Datenpunkt**. Skripte können deshalb
 
 Themes gibt es für **alle inventwo-Widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar und Terminkalender.
 
-Themes und [Presets](design-presets.md) ergänzen sich: Ein Preset kopiert die **Form** eines Widgets **einmalig** (Aufbau, Größen, Abstände, Form), ein Theme bleibt **verbunden** und hält das **Aussehen** der Widgets synchron. Auf ein gekoppeltes Widget angewendet, lässt ein Preset die Theme-Felder aus. Schriftgrößen, Größen und Abstände gehören nicht zu einem Theme.
+Themes und [Presets](design-presets.md) ergänzen sich: Ein Preset kopiert die **Form** eines Widgets **einmalig** (Aufbau, Größen, Abstände, Form), ein Theme bleibt **verbunden** und hält das **Aussehen** der Widgets synchron. Auf ein gekoppeltes Widget angewendet, lässt ein Preset die Theme-Felder aus. Größen und Abstände gehören nicht zu einem Theme; Schriftgrößen schon (zwei Werte, siehe unten).
 
 ---
 
@@ -83,6 +83,9 @@ Jedes Theme enthält die folgenden Werte. Der Datenpunkt eines Werts ist `vis-2-
 | `shadowBlur` | Schatten-Unschärfe | Unschärfe des äußeren Schattens. | Zahl (px), 0–100 |
 | `shadowSize` | Schatten-Ausdehnung | Ausdehnung des äußeren Schattens. | Zahl (px), −50–50 |
 | `fontFamily` | Schriftart | CSS-Schriftart, z. B. `Inter, sans-serif`. Leer = Schrift der View. | Text |
+| `fontSizeCard` | Schriftgröße (Karten) | Schriftgröße des Universal Widgets mit Theme-Hintergrund „Karte“. Wird nur gesetzt, wenn beim Widget keine Schriftgröße eingestellt ist. Standard 12. | Zahl (px), 8–48 |
+| `lineHeight` | Zeilenhöhe | Zeilenhöhe als Faktor der Schriftgröße, z. B. `1.3` (ohne Einheit). Wird nur gesetzt, wenn beim Widget keine Zeilenhöhe eingestellt ist. Standard 1,3. | Zahl, 0,8–3 |
+| `fontSize` | Schriftgröße | Standard-Schriftgröße aller Widgets, außer dem Universal Widget mit Hintergrund „Karte“ (das nutzt **Schriftgröße (Karten)**). Wird nur gesetzt, wenn beim Widget keine Schriftgröße eingestellt ist. Standard 14. | Zahl (px), 8–48 |
 
 Farben akzeptieren jeden CSS-Farbwert (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
 
@@ -144,7 +147,7 @@ Hat ein Feld schon einen eigenen Wert (z. B. `contentColor1 = var(--iw-accent)`)
 | Calendar | Farben von Kopfzeile, Wochentagen, Tagen, heute, ausgewähltem Tag, Kalenderwochen und Hover, Schatten des ausgewählten Tags |
 | Terminkalender | Kopfzeile und Kopf-Schaltflächen, Tage, heute, Termine, Rahmen, Ecken, Nebentexte |
 
-Außerdem füllt das Theme die Textfarbe (`color`) und — wenn das Theme eine Schriftart hat — die Schriftart in den CSS-Einstellungen jedes gekoppelten Widgets, solange diese leer sind.
+Außerdem füllt das Theme die Textfarbe (`color`), die Schriftgröße (`font-size`), die Zeilenhöhe (`line-height`) und — wenn das Theme eine Schriftart hat — die Schriftart in den CSS-Einstellungen jedes gekoppelten Widgets, solange diese leer sind. Als Schriftgröße gilt **Schriftgröße (Karten)** für das Universal Widget mit Theme-Hintergrund „Karte“ und **Schriftgröße** für alle anderen Widgets; eine am Widget eingestellte Schriftgröße hat Vorrang.
 
 ### „Vom Widget“-Verweise
 Nutzt eine Design-Gruppe **Vom Widget** und ist das referenzierte Widget an ein Theme gekoppelt, werden dessen leere Felder ebenfalls aus seinem Theme gefüllt.
@@ -271,6 +274,9 @@ Das gilt je View: Jede View, deren Hintergrund mitwechseln soll, braucht diesen 
 | `--iw-shadow-blur` | Schatten-Unschärfe (mit `px`) |
 | `--iw-shadow-size` | Schatten-Ausdehnung (mit `px`) |
 | `--iw-font-family` | Schriftart (`inherit`, wenn leer) |
+| `--iw-font-size-card` | Schriftgröße (Karten) (mit `px`) |
+| `--iw-line-height` | Zeilenhöhe (ohne Einheit) |
+| `--iw-font-size` | Schriftgröße (mit `px`) |
 
 Die Variablen werden gesetzt, sobald in der View ein inventwo-Widget geladen wurde und ein Theme aktiv ist.
 

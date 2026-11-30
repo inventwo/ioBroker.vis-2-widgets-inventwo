@@ -31,6 +31,11 @@ export type ThemeTokenKey =
     | 'borderStyle'
     // CSS font-family string, '' = inherit
     | 'fontFamily'
+    // font size in px: default for all widgets; `fontSizeCard` for the Universal widget with background "Card"
+    | 'fontSizeCard'
+    | 'fontSize'
+    // line height as factor of the font size (no unit)
+    | 'lineHeight'
     // color: view background (only exposed as CSS variable)
     | 'background';
 
@@ -45,6 +50,10 @@ export interface ThemeTokenDef {
     min?: number;
     max?: number;
     options?: string[];
+    /** Unit of a number token: default `px`, '' = unitless */
+    unit?: string;
+    /** Step of the sliders and number fields: default 1 */
+    step?: number;
 }
 
 /** All tokens; the order is the order in UIs */
@@ -79,6 +88,18 @@ export const THEME_TOKENS: readonly ThemeTokenDef[] = [
     { key: 'shadowBlur', type: 'number', group: 'shadow', label: 'theme_token_shadowBlur', min: 0, max: 100 },
     { key: 'shadowSize', type: 'number', group: 'shadow', label: 'theme_token_shadowSize', min: -50, max: 50 },
     { key: 'fontFamily', type: 'text', group: 'font', label: 'theme_token_fontFamily' },
+    { key: 'fontSize', type: 'number', group: 'font', label: 'theme_token_fontSize', min: 8, max: 48 },
+    { key: 'fontSizeCard', type: 'number', group: 'font', label: 'theme_token_fontSizeCard', min: 8, max: 48 },
+    {
+        key: 'lineHeight',
+        type: 'number',
+        group: 'font',
+        label: 'theme_token_lineHeight',
+        min: 0.8,
+        max: 3,
+        step: 0.05,
+        unit: '',
+    },
 ];
 
 const TOKEN_DEFS: Readonly<Record<string, ThemeTokenDef>> = Object.fromEntries(THEME_TOKENS.map(def => [def.key, def]));
@@ -125,6 +146,9 @@ const DARK_TOKENS: ThemeTokens = {
     shadowBlur: 24,
     shadowSize: 0,
     fontFamily: '',
+    fontSizeCard: 12,
+    fontSize: 14,
+    lineHeight: 1.3,
     background: 'rgb(16,18,22)',
 };
 
@@ -265,6 +289,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 20,
             shadowSize: 0,
             fontFamily: '',
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'rgb(237,231,221)',
         },
     },
@@ -295,6 +322,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 28,
             shadowSize: 0,
             fontFamily: '',
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'linear-gradient(160deg, rgb(7,20,36) 0%, rgb(10,36,62) 100%)',
         },
     },
@@ -325,6 +355,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 32,
             shadowSize: 0,
             fontFamily: '',
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'linear-gradient(135deg, rgb(98,52,196) 0%, rgb(160,64,190) 50%, rgb(226,84,160) 100%)',
         },
     },
@@ -356,6 +389,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 0,
             shadowSize: 0,
             fontFamily: "Tahoma, 'MS Sans Serif', Verdana, sans-serif",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'rgb(0,128,128)',
         },
     },
@@ -387,6 +423,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 0,
             shadowSize: 0,
             fontFamily: "'Arial Black', 'Helvetica Neue', Arial, sans-serif",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'rgb(255,244,224)',
         },
     },
@@ -418,6 +457,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 18,
             shadowSize: 0,
             fontFamily: "'Trebuchet MS', 'Segoe UI', sans-serif",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'linear-gradient(180deg, rgb(18,6,36) 0%, rgb(44,10,64) 60%, rgb(86,18,86) 100%)',
         },
     },
@@ -449,6 +491,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 12,
             shadowSize: 0,
             fontFamily: "Consolas, 'Lucida Console', 'Courier New', monospace",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'rgb(4,9,5)',
         },
     },
@@ -480,6 +525,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 32,
             shadowSize: 0,
             fontFamily: "Nunito, 'Segoe UI', system-ui, sans-serif",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'linear-gradient(160deg, rgb(244,240,255) 0%, rgb(234,246,250) 100%)',
         },
     },
@@ -511,6 +559,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 0,
             shadowSize: 0,
             fontFamily: '',
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'rgb(0,0,0)',
         },
     },
@@ -542,6 +593,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 0,
             shadowSize: 0,
             fontFamily: "Verdana, 'Segoe UI', Arial, sans-serif",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'rgb(0,0,0)',
         },
     },
@@ -573,6 +627,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             shadowBlur: 24,
             shadowSize: 0,
             fontFamily: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif",
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
             background: 'linear-gradient(160deg, rgb(16,28,22) 0%, rgb(30,48,36) 100%)',
         },
     },

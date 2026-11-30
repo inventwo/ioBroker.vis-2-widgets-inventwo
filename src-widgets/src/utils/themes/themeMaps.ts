@@ -166,6 +166,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(dropdown, 'borderWidth', 'borderWidth');
     add(dropdown, 'radiusSmall', 'borderRadius');
     add(dropdown, 'textMuted', 'titleColor');
+    add(dropdown, 'fontSize', 'fontSize');
     add(dropdown, 'shadow', 'shadowColor', 'widgetShadowColor');
 
     const marquee: ThemeMapping = {};
@@ -276,7 +277,23 @@ export function getThemeMapping(tpl: string, data: Record<string, any>): ThemeMa
 const STYLE_MAPPING: Readonly<Record<string, ThemeTokenKey>> = {
     color: 'text',
     'font-family': 'fontFamily',
+    'line-height': 'lineHeight',
 };
+
+/** Number tokens written to style properties as CSS value: `font-size` as length (`14px`), `line-height` unitless */
+const STYLE_FORMAT: Readonly<Record<string, (value: number) => string>> = {
+    'font-size': value => `${value}px`,
+    'line-height': value => String(value),
+};
+
+/**
+ * Style properties (rxStyle) the theme fills for a widget. The font size depends on the kind of widget: the
+ * Universal widget with the theme background "Card" uses `fontSizeCard`, every other widget `fontSize`.
+ */
+function getStyleMapping(tpl: string, data: Record<string, any> | undefined): Record<string, ThemeTokenKey> {
+    const card = tpl === 'tplInventwoWidgetUniversal' && data?.designThemeSurface === 'card';
+    return { ...STYLE_MAPPING, 'font-size': card ? 'fontSizeCard' : 'fontSize' };
+}
 
 /**
  * Values written by `applyTheme` into an object: field -> { before, written }. vis-2 may reuse the same pending
@@ -290,6 +307,7 @@ function fill(
     entries: [string, ThemeTokenKey][],
     theme: ThemeInfo | undefined,
     skipEmptyTokens: boolean,
+    formats?: Readonly<Record<string, (value: number) => string>>,
 ): void {
     let marks = written.get(target);
     const wanted = new Set<string>();
@@ -297,10 +315,12 @@ function fill(
         if (!theme) {
             return;
         }
-        const tokenValue = theme.tokens[token];
-        if (tokenValue === undefined || (skipEmptyTokens && tokenValue === '')) {
+        const rawValue = theme.tokens[token];
+        if (rawValue === undefined || (skipEmptyTokens && rawValue === '')) {
             return;
         }
+        const format = formats?.[field];
+        const tokenValue = format && typeof rawValue === 'number' ? format(rawValue) : rawValue;
         const mark = marks?.get(field);
         const current = target[field];
         const ours = mark !== undefined && current === mark.value;
@@ -335,7 +355,8 @@ function fill(
 
 /**
  * Fills every mapped field whose value is empty (undefined, null, '') with the token value; also rxStyle `color`
- * (text) and `font-family` (fontFamily, only if not empty) when the style value is empty. Mutates the objects.
+ * (text), `font-family` (fontFamily, only if not empty) `font-size` (`fontSize` or `fontSizeCard`) and `line-height` when the style value is
+ * empty. Mutates the objects.
  * Calling it again on the same objects is safe: values it wrote before are updated to the current tokens.
  */
 export function applyTheme(
@@ -348,7 +369,7 @@ export function applyTheme(
         fill(rxData, Object.entries(getThemeMapping(tpl, rxData)), theme, false);
     }
     if (rxStyle && typeof rxStyle === 'object') {
-        fill(rxStyle, Object.entries(STYLE_MAPPING), theme, true);
+        fill(rxStyle, Object.entries(getStyleMapping(tpl, rxData)), theme, true, STYLE_FORMAT);
     }
 }
 

@@ -97,6 +97,9 @@ const SLIDER_RANGES: Partial<Record<ThemeTokenKey, [number, number]>> = {
     shadowY: [-30, 30],
     shadowBlur: [0, 60],
     shadowSize: [-20, 20],
+    fontSizeCard: [8, 32],
+    lineHeight: [1, 2],
+    fontSize: [8, 32],
 };
 
 /** Font suggestions when the widget does not define its own; '' = font of the view */
@@ -840,7 +843,7 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
                     value={value}
                     min={min}
                     max={max}
-                    step={1}
+                    step={def.step ?? 1}
                     track={min < 0 ? false : 'normal'}
                     onChange={(_e, v) => this.onDraftToken(active.id, def.key, Array.isArray(v) ? v[0] : v)}
                     onChangeCommitted={(_e, v) => this.onSetToken(active.id, def.key, Array.isArray(v) ? v[0] : v)}
@@ -880,7 +883,7 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
                         fontSize: '0.9em',
                     }}
                 >
-                    {`${value} px`}
+                    {`${value}${def.unit ?? ' px'}`}
                 </Box>
             </Box>
         );

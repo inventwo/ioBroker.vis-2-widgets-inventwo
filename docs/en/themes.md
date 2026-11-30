@@ -8,7 +8,7 @@ Every value of a theme is an **ioBroker datapoint**. Scripts can therefore switc
 
 Themes are available for **all inventwo widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar and Event Calendar.
 
-Themes and [presets](design-presets.md) complement each other: a preset copies the **form** of a widget **once** (layout, sizes, spacing, shape), a theme stays **connected** and keeps the **look** of the widgets in sync. Applied to a coupled widget, a preset leaves the theme fields out. Font sizes, sizes and spacing are not part of a theme.
+Themes and [presets](design-presets.md) complement each other: a preset copies the **form** of a widget **once** (layout, sizes, spacing, shape), a theme stays **connected** and keeps the **look** of the widgets in sync. Applied to a coupled widget, a preset leaves the theme fields out. Sizes and spacing are not part of a theme; font sizes are (two values, see below).
 
 ---
 
@@ -83,6 +83,9 @@ Each theme contains the following values. The datapoint of a value is `vis-2-wid
 | `shadowBlur` | Shadow blur | Blur of the outer shadow. | Number (px), 0–100 |
 | `shadowSize` | Shadow spread | Spread of the outer shadow. | Number (px), −50–50 |
 | `fontFamily` | Font family | CSS font family, e.g. `Inter, sans-serif`. Empty = font of the view. | Text |
+| `fontSizeCard` | Font size (cards) | Font size of the Universal widget with theme background "Card". Only set if the widget has no font size of its own. Default 12. | Number (px), 8–48 |
+| `lineHeight` | Line height | Line height as a factor of the font size, e.g. `1.3` (unitless). Only set if the widget has no line height of its own. Default 1.3. | Number, 0.8–3 |
+| `fontSize` | Font size | Default font size of all widgets, except the Universal widget with background "Card" (which uses **Font size (cards)**). Only set if the widget has no font size of its own. Default 14. | Number (px), 8–48 |
 
 Colors accept any CSS color string (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
 
@@ -144,7 +147,7 @@ If a field already has an own value (e.g. `contentColor1 = var(--iw-accent)`), i
 | Calendar | Header, weekday, day, today, selected day, week number and hover colors, shadow of the selected day |
 | Event Calendar | Header and header buttons, days, today, events, borders, corners, secondary texts |
 
-In addition, the theme fills the text color (`color`) and — if the theme has a font family — the font family of the CSS settings of every coupled widget, as long as they are empty.
+In addition, the theme fills the text color (`color`), the font size (`font-size`), the line height (`line-height`) and — if the theme has a font family — the font family of the CSS settings of every coupled widget, as long as they are empty. The font size is **Font size (cards)** for the Universal widget with theme background "Card" and **Font size** for every other widget; a font size set on the widget wins.
 
 ### "From widget" references
 If a design group uses **From widget** and the referenced widget is coupled to a theme, its empty fields are filled from its theme as well.
@@ -271,6 +274,9 @@ This is set per view: every view whose background should follow the theme needs 
 | `--iw-shadow-blur` | Shadow blur (with `px`) |
 | `--iw-shadow-size` | Shadow spread (with `px`) |
 | `--iw-font-family` | Font family (`inherit` if empty) |
+| `--iw-font-size-card` | Font size (cards) (with `px`) |
+| `--iw-line-height` | Line height (unitless) |
+| `--iw-font-size` | Font size (with `px`) |
 
 The variables are set as soon as an inventwo widget has been loaded in the view and a theme is active.
 
