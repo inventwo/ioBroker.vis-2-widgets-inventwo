@@ -634,7 +634,7 @@
   "theme_customizer_scope_global": "Tous les appareils",
   "theme_customizer_scope_help": "Tous les appareils : le thème actif est stocké dans un point de données. Cet appareil uniquement : le choix est stocké dans le navigateur. Toutes les autres valeurs (couleurs, coins, bordure, ombre, police) modifient toujours le thème lui-même et s'appliquent donc à tous les appareils.",
   "theme_customizer_section_themes": "Thème",
-  "theme_customizer_sections_help": "The following groups define which theme values the customizer shows. For colors you can define the suggestions yourself.",
+  "theme_customizer_sections_help": "Les groupes suivants définissent quelles valeurs de thème le personnaliseur affiche. Pour les couleurs, vous pouvez définir vous-même les suggestions.",
   "theme_customizer_show_color_picker": "Offrez un sélecteur de couleurs",
   "theme_customizer_show_color_picker_tooltip": "Affiche un bouton supplémentaire pour chaque couleur qui ouvre un sélecteur de couleur pour une propre couleur",
   "theme_customizer_show_themes": "Afficher les thèmes",
