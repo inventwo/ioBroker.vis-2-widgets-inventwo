@@ -122,14 +122,17 @@ function universalMapping(data: Record<string, any>): ThemeMapping {
                 },
             );
         }
-    } else if (Number(data.countStates) === 1) {
-        add(m, 'border', 'borderColor1');
-        addActive(m, active, {
-            background: 'background1',
-            content: 'contentColor1',
-            text: 'textColor1',
-            shadow: 'outerShadowColor1',
-        });
+    } else {
+        // Single button: every state (e.g. "light on", "this view is open") is shown with the look of the active state
+        for (let i = 1; i <= count; i++) {
+            add(m, 'border', `borderColor${i}`);
+            addActive(m, active, {
+                background: `background${i}`,
+                content: `contentColor${i}`,
+                text: `textColor${i}`,
+                shadow: `outerShadowColor${i}`,
+            });
+        }
     }
     return m;
 }

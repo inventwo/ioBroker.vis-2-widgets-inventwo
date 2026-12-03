@@ -289,7 +289,7 @@
   "design_theme_state": "Estado activo",
   "design_theme_state_accent": "Relleno de acento",
   "design_theme_state_subtle": "Sutil (icono en color destacado)",
-  "design_theme_state_tooltip": "Cómo muestra el tema el estado activo: estado 1 de un botón con un estado, el botón activo de botones separados",
+  "design_theme_state_tooltip": "Cómo muestra el tema el estado activo: cada estado de un botón individual, el botón activo de botones separados",
   "design_theme_status": "%s de %s campos siguen el tema",
   "design_theme_surface": "Fondo del tema",
   "design_theme_surface_card": "Tarjeta",

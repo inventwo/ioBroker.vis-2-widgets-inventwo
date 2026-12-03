@@ -289,7 +289,7 @@
   "design_theme_state": "Stan aktywny",
   "design_theme_state_accent": "Wypełnienie akcentujące",
   "design_theme_state_subtle": "Subtelny (ikona w kolorze akcentującym)",
-  "design_theme_state_tooltip": "Jak motyw pokazuje stan aktywny: stan 1 przycisku z jednym stanem, aktywny przycisk oddzielnych przycisków",
+  "design_theme_state_tooltip": "Jak motyw pokazuje stan aktywny: każdy stan pojedynczego przycisku, aktywny przycisk oddzielnych przycisków",
   "design_theme_status": "%s z %s pól jest zgodnych z motywem",
   "design_theme_surface": "Tło motywu",
   "design_theme_surface_card": "Karta",

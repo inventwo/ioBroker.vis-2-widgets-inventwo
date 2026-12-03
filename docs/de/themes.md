@@ -116,7 +116,7 @@ Beim Universal Widget hat die Gruppe zusätzlich vier Einstellungen. **Theme-Hin
 | **Karte** | Theme-Wert **Karte** | **Schattenfarbe (Karten)** |
 | **Keiner (eigener Hintergrund)** | Das Theme setzt keinen Hintergrund; das Widget behält seinen eigenen (z. B. eine transparente Icon-Schaltfläche) | Das Theme setzt keinen Schatten |
 
-**Aktiver Zustand** legt fest, wie das Theme den aktiven Zustand zeigt: bei einer Schaltfläche mit einem Zustand den Zustand 1 (z. B. „diese View ist offen“ oder „Licht an“), im Modus **Getrennte Tasten** die aktive Taste. Die Einstellung erscheint nur in diesen beiden Fällen; Widgets mit mehreren Zuständen behalten ihre eigenen Zustandsfarben.
+**Aktiver Zustand** legt fest, wie das Theme den aktiven Zustand zeigt: bei einer einzelnen Schaltfläche jeden ihrer Zustände (z. B. „diese View ist offen“ oder „Licht an“, bei mehreren Zuständen alle gleich), im Modus **Getrennte Tasten** die aktive Taste. Die Einstellung erscheint nur, wenn das Widget mindestens einen Zustand hat. Soll sich ein Zustand farblich abheben (z. B. „Störung“ in Rot), trage in diesem Zustand eigene Farben ein; leere Felder folgen weiter dem Theme.
 
 | Option | Hintergrund | Icon | Text |
 |---|---|---|---|
@@ -130,6 +130,8 @@ Beim Universal Widget hat die Gruppe zusätzlich vier Einstellungen. **Theme-Hin
 Im inaktiven Zustand bekommt das Icon die Farbe **Icons / Inhalt**, bei getrennten Tasten ist der Hintergrund **Kacheln & Buttons**. Das Klick-Feedback verwendet immer **Akzent**, **Icons auf Akzent** und **Text auf Akzent**.
 
 Hat ein Feld schon einen eigenen Wert (z. B. `contentColor1 = var(--iw-accent)`), gewinnt dieser auch hier. Damit eine neue Auswahl wirkt, setze die eigenen Werte mit **Eigene Werte zurücksetzen** zurück.
+
+Fügst du einen Zustand hinzu, trägt vis-2 Standardfarben in ihn ein (Hintergrund `rgb(69,86,24)`, Schattenfarbe `rgb(0,0,0)`). Auch das sind eigene Werte. Soll der neue Zustand dem Theme folgen, leere diese Felder oder klicke **Eigene Werte zurücksetzen**.
 
 ### Was das Theme je Widget steuert
 

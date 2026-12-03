@@ -289,7 +289,7 @@
   "design_theme_state": "Активное состояние",
   "design_theme_state_accent": "Акцентная заливка",
   "design_theme_state_subtle": "Тонкий (значок акцентного цвета)",
-  "design_theme_state_tooltip": "Как тема показывает активное состояние: состояние 1 кнопки с одним состоянием, активная кнопка отдельных кнопок.",
+  "design_theme_state_tooltip": "Как тема показывает активное состояние: каждое состояние одиночной кнопки, активная кнопка отдельных кнопок",
   "design_theme_status": "%s из %s полей соответствуют теме",
   "design_theme_surface": "Фон темы",
   "design_theme_surface_card": "Карта",

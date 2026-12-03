@@ -289,7 +289,7 @@
   "design_theme_state": "Actieve staat",
   "design_theme_state_accent": "Accentvulling",
   "design_theme_state_subtle": "Subtiel (pictogram in accentkleur)",
-  "design_theme_state_tooltip": "Hoe het thema de actieve status weergeeft: status 1 van een knop met één status, de actieve knop van gescheiden knoppen",
+  "design_theme_state_tooltip": "Hoe het thema de actieve status weergeeft: elke status van een enkele knop, de actieve knop van gescheiden knoppen",
   "design_theme_status": "%s van %s velden volgen het thema",
   "design_theme_surface": "Thema achtergrond",
   "design_theme_surface_card": "Kaart",

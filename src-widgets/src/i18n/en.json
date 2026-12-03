@@ -728,7 +728,7 @@
   "design_theme_surface": "Theme background",
   "design_theme_surface_tooltip": "Which surface of the theme is used as background of the widget",
   "design_theme_state": "Active state",
-  "design_theme_state_tooltip": "How the theme shows the active state: state 1 of a button with one state, the active button of separated buttons",
+  "design_theme_state_tooltip": "How the theme shows the active state: every state of a single button, the active button of separated buttons",
   "design_theme_state_accent": "Accent fill",
   "design_theme_state_subtle": "Subtle (icon in accent color)",
   "design_theme_glow": "Glow in active state",

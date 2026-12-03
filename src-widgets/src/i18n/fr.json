@@ -289,7 +289,7 @@
   "design_theme_state": "État actif",
   "design_theme_state_accent": "Remplissage d'accent",
   "design_theme_state_subtle": "Subtil (icône en couleur d'accent)",
-  "design_theme_state_tooltip": "Comment le thème affiche l'état actif : état 1 d'un bouton avec un état, le bouton actif des boutons séparés",
+  "design_theme_state_tooltip": "Comment le thème affiche l'état actif : chaque état d'un bouton unique, le bouton actif des boutons séparés",
   "design_theme_status": "%s des %s champs suivent le thème",
   "design_theme_surface": "Contexte du thème",
   "design_theme_surface_card": "Carte",

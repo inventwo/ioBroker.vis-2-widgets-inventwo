@@ -456,8 +456,8 @@ export function createThemeFields(
             ],
             default: 'accent',
             noBinding: true,
-            // only a single button with one state and separated buttons have a state the theme colors
-            hidden: "!data.designTheme || (data.mode !== 'separatedButtons' && Number(data.countStates) !== 1)",
+            // only buttons with states have a state the theme colors
+            hidden: "!data.designTheme || (data.mode !== 'separatedButtons' && !(Number(data.countStates) >= 1))",
         });
         fields.push({
             name: 'designThemeGlow',
@@ -465,7 +465,7 @@ export function createThemeFields(
             label: 'design_theme_glow',
             tooltip: 'design_theme_glow_tooltip',
             noBinding: true,
-            hidden: "!data.designTheme || (data.mode !== 'separatedButtons' && Number(data.countStates) !== 1)",
+            hidden: "!data.designTheme || (data.mode !== 'separatedButtons' && !(Number(data.countStates) >= 1))",
         });
         fields.push({
             name: 'designThemeLabel',

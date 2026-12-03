@@ -289,7 +289,7 @@
   "design_theme_state": "活动状态",
   "design_theme_state_accent": "强调填充",
   "design_theme_state_subtle": "微妙（强调色图标）",
-  "design_theme_state_tooltip": "主题如何显示活动状态：具有一种状态的按钮的状态 1、分离按钮的活动按钮",
+  "design_theme_state_tooltip": "主题如何显示活动状态：单个按钮的每个状态、分离按钮的活动按钮",
   "design_theme_status": "%s 个字段（共 %s 个）遵循主题",
   "design_theme_surface": "主题背景",
   "design_theme_surface_card": "卡片",

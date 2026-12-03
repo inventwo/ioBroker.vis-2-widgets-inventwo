@@ -289,7 +289,7 @@
   "design_theme_state": "Aktiver Zustand",
   "design_theme_state_accent": "Akzentfläche",
   "design_theme_state_subtle": "Dezent (Icon in Akzentfarbe)",
-  "design_theme_state_tooltip": "So zeigt das Theme den aktiven Zustand: bei einer Schaltfläche mit einem Zustand den Zustand 1, bei getrennten Tasten die aktive Taste",
+  "design_theme_state_tooltip": "So zeigt das Theme den aktiven Zustand: bei einer einzelnen Schaltfläche jeden ihrer Zustände, bei getrennten Tasten die aktive Taste",
   "design_theme_status": "%s von %s Feldern folgen dem Theme",
   "design_theme_surface": "Theme-Hintergrund",
   "design_theme_surface_card": "Karte",

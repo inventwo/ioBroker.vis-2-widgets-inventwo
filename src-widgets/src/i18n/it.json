@@ -289,7 +289,7 @@
   "design_theme_state": "Stato attivo",
   "design_theme_state_accent": "Riempimento accento",
   "design_theme_state_subtle": "Sottile (icona in colore accentuato)",
-  "design_theme_state_tooltip": "Come il tema mostra lo stato attivo: stato 1 di un pulsante con uno stato, il pulsante attivo di pulsanti separati",
+  "design_theme_state_tooltip": "Come il tema mostra lo stato attivo: ogni stato di un pulsante singolo, il pulsante attivo di pulsanti separati",
   "design_theme_status": "%s di %s campi seguono il tema",
   "design_theme_surface": "Sfondo a tema",
   "design_theme_surface_card": "Carta",

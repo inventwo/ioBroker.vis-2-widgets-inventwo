@@ -289,7 +289,7 @@
   "design_theme_state": "Активний стан",
   "design_theme_state_accent": "Акцентна заливка",
   "design_theme_state_subtle": "Тонкий (значок акцентного кольору)",
-  "design_theme_state_tooltip": "Як тема показує активний стан: стан 1 кнопки з одним станом, активна кнопка розділених кнопок",
+  "design_theme_state_tooltip": "Як тема показує активний стан: кожен стан окремої кнопки, активна кнопка розділених кнопок",
   "design_theme_status": "%s з %s полів слідують за темою",
   "design_theme_surface": "Тематичний фон",
   "design_theme_surface_card": "картка",

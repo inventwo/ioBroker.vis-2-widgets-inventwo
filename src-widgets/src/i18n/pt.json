@@ -289,7 +289,7 @@
   "design_theme_state": "Estado ativo",
   "design_theme_state_accent": "Preenchimento de acento",
   "design_theme_state_subtle": "Sutil (ícone em cor de destaque)",
-  "design_theme_state_tooltip": "Como o tema mostra o estado ativo: estado 1 de um botão com um estado, o botão ativo de botões separados",
+  "design_theme_state_tooltip": "Como o tema mostra o estado ativo: cada estado de um botão único, o botão ativo de botões separados",
   "design_theme_status": "%s de %s campos seguem o tema",
   "design_theme_surface": "Plano de fundo do tema",
   "design_theme_surface_card": "Cartão",
