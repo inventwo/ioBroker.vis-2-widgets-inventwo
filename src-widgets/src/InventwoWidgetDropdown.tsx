@@ -748,6 +748,11 @@ export default class InventwoWidgetDropdown extends InventwoGeneric<DropdownRxDa
                 alignItems: 'center',
                 borderRadius: `${style.borderRadius}px`,
             },
+            // MUI setzt für die Outlined-Variante bei :focus den Theme-Radius (4px).
+            // Auf iOS bleibt der Select nach dem Antippen fokussiert → Ecken wurden rund.
+            '& .MuiSelect-select:focus': {
+                borderRadius: `${style.borderRadius}px`,
+            },
             '& .MuiOutlinedInput-notchedOutline': {
                 borderColor: style.borderColor,
                 borderWidth: `${style.borderWidth}px`,
