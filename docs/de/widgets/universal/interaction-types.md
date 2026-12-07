@@ -6,6 +6,20 @@ Die **Typ**-Einstellung in der Gruppe **Common** legt fest, was passiert, wenn e
 
 ---
 
+## Leere Wertefelder
+
+Bei **Switch**, **Button** und **View in dialog** dürfen **Wert true**, **Wert false** und der **Wert** eines Zustands leer bleiben. Was dann gilt, hängt vom Typ des Datenpunkts ab:
+
+| Datenpunkt | Leeres **Wert true** / **Wert** eines Zustands | Leeres **Wert false** |
+|------------|------------------------------------------------|-----------------------|
+| Boolean | `true` | `false` |
+| String | leerer Text | leerer Text |
+| Zahl und andere | es wird nichts geschrieben | es wird nichts geschrieben |
+
+Auch die Anzeige berücksichtigt das: Ein Zustand ohne **Wert** (bei leerem **Wert true**) ist bei einem Boolean-Datenpunkt aktiv, wenn dieser `true` ist. Trifft gleichzeitig ein Zustand mit eingetragenem Wert zu, hat dieser Vorrang. Das gilt nur für den Vergleich **gleich**.
+
+---
+
 ## Switch
 
 **Einsatz:** Einen Datenpunkt zwischen zwei Werten umschalten — Ein/Aus, Offen/Geschlossen, Auto/Manuell oder jedes andere Wertepaar.
@@ -30,7 +44,7 @@ Die **Typ**-Einstellung in der Gruppe **Common** legt fest, was passiert, wenn e
 **Einstellungen:**
 - **Objekt-ID** — Der Datenpunkt, in den geschrieben wird.
 - **Wert true** — Der beim Klick geschriebene Wert.
-- **Wert zurücksetzen nach (ms)** — Schreibt nach dieser Zeit in Millisekunden **Wert false** in den Datenpunkt (`false`, wenn **Wert false** leer ist). `0` schaltet es ab. Gedacht für Datenpunkte, die sich nicht selbst zurücksetzen, z. B. ein Auslöser, der nach einer Sekunde wieder auf `false` gehen muss. Nicht zusammen mit **Wert halten** verfügbar.
+- **Wert zurücksetzen nach (ms)** — Schreibt nach dieser Zeit in Millisekunden **Wert false** in den Datenpunkt (für ein leeres **Wert false** siehe [Leere Wertefelder](#leere-wertefelder)). `0` schaltet es ab. Gedacht für Datenpunkte, die sich nicht selbst zurücksetzen, z. B. ein Auslöser, der nach einer Sekunde wieder auf `false` gehen muss. Nicht zusammen mit **Wert halten** verfügbar.
 - **Wert halten** — Bei Aktivierung wird der Wert geschrieben, wenn die Schaltfläche gedrückt wird, und der Datenpunkt wird auf seinen vorherigen Wert zurückgesetzt, wenn die Schaltfläche losgelassen wird. Das erzeugt ein "Halten zum Aktivieren"-Verhalten (z. B. für Aktionen, die so lange andauern, wie die Taste gedrückt wird).
 
   > **Touchscreens:** Nur bei aktivem **Wert halten** blockiert das Widget Touch-Gesten (Scrollen, Zoomen), damit das Halten nicht vom Browser abgebrochen wird. In allen anderen Fällen lässt sich die Seite auch mit dem Finger über dem Widget scrollen und zoomen; eine Wischgeste löst dabei keine Aktion aus.
@@ -82,7 +96,7 @@ Die **Typ**-Einstellung in der Gruppe **Common** legt fest, was passiert, wenn e
 |-------------|--------------|
 | **Dialog Vollbild** | Dehnt den Dialog auf den gesamten Bildschirm aus. |
 | **Durch Klicken von außen schließen** | Ein Klick außerhalb des Dialogs schließt ihn. (Im Vollbildmodus nicht verfügbar.) |
-| **Beim Schließen Wert false setzen** | Wird der Dialog lokal geschlossen (Schließen-Schaltfläche, Klick außerhalb / Escape, *Nach x Sekunden schließen*), wird *Wert false* auf die Objekt-ID geschrieben – aber nur, wenn sie noch *Wert true* enthält. Von Skripten gesetzte Werte werden nie überschrieben. Ist *Wert false* leer, wird `false` geschrieben. |
+| **Beim Schließen Wert false setzen** | Wird der Dialog lokal geschlossen (Schließen-Schaltfläche, Klick außerhalb / Escape, *Nach x Sekunden schließen*), wird *Wert false* auf die Objekt-ID geschrieben – aber nur, wenn sie noch *Wert true* enthält. Von Skripten gesetzte Werte werden nie überschrieben. Für ein leeres *Wert false* siehe [Leere Wertefelder](#leere-wertefelder). |
 | **Dialogbreite** | Breite des Dialogs in Pixeln. |
 | **Dialoghöhe** | Höhe des Dialogs in Pixeln. |
 | **Innenabstand** | Abstand zwischen dem Dialog-Rahmen und der eingebetteten Ansicht darin. |

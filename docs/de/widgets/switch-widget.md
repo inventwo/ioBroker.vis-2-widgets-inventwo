@@ -25,8 +25,8 @@ Das Switch Widget zeigt einen klassischen Umschalter an, der einen Datenpunkt ei
 | Einstellung | Beschreibung |
 |-------------|--------------|
 | **Objekt-ID** | Der Datenpunkt, den dieser Schalter liest und schreibt. |
-| **Wert true** | Der Wert, der geschrieben wird, wenn der Schalter eingeschaltet wird. Leer lassen, um `true` zu verwenden. |
-| **Wert false** | Der Wert, der geschrieben wird, wenn der Schalter ausgeschaltet wird. Leer lassen, um `false` zu verwenden. |
+| **Wert true** | Der Wert, der geschrieben wird, wenn der Schalter eingeschaltet wird. Leer: `true` bei Boolean-Datenpunkten, leerer Text bei String-Datenpunkten, sonst wird nichts geschrieben. |
+| **Wert false** | Der Wert, der geschrieben wird, wenn der Schalter ausgeschaltet wird. Leer: `false` bei Boolean-Datenpunkten, leerer Text bei String-Datenpunkten, sonst wird nichts geschrieben. |
 | **Text falsch** | Beschriftung, die neben dem Schalter angezeigt wird, wenn er ausgeschaltet ist. Leer lassen für keine Beschriftung. |
 | **Text wahr** | Beschriftung, die neben dem Schalter angezeigt wird, wenn er eingeschaltet ist. Leer lassen für keine Beschriftung. |
 | **Textposition** | Wo die Beschriftung relativ zum Schalter erscheint: **End** (rechts), **Start** (links), **Top** oder **Bottom**. Standard: **End**. |

@@ -168,10 +168,11 @@ export default class InventwoWidgetCheckbox extends InventwoGeneric<CheckboxRxDa
         if (!this.validOid(oid) || !oid) {
             return;
         }
-        if (this.getValue(oid) === this.convertValue(this.state.rxData.valueTrue, true)) {
-            this.props.context.setValue(oid, this.convertValue(this.state.rxData.valueFalse, false));
+        const valueTrue = this.resolveFieldValue(this.state.rxData.valueTrue, true, oid);
+        if (valueTrue !== undefined && this.getValue(oid) === valueTrue) {
+            this.writeFieldValue(oid, this.state.rxData.valueFalse, false);
         } else {
-            this.props.context.setValue(oid, this.convertValue(this.state.rxData.valueTrue, true));
+            this.writeFieldValue(oid, this.state.rxData.valueTrue, true);
         }
     }
 
@@ -186,7 +187,9 @@ export default class InventwoWidgetCheckbox extends InventwoGeneric<CheckboxRxDa
 
         const oid = this.state.rxData.oid;
         const value = this.getValue(oid);
-        const isChecked = this.validOid(oid) && value === this.convertValue(this.state.rxData.valueTrue, true);
+        this.loadOidType(oid);
+        const valueTrue = this.resolveFieldValue(this.state.rxData.valueTrue, true, oid);
+        const isChecked = this.validOid(oid) && valueTrue !== undefined && value === valueTrue;
 
         const styles = this.getStyle('styleFromWidget', this.groupAttrs.attr_group_css_style);
 

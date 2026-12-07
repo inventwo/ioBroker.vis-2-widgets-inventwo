@@ -14,6 +14,8 @@ export default class InventwoGeneric<
     private themeUnsubscribe: (() => void) | null = null;
     /** True once the widget's DOM element was seen, used to detect an unmount without componentWillUnmount */
     private themeElementSeen = false;
+    /** common.type per object ID, '' while loading or unknown, see loadOidType() */
+    private oidTypes: Record<string, string> = {};
 
     static getI18nPrefix(): string {
         return 'vis_2_widgets_inventwo_';
@@ -257,6 +259,51 @@ export default class InventwoGeneric<
 
     validFieldValue(value: any): boolean {
         return value !== undefined && value !== null && value !== '';
+    }
+
+    /** Remembers common.type of the object, so that empty value fields also work while the state has no value */
+    loadOidType(oid: string | null | undefined): void {
+        if (!oid || !this.validOid(oid) || this.oidTypes[oid] !== undefined) {
+            return;
+        }
+        this.oidTypes[oid] = '';
+        void (async (): Promise<void> => {
+            try {
+                const object = await this.props.context.socket.getObject(oid);
+                this.oidTypes[oid] = (object as ioBroker.StateObject | null | undefined)?.common?.type || '';
+            } catch (error) {
+                console.warn(`[inventwo] Cannot read object ${oid}`, error);
+            }
+        })();
+    }
+
+    /**
+     * Value of an "on/off" value field. An empty field gets a default that depends on the datapoint type: boolean uses
+     * `booleanDefault`, string an empty string. For all other types undefined is returned (nothing to write).
+     */
+    resolveFieldValue(
+        fieldValue: any,
+        booleanDefault: boolean,
+        oid: string | null | undefined,
+        currentValue: any = this.getValue(oid),
+    ): any {
+        if (this.validFieldValue(fieldValue)) {
+            return this.convertValue(fieldValue);
+        }
+        const type =
+            currentValue === undefined || currentValue === null ? this.oidTypes[oid || ''] : typeof currentValue;
+        if (type === 'boolean') {
+            return booleanDefault;
+        }
+        return type === 'string' ? '' : undefined;
+    }
+
+    /** Writes the value of an "on/off" value field, see resolveFieldValue() */
+    writeFieldValue(oid: string, fieldValue: any, booleanDefault: boolean): void {
+        const value = this.resolveFieldValue(fieldValue, booleanDefault, oid);
+        if (value !== undefined) {
+            this.props.context.setValue(oid, value);
+        }
     }
 
     convertRgbToHex(colorStr: string): string | null {

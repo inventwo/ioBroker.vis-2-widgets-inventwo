@@ -24,8 +24,8 @@ Das Checkbox Widget zeigt eine Standard-Checkbox an, die einen Datenpunkt zwisch
 | Einstellung | Beschreibung |
 |-------------|--------------|
 | **Objekt-ID** | Der Datenpunkt, den diese Checkbox liest und schreibt. |
-| **Wert true** | Wird in den Datenpunkt geschrieben, wenn die Checkbox aktiviert wird. Leer lassen, um `true` zu verwenden. |
-| **Wert false** | Wird in den Datenpunkt geschrieben, wenn die Checkbox deaktiviert wird. Leer lassen, um `false` zu verwenden. |
+| **Wert true** | Wird in den Datenpunkt geschrieben, wenn die Checkbox aktiviert wird. Leer: `true` bei Boolean-Datenpunkten, leerer Text bei String-Datenpunkten, sonst wird nichts geschrieben. |
+| **Wert false** | Wird in den Datenpunkt geschrieben, wenn die Checkbox deaktiviert wird. Leer: `false` bei Boolean-Datenpunkten, leerer Text bei String-Datenpunkten, sonst wird nichts geschrieben. |
 | **Text falsch** | Beschriftung, die angezeigt wird, wenn die Checkbox deaktiviert ist. Leer lassen für keine Beschriftung. |
 | **Text wahr** | Beschriftung, die angezeigt wird, wenn die Checkbox aktiviert ist. Leer lassen für keine Beschriftung. |
 | **Textposition** | Wo die Beschriftung erscheint: **End** (rechts, Standard), **Start** (links), **Top** oder **Bottom**. |

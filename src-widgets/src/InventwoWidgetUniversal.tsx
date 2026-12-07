@@ -2826,7 +2826,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     // This function is called every time when some Object State updated, but all changes lands into this.state.values too
     onStateUpdated(id: string, state: ioBroker.State): void {
         if (this.state.rxData.type === 'viewInDialog' && id === this.state.rxData.oid && !this.props.editMode) {
-            const val = this.convertValue(this.state.rxData.valueTrue);
+            const val = this.resolveFieldValue(this.state.rxData.valueTrue, true, id, state.val);
             if (this.state.isMounted) {
                 if (val === state.val) {
                     this.setState({ dialogOpen: true });
@@ -2862,6 +2862,113 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     }
 
     /**
+     * Types which use the value fields to write. Only for them an empty field is also replaced by the type default
+     * when comparing, so that the display of other types does not change.
+     */
+    private usesValueDefaults(): boolean {
+        return ['switch', 'button', 'viewInDialog'].includes(this.state.rxData.type);
+    }
+
+    /**
+     * Condition of state `i` in singleButton mode. An empty state value falls back to "Value true"; if that is empty
+     * too, the type default is used (`isDefault`), but only for the operator "equal".
+     */
+    private getStateCondition(i: number): {
+        oid: string | null;
+        operator: string;
+        compareValue: any;
+        isDefault: boolean;
+    } {
+        const operator: string = this.state.rxData[`comparisonOperator${i}`] ?? '===';
+        const fieldValue = this.state.rxData[`value${i}`] ?? this.state.rxData.valueTrue;
+
+        let oid: string | null = null;
+        if (this.validOid(this.state.rxData[`oid${i}`])) {
+            oid = this.state.rxData[`oid${i}`];
+        } else if (this.validOid(this.state.rxData.oid)) {
+            oid = this.state.rxData.oid;
+        }
+
+        if (
+            oid &&
+            this.usesValueDefaults() &&
+            !this.validFieldValue(fieldValue) &&
+            (operator === '===' || operator === '==')
+        ) {
+            const defaultValue = this.resolveFieldValue(fieldValue, true, oid);
+            if (defaultValue !== undefined) {
+                return { oid, operator, compareValue: defaultValue, isDefault: true };
+            }
+        }
+        return { oid, operator, compareValue: this.convertValue(fieldValue), isDefault: false };
+    }
+
+    /**
+     * Index of the state which is active in singleButton mode. States matching only by the type default of an empty
+     * value come last, so they never take precedence over a state with a configured value.
+     */
+    private findActiveState(): number | null {
+        let defaultMatch: number | null = null;
+        for (let i = 1; i <= this.state.rxData.countStates; i++) {
+            const compareBy = this.state.rxData[`compareBy${i}`] ?? 'default';
+            const isNavBtn = (compareBy === 'default' && this.state.rxData.type === 'nav') || compareBy === 'view';
+
+            if (isNavBtn) {
+                if (
+                    (this.state.rxData.mode === 'singleButton' &&
+                        this.state.rxData.countStates === 1 &&
+                        this.state.rxData.view === this.props.context.activeView) ||
+                    (this.state.rxData.countStates > 1 &&
+                        this.state.rxData[`view${i}`] === this.props.context.activeView)
+                ) {
+                    return i;
+                }
+                continue;
+            }
+
+            const { oid, operator, compareValue, isDefault } = this.getStateCondition(i);
+            if (
+                oid &&
+                (compareBy === 'default' || compareBy === 'value') &&
+                this.compare(this.getValue(oid), compareValue, operator)
+            ) {
+                if (!isDefault) {
+                    return i;
+                }
+                defaultMatch ??= i;
+            }
+        }
+        return defaultMatch;
+    }
+
+    /**
+     * separatedButtons: true if the datapoint holds the value of button `index`. A button with an empty value only
+     * matches by the type default if no button with a configured value matches.
+     */
+    private isButtonValueActive(index: number): boolean {
+        const oid = this.state.rxData.oid;
+        const value = this.getValue(oid);
+        const fieldValue = this.state.rxData[`value${index}`];
+
+        if (this.usesValueDefaults() && !this.validFieldValue(fieldValue)) {
+            const defaultValue = this.resolveFieldValue(fieldValue, true, oid);
+            if (defaultValue !== undefined) {
+                if (value !== defaultValue) {
+                    return false;
+                }
+                for (let i = 1; i <= this.state.rxData.countStates; i++) {
+                    const other = this.state.rxData[`value${i}`];
+                    if (this.validFieldValue(other) && this.convertValue(other) === value) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+        return value === this.convertValue(fieldValue);
+    }
+
+    /**
      * Returns true when clicking the button/state identified by `index` should be blocked
      * because its "disable click when active" option is set and the state is currently active.
      *
@@ -2877,9 +2984,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             if (!oid || !this.validOid(oid)) {
                 return false;
             }
-            const currentValue = this.getValue(oid);
-            const buttonValue = this.convertValue(this.state.rxData[`value${index}`]);
-            return currentValue === buttonValue;
+            return this.isButtonValueActive(index);
         }
 
         // singleButton: iterate states, find the first matching one, check its flag
@@ -2888,20 +2993,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 continue;
             }
 
-            let compareBy = this.state.rxData[`compareBy${i}`];
-            if (compareBy === undefined || compareBy === null) {
-                compareBy = 'default';
-            }
-            let comparisonOperator = this.state.rxData[`comparisonOperator${i}`];
-            if (comparisonOperator === undefined || comparisonOperator === null) {
-                comparisonOperator = '===';
-            }
-            let compareValue = this.state.rxData.valueTrue;
-            if (this.state.rxData[`value${i}`] !== undefined && this.state.rxData[`value${i}`] !== null) {
-                compareValue = this.state.rxData[`value${i}`];
-            }
-            compareValue = this.convertValue(compareValue);
-
+            const compareBy = this.state.rxData[`compareBy${i}`] ?? 'default';
             const isNavBtn = (compareBy === 'default' && this.state.rxData.type === 'nav') || compareBy === 'view';
 
             if (isNavBtn) {
@@ -2915,15 +3007,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     return true;
                 }
             } else {
-                let oid: string | null = null;
-                if (this.validOid(this.state.rxData[`oid${i}`])) {
-                    oid = this.state.rxData[`oid${i}`];
-                } else if (this.validOid(this.state.rxData.oid)) {
-                    oid = this.state.rxData.oid;
-                }
-                if (oid) {
-                    const value = this.getValue(oid);
-                    if (this.compare(value, compareValue, comparisonOperator)) {
+                const { oid, operator, compareValue, isDefault } = this.getStateCondition(i);
+                if (oid && this.compare(this.getValue(oid), compareValue, operator)) {
+                    if (!isDefault || this.findActiveState() === i) {
                         return true;
                     }
                 }
@@ -2933,74 +3019,25 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     }
 
     getValueData(index: number | null = null): UniversalWidgetValueData {
-        let oid = null;
-        let value = null;
         let data: UniversalWidgetStyles | null = null;
         let matchedStateIndex: number | null = index;
 
         if (index === null) {
-            for (let i = 1; i <= this.state.rxData.countStates; i++) {
-                let compareBy = this.state.rxData[`compareBy${i}`];
-                if (compareBy === undefined || compareBy === null) {
-                    compareBy = 'default';
-                }
-
-                let comparisonOperator = this.state.rxData[`comparisonOperator${i}`];
-                if (comparisonOperator === undefined || comparisonOperator === null) {
-                    comparisonOperator = '===';
-                }
-
-                let compareValue = this.state.rxData.valueTrue;
-                if (this.state.rxData[`value${i}`] !== undefined && this.state.rxData[`value${i}`] !== null) {
-                    compareValue = this.state.rxData[`value${i}`];
-                }
-                compareValue = this.convertValue(compareValue);
-
-                const isNavBtn = (compareBy === 'default' && this.state.rxData.type === 'nav') || compareBy === 'view';
-
-                if (!isNavBtn) {
-                    if (this.validOid(this.state.rxData[`oid${i}`])) {
-                        oid = this.state.rxData[`oid${i}`];
-                    } else if (this.validOid(this.state.rxData.oid)) {
-                        oid = this.state.rxData.oid;
-                    } else {
-                        continue;
-                    }
-
-                    value = this.getValue(oid);
-                }
-
-                if (
-                    (((compareBy === 'default' && this.state.rxData.type !== 'nav') || compareBy === 'value') &&
-                        this.compare(value, compareValue, comparisonOperator)) ||
-                    (isNavBtn &&
-                        this.state.rxData.mode === 'singleButton' &&
-                        this.state.rxData.countStates === 1 &&
-                        this.state.rxData.view === this.props.context.activeView) ||
-                    (isNavBtn &&
-                        this.state.rxData.countStates > 1 &&
-                        this.state.rxData[`view${i}`] === this.props.context.activeView)
-                ) {
-                    data = this.getStateData(i);
-                    matchedStateIndex = i;
-                    break;
-                }
+            const activeState = this.findActiveState();
+            if (activeState !== null) {
+                data = this.getStateData(activeState);
+                matchedStateIndex = activeState;
             }
+        } else if (
+            ((this.state.rxData.type === 'switch' ||
+                this.state.rxData.type === 'button' ||
+                this.state.rxData.type === 'readonly') &&
+                this.isButtonValueActive(index)) ||
+            (this.state.rxData.type === 'nav' && this.state.rxData[`view${index}`] === this.props.context.activeView)
+        ) {
+            data = this.getStateData(index, true);
         } else {
-            oid = this.state.rxData.oid;
-            value = this.getValue(oid);
-            if (
-                ((this.state.rxData.type === 'switch' ||
-                    this.state.rxData.type === 'button' ||
-                    this.state.rxData.type === 'readonly') &&
-                    value === this.convertValue(this.state.rxData[`value${index}`])) ||
-                (this.state.rxData.type === 'nav' &&
-                    this.state.rxData[`view${index}`] === this.props.context.activeView)
-            ) {
-                data = this.getStateData(index, true);
-            } else {
-                data = this.getStateData(index);
-            }
+            data = this.getStateData(index);
         }
 
         if (data == null) {
@@ -3282,7 +3319,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         return !!this.state.rxData.navPasswordEnabled && !!this.state.rxData.navPassword;
     }
 
-    /** Type "button": writes "Value false" (or false) after the configured time. */
+    /** Type "button": writes "Value false" (see resolveFieldValue) after the configured time. */
     private startButtonResetTimer(oid: string): void {
         const resetTime = Number(this.state.rxData.buttonResetTime) || 0;
         if (this._buttonResetTimer) {
@@ -3294,9 +3331,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         }
         this._buttonResetTimer = setTimeout(() => {
             this._buttonResetTimer = null;
-            // convertValue turns an empty string into NaN, so fall back to false explicitly
-            const valueFalse = this.state.rxData.valueFalse;
-            this.props.context.setValue(oid, this.validFieldValue(valueFalse) ? this.convertValue(valueFalse) : false);
+            this.writeFieldValue(oid, this.state.rxData.valueFalse, false);
         }, resetTime);
     }
 
@@ -3343,12 +3378,11 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         if (!this.state.rxData.dialogResetOnClose || this.props.editMode || !oid || !this.validOid(oid)) {
             return;
         }
-        if (this.getValue(oid) !== this.convertValue(this.state.rxData.valueTrue)) {
+        const valueTrue = this.resolveFieldValue(this.state.rxData.valueTrue, true, oid);
+        if (valueTrue === undefined || this.getValue(oid) !== valueTrue) {
             return;
         }
-        // convertValue turns an empty string into NaN, so fall back to false explicitly
-        const valueFalse = this.state.rxData.valueFalse;
-        this.props.context.setValue(oid, this.validFieldValue(valueFalse) ? this.convertValue(valueFalse) : false);
+        this.writeFieldValue(oid, this.state.rxData.valueFalse, false);
     }
 
     private onClick(index: number | null, e?: React.PointerEvent<HTMLDivElement>, authorized = false): void {
@@ -3374,14 +3408,14 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     break;
                 }
                 if (this.state.rxData.mode === 'singleButton') {
-                    const valueTrue = this.convertValue(this.state.rxData.valueTrue);
-                    if (this.state.values[`${oid}.val`] === valueTrue) {
-                        this.props.context.setValue(oid, this.convertValue(this.state.rxData.valueFalse));
+                    const valueTrue = this.resolveFieldValue(this.state.rxData.valueTrue, true, oid);
+                    if (valueTrue !== undefined && this.state.values[`${oid}.val`] === valueTrue) {
+                        this.writeFieldValue(oid, this.state.rxData.valueFalse, false);
                     } else {
-                        this.props.context.setValue(oid, valueTrue);
+                        this.writeFieldValue(oid, this.state.rxData.valueTrue, true);
                     }
                 } else if (index !== null) {
-                    this.props.context.setValue(oid, this.convertValue(this.state.rxData[`value${index}`]));
+                    this.writeFieldValue(oid, this.state.rxData[`value${index}`], true);
                 }
                 break;
             case 'button':
@@ -3393,9 +3427,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 }
 
                 if (this.state.rxData.mode === 'singleButton') {
-                    this.props.context.setValue(oid, this.convertValue(this.state.rxData.valueTrue));
+                    this.writeFieldValue(oid, this.state.rxData.valueTrue, true);
                 } else if (index !== null) {
-                    this.props.context.setValue(oid, this.convertValue(this.state.rxData[`value${index}`]));
+                    this.writeFieldValue(oid, this.state.rxData[`value${index}`], true);
                 }
                 this.startButtonResetTimer(oid);
 
@@ -3422,7 +3456,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 this.setState({ dialogOpen: true, dialogOpenTime: Date.now() });
                 this.startDialogCloseTimeout();
                 if (oid) {
-                    this.props.context.setValue(oid, this.convertValue(this.state.rxData.valueTrue));
+                    this.writeFieldValue(oid, this.state.rxData.valueTrue, true);
                 }
                 break;
             case 'increaseDecreaseValue':
@@ -3478,6 +3512,17 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 if (!this.state.rxData.buttonHoldValue) {
                     break;
                 }
+                // eslint-disable-next-line no-case-declarations
+                const pressField =
+                    this.state.rxData.mode === 'singleButton' || index === null
+                        ? this.state.rxData.valueTrue
+                        : this.state.rxData[`value${index}`];
+                // eslint-disable-next-line no-case-declarations
+                const pressValue = this.resolveFieldValue(pressField, true, oid);
+                // Nothing to write: do not start holding, so that the release does not write either
+                if (pressValue === undefined) {
+                    break;
+                }
                 // Only save previousOidValue if not already holding (prevents overwriting on rapid clicks)
                 if (!this._isHolding) {
                     this._isHolding = true;
@@ -3489,11 +3534,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     this._previousOidValue = useRestored ? this._lastRestoredValue : liveValue;
                 }
 
-                if (this.state.rxData.mode === 'singleButton') {
-                    this.props.context.setValue(oid, this.convertValue(this.state.rxData.valueTrue));
-                } else if (index !== null) {
-                    this.props.context.setValue(oid, this.convertValue(this.state.rxData[`value${index}`]));
-                }
+                this.props.context.setValue(oid, pressValue);
 
                 break;
         }
@@ -3519,6 +3560,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         // If it's a hold-button, handle release
         const oid = this.state.rxData.oid;
         if (this.state.rxData.type === 'button' && this.state.rxData.buttonHoldValue && oid && this.validOid(oid)) {
+            if (!this._isHolding) {
+                return;
+            }
             const savedPreviousValue = this._previousOidValue;
             this._isHolding = false;
             this._previousOidValue = null;
@@ -3542,6 +3586,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
 
     renderWidgetBody(props: RxRenderWidgetProps): React.JSX.Element {
         super.renderWidgetBody(props);
+        this.loadOidType(this.state.rxData.oid);
 
         if (this.state.showFeedback && !this.state.rxData.clickThrough) {
             const clickFeedback = this.getStyle('clickFeedbackFromWidget', this.groupAttrs.attr_group_click_feedback);
