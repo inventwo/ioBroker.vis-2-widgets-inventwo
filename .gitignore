@@ -13,3 +13,4 @@ src-widgets/.mf/
 /.claude/settings.local.json
 *.tsbuildinfo
 /TODO.md
+/video/
