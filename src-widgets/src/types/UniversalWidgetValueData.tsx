@@ -66,7 +66,7 @@ export interface UniversalWidgetTextStyles {
 }
 
 export interface UniversalWidgetContentStyles {
-    contentType: 'icon' | 'image' | 'html' | 'viewInWidget' | 'colorPicker' | 'analogClock';
+    contentType: 'icon' | 'image' | 'html' | 'viewInWidget' | 'colorPicker' | 'analogClock' | 'digitalClock';
     scaleContentToFit: boolean;
     contentMarginTop: number | string;
     contentMarginBottom: number | string;

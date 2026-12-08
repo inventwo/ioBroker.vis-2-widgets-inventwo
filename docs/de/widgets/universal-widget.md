@@ -12,7 +12,7 @@ Das Universal Widget ist das vielseitigste Widget im inventwo-Set. Es kombiniert
 - Schaltfläche, die eine Detailansicht in einem Dialog-Overlay öffnet
 - Reine Statusanzeige-Kachel mit benutzerdefinierten Icons
 - RGB-Farbwähler, eingebettet in eine Kachel
-- Analoguhr-Kachel auf dem Dashboard
+- Analoguhr-, Digitaluhr- oder Flip-Clock-Kachel auf dem Dashboard
 - Plus/Minus-Schrittschaltflächen
 
 ---
@@ -44,7 +44,7 @@ Das Universal Widget unterstützt mehrere visuelle Zustände. Jeder Zustand wird
 Der **Default state** (Zustand 1) wird immer angezeigt, wenn keine andere Zustandsbedingung zutrifft oder kein OID gebunden ist.
 
 ### Content Type (Inhaltstyp)
-Was innerhalb der Kachel gerendert wird. Optionen: Icon, Image, Text/HTML, View in widget, Color picker, Analog clock. → [Detaillierte Erklärung](universal/content-types.md)
+Was innerhalb der Kachel gerendert wird. Optionen: Icon, Image, Text/HTML, View in widget, Color picker, Analog clock, Digital clock. → [Detaillierte Erklärung](universal/content-types.md)
 
 ### Vom Widget (Stil-Wiederverwendung)
 Die meisten Style-Gruppen haben ein **Vom Widget**-Feld. Wähle ein anderes Universal Widget aus, und alle Einstellungen dieser Gruppe werden von dort übernommen. So hältst du viele Kacheln optisch konsistent, ohne jede einzeln konfigurieren zu müssen.
@@ -60,7 +60,7 @@ In der Gruppe **inventwo - Theme** koppelst du eine Kachel an ein Theme: Hinterg
 ## Detailseiten
 
 - [Interaktionstypen](universal/interaction-types.md) — Switch, Button, Nav, Dialog, HTTP und mehr
-- [Inhaltstypen](universal/content-types.md) — Icon, Image, HTML, View in widget, Color picker, Analoguhr
+- [Inhaltstypen](universal/content-types.md) — Icon, Image, HTML, View in widget, Color picker, Analoguhr, Digitaluhr
 - [Styling und Formen](universal/styling-and-shapes.md) — Alle Style-Gruppen, Formen, Klick-Feedback, Hover
 - [Presets](../design-presets.md) — Design einer Kachel kopieren, speichern, anwenden, exportieren und importieren
 - [Themes](../themes.md) — Design dieses Widgets an ein gemeinsames Theme koppeln (Farben, Ecken, Rahmen, Schatten, Schrift)

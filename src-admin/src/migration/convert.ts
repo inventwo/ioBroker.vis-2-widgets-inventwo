@@ -100,6 +100,7 @@ const WIDGET_GROUPS: Record<string, { groups: string[]; indexed?: [string, strin
             'attr_group_state_default',
             'attr_content_color_picker',
             'attr_content_analog_clock',
+            'attr_content_digital_clock',
             'attr_group_css_text',
             'attr_group_css_content',
             'attr_group_css_alignment',
@@ -302,9 +303,7 @@ function mapContentType(old: OldData, notes: MigrationNote[]): string {
         case 'clock_analog':
             return 'analogClock';
         case 'clock_digital':
-            // There is no digital clock in vis-2
-            notes.push({ key: 'migration_note_clock_digital' });
-            return 'html';
+            return 'digitalClock';
         case 'html_text':
             return 'html';
         default:
@@ -325,10 +324,18 @@ function analogClockFromOld(old: OldData, notes: MigrationNote[]): NewData {
     setIf(out, 'analogClockMinuteHandColor', old.iImgColorHands);
     setIf(out, 'analogClockSecondHandColor', old.iImgColorHandSecond);
 
+    setIf(out, 'analogClockTimeZone', old.iClockTimezone);
+
     notes.push({ key: 'migration_note_clock_design' });
-    if (isSet(old.iClockTimezone)) {
-        notes.push({ key: 'migration_note_clock_timezone', args: [String(old.iClockTimezone)] });
-    }
+    return out;
+}
+
+function digitalClockFromOld(old: OldData): NewData {
+    const out: NewData = {
+        digitalClockStyle: 'text',
+        digitalClockShowSeconds: truth(old.iClockShowSeconds),
+    };
+    setIf(out, 'digitalClockTimeZone', old.iClockTimezone);
     return out;
 }
 
@@ -541,6 +548,8 @@ function convertUniversal(widget: VisWidget, isMulti: boolean): ConvertResult {
     };
     if (contentType === 'analogClock') {
         Object.assign(data, analogClockFromOld(old, notes));
+    } else if (contentType === 'digitalClock') {
+        Object.assign(data, digitalClockFromOld(old));
     }
 
     switch (type) {

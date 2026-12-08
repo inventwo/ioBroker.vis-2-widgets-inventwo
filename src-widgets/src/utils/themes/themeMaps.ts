@@ -102,6 +102,11 @@ function universalMapping(data: Record<string, any>): ThemeMapping {
     add(m, 'textMuted', 'analogClockFaceColor');
     add(m, 'text', 'analogClockHourHandColor', 'analogClockMinuteHandColor');
     add(m, 'accent', 'analogClockSecondHandColor');
+    // The text clock has no own color and follows the text color; the flip cards need their own pair of colors
+    if (data.digitalClockStyle === 'flip') {
+        add(m, 'surfaceVariant', 'digitalClockFlipColor');
+        add(m, 'text', 'digitalClockColor');
+    }
 
     const count = Math.min(MAX_STATES, Math.max(0, Math.floor(Number(data.countStates)) || 0));
     if (data.mode === 'separatedButtons') {

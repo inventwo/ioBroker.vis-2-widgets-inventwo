@@ -62,7 +62,8 @@ Um sie zurückzuholen, unter **Ursprüngliches vis-1-Projekt (optional)** das ur
 | Universal — State | Universal Widget, Typ *Taste* | Wert und Klickverhalten prüfen; eine Verweildauer wird als *Wert zurücksetzen nach (ms)* übernommen |
 | Universal — Wert erhöhen/verringern | Universal Widget, Typ *Wert erhöhen/verringern* | Schrittweite prüfen |
 | Universal — HTTP | Universal Widget, Typ *HTTP-Anfrage senden/URL öffnen* | URL prüfen |
-| Universal mit Analoguhr | Universal Widget, Inhalt *Analoge Uhr* | Ziffernblatt prüfen, Zeitzone wird nicht übernommen |
+| Universal mit Analoguhr | Universal Widget, Inhalt *Analoge Uhr* | Ziffernblatt prüfen |
+| Universal mit Digitaluhr | Universal Widget, Inhalt *Digitaluhr* | Größe und Aussehen prüfen |
 | Multi | Universal Widget mit mehreren Zuständen | Bedingungen und Aussehen der Zustände prüfen |
 | Switch, Switch small | Universal Widget, Typ *Schalten* | vollständig |
 | Background, Background small | Universal Widget, Typ *Schreibgeschützt* | vollständig |
@@ -85,7 +86,7 @@ Farben (auch die Hover-Farben für Hintergrund, Rahmen und Schatten; bei der Rad
 
 Für die Farb-Slider (`i-vis-slider-color-hor`, `i-vis-slider-color-vert`) gibt es kein Gegenstück. Sie bleiben unverändert und stehen unter **Widgets ohne Umstellung**.
 
-In VIS 2 nicht vorhanden und deshalb verworfen: die Digitaluhr, der separate Datenpunkt zum Schließen eines Dialogs, die Matrix-Anordnung von Radiobuttons, Schwellwerte pro Tabellenzelle, die Drehung von Slidern.
+In VIS 2 nicht vorhanden und deshalb verworfen: der separate Datenpunkt zum Schließen eines Dialogs, die Matrix-Anordnung von Radiobuttons, Schwellwerte pro Tabellenzelle, die Drehung von Slidern.
 
 Ein Dialog lässt sich in VIS 2 weiterhin per Datenpunkt schließen: Er folgt der **Objekt-ID** des Widgets und ist nur geöffnet, solange dieser Datenpunkt **Wert true** enthält (siehe [Interaktionstypen](widgets/universal/interaction-types.md#view-in-dialog)). Nur für den zusätzlichen Schließen-Datenpunkt aus vis-1 gibt es kein Gegenstück.
 

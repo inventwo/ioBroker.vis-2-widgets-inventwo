@@ -1,4 +1,5 @@
 import type { ColorPickerProps } from '@jaames/iro/dist/ColorPicker';
+import type { ClockDateFormat } from '../utils/clock';
 import type {
     UniversalWidgetAlignmentStyles,
     UniversalWidgetBorderRadiusStyles,
@@ -20,6 +21,7 @@ export interface UniversalCompleteRxData
         UniversalStateRxData,
         ColorPickerRxData,
         AnalogClockRxData,
+        DigitalClockRxData,
         DialogRxData,
         UniversalWidgetDefaultState,
         UniversalWidgetTextStyles,
@@ -48,7 +50,7 @@ export interface UniversalRxData {
     countStates: number;
     buttonHoldValue: boolean;
     buttonResetTime: number;
-    contentType: 'icon' | 'image' | 'html' | 'viewInWidget' | 'colorPicker' | 'analogClock';
+    contentType: 'icon' | 'image' | 'html' | 'viewInWidget' | 'colorPicker' | 'analogClock' | 'digitalClock';
     clickThrough: boolean;
     dialogCloseTimeoutSeconds: number;
     direction: 'row' | 'column';
@@ -128,6 +130,27 @@ export interface AnalogClockRxData {
     analogClockCustomShowNumbers: 'all' | 'main' | 'none';
     analogClockShowRing: boolean;
     analogClockRingThickness: number;
+    analogClockTimeZone: string;
+}
+
+export interface DigitalClockRxData {
+    digitalClockStyle: 'text' | 'flip';
+    digitalClockTimeZone: string;
+    digitalClockHourFormat: '24' | '12';
+    digitalClockShowAmPm: boolean;
+    digitalClockLeadingZero: boolean;
+    digitalClockShowSeconds: boolean;
+    digitalClockSmallSeconds: boolean;
+    digitalClockBlinkSeparator: boolean;
+    digitalClockDateFormat: ClockDateFormat;
+    digitalClockDatePosition: 'above' | 'below';
+    digitalClockDateSize: number;
+    digitalClockScale: number;
+    digitalClockColor: string;
+    digitalClockFlipColor: string;
+    digitalClockFlipGrouping: 'pair' | 'digit';
+    digitalClockFlipRadius: number;
+    digitalClockFlipDuration: number;
 }
 
 export interface DialogRxData {

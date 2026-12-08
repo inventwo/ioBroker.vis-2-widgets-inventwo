@@ -137,7 +137,7 @@ Fügst du einen Zustand hinzu, trägt vis-2 Standardfarben in ihn ein (Hintergru
 
 | Widget | Gesteuerte Design-Felder |
 |---|---|
-| Universal | Hintergrund, Inhalts- und Textfarbe, Rahmen (Farbe, Breite, Stil), Ecken, äußerer Schatten, Klick-Feedback, Dialog (Hintergrund, Titel, Schließen-Schaltfläche, Ecken), Farben der Analoguhr, Zustände (siehe oben) |
+| Universal | Hintergrund, Inhalts- und Textfarbe, Rahmen (Farbe, Breite, Stil), Ecken, äußerer Schatten, Klick-Feedback, Dialog (Hintergrund, Titel, Schließen-Schaltfläche, Ecken), Farben der Analoguhr und der Flip-Clock, Zustände (siehe oben) |
 | Slider | Spur, aktive Spur, Regler, Schattenfarben |
 | Radial Slider | Spur, aktive Spur, Regler, Schattenfarben, Farben von Wert, Zeiger, Beschriftung und Skala |
 | Switch | Spur aus/an, Regler, Schattenfarben |

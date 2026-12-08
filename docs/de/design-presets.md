@@ -135,7 +135,7 @@ Grundsätzlich gilt: Datenpunkte, Werte, Texte, Icons, Bilder, Ansichten und Akt
 | Standardfarben und Zustandsfarben je Zustandsnummer, Inhaltsgröße und Spiegelung je Zustand | Texte, Icons, Bilder |
 | Hover- und Klick-Feedback (Farben, Dauer) | Ansichten, Aktionen, Passwörter/PINs |
 | Position, Größe, Drehung und Spiegelung des Inhalts, Bildanpassung | Inhaltstyp |
-| Aussehen der Analoguhr, des Farbwählers und des Dialogs (Größe, Position, Hintergrund, Titel, Schließen-Taste, Ecken) | Inhalt des Dialogs (Ansicht) |
+| Aussehen der Uhren, des Farbwählers und des Dialogs (Größe, Position, Hintergrund, Titel, Schließen-Taste, Ecken) | Inhalt des Dialogs (Ansicht) |
 | Anordnung getrennter Tasten (Richtung, Größe, Abstand) | |
 
 ### Slider

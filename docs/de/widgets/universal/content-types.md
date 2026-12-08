@@ -120,7 +120,7 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 
 ## Analog clock
 
-**Einsatz:** Dashboard-Uhr-Kacheln, die die aktuelle Ortszeit anzeigen.
+**Einsatz:** Dashboard-Uhr-Kacheln, die die aktuelle Uhrzeit anzeigen.
 
 **Funktionsweise:** Eine live aktualisierte Analoguhr wird innerhalb der Kachel gerendert und aktualisiert sich jede Sekunde. Es wird keine Datenpunkt-Verbindung benötigt.
 
@@ -133,6 +133,7 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 | Einstellung | Beschreibung |
 |-------------|--------------|
 | **Design** | Zifferblatt-Stil: **Classic** (Zahlen + lange Striche), **Modern** (minimalistische Striche), **Minimal** (sehr klar, keine Zahlen), **Dashes** (nur Strichmarkierungen), **Custom** (Striche und Zahlen manuell konfigurieren). |
+| **Zeitzone** | IANA-Name wie `Europe/Berlin`. Leer = Zeitzone des Browsers. |
 | **Zifferblatt-Farbe** | Farbe der Zifferblatt-Elemente (Striche, Zahlen). |
 | **Hintergrundfarbe** | Füllfarbe hinter dem Zifferblatt. |
 
@@ -163,6 +164,42 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 | **Anzeigen** | Ob dieser Zeiger sichtbar ist. |
 | **Design** | Zeiger-Stil: **Classic** (Standard-Verjüngungszeiger), **Modern** (dünner rechteckiger Zeiger), **Arrow** (Pfeilspitzenform). |
 | **Farbe** | Farbe dieses Zeigers. |
+
+---
+
+## Digitaluhr
+
+**Einsatz:** Dashboard-Uhr-Kacheln mit der Uhrzeit in Ziffern — als einfacher Text oder als Flip-Clock.
+
+**Funktionsweise:** Die Uhr füllt den freien Platz der Kachel und skaliert mit ihr. Es wird keine Datenpunkt-Verbindung benötigt.
+
+**Einstellungen (in der Gruppe "Widget-Inhalt - Digitaluhr"):**
+
+| Einstellung | Beschreibung |
+|-------------|--------------|
+| **Design** | **Text** oder **Flip-Clock** (Ziffern auf Karten, die beim Wechsel umklappen). |
+| **Zeitzone** | IANA-Name wie `Europe/Berlin` oder `America/New_York`; aus der Liste wählen oder eintippen. Leer (oder unbekannt) = Zeitzone des Browsers. |
+| **Stundenformat** | **24 Stunden** oder **12 Stunden**. |
+| **AM/PM anzeigen** | *(nur 12 Stunden)* Zeigt AM bzw. PM hinter der Uhrzeit. |
+| **Führende Null** | `09:05` statt `9:05`. |
+| **Sekunden anzeigen** | Ergänzt die Sekunden. |
+| **Sekunden kleiner** | Stellt die Sekunden kleiner dar als Stunden und Minuten. |
+| **Doppelpunkt blinkt** | Der Doppelpunkt wird jede zweite Sekunde abgeblendet. |
+| **Datum** | Optionale Datumszeile: numerisch, kurz, lang, Wochentag mit Datum oder kurzer Wochentag. Sie erscheint in der Sprache von ioBroker. |
+| **Position / Größe des Datums** | Über oder unter der Uhrzeit; Größe relativ zur Uhrzeit. |
+| **Größe (%)** | Wie viel vom freien Platz die Uhr nutzt. |
+| **Farbe** | Farbe der Uhr. Leer = Textfarbe des aktuellen Zustands (Flip-Clock: helle Ziffern). |
+
+**Nur Flip-Clock:**
+
+| Einstellung | Beschreibung |
+|-------------|--------------|
+| **Kartenfarbe** | Farbe oder Farbverlauf der Karten und Farbe der Doppelpunkte. |
+| **Karten** | Eine Karte je Zahlenpaar (Stunden, Minuten, Sekunden) oder je Ziffer. |
+| **Eckenradius** | Rundung der Karten. |
+| **Dauer des Umklappens (ms)** | Dauer der Animation, `0` schaltet sie ab. |
+
+Die Schriftart folgt den CSS-Schrifteinstellungen des Widgets (z. B. `font-family`, `font-weight`); die Größe kommt aus **Größe (%)**.
 
 ---
 

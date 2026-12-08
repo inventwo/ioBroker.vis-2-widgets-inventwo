@@ -21,6 +21,8 @@ import './assets/inventwo.css';
 import InventwoGeneric from './InventwoGeneric';
 import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
 import { createDocsLinkField } from './utils/docLinkField';
+import DigitalClock from './utils/DigitalClock';
+import { getClockTime, TIME_ZONES } from './utils/clock';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
@@ -58,7 +60,7 @@ const HOVER_COLOR_FIELDS: (keyof UniversalWidgetHoverStyles)[] = [
 /**
  * Design attributes of the Universal Widget for design presets: colors, borders, shadows, spacing, corners, shape,
  * alignment, the theme settings (theme background, active state, label) and the look of dialog, color picker and
- * analog clock. Never the theme coupling itself, datapoints, texts, icons, images, views,
+ * clocks. Never the theme coupling itself, datapoints, texts, icons, images, views,
  * actions, passwords or the number of states.
  */
 export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
@@ -142,7 +144,43 @@ export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
             'colorPickerShowAlpha',
             'colorPickerShowKelvin',
         ],
-        attr_content_analog_clock: true,
+        attr_content_analog_clock: [
+            'analogClockFaceDesign',
+            'analogClockCustomTickInterval',
+            'analogClockCustomTickThickness',
+            'analogClockCustomTickThicknessMain',
+            'analogClockCustomTickLength',
+            'analogClockCustomTickLengthMain',
+            'analogClockCustomShowNumbers',
+            'analogClockCustomNumberSize',
+            'analogClockCustomNumberOffset',
+            'analogClockFaceColor',
+            'analogClockBackgroundColor',
+            'analogClockShowRing',
+            'analogClockRingThickness',
+            'analogClockShowHourHand',
+            'analogClockHourHandDesign',
+            'analogClockHourHandColor',
+            'analogClockShowMinuteHand',
+            'analogClockMinuteHandDesign',
+            'analogClockMinuteHandColor',
+            'analogClockShowSecondHand',
+            'analogClockSecondHandDesign',
+            'analogClockSecondHandColor',
+        ],
+        attr_content_digital_clock: [
+            'digitalClockStyle',
+            'digitalClockSmallSeconds',
+            'digitalClockBlinkSeparator',
+            'digitalClockDatePosition',
+            'digitalClockDateSize',
+            'digitalClockScale',
+            'digitalClockColor',
+            'digitalClockFlipColor',
+            'digitalClockFlipGrouping',
+            'digitalClockFlipRadius',
+            'digitalClockFlipDuration',
+        ],
         attr_group_hover: true,
         attr_group_css_text: true,
         attr_group_css_content: [
@@ -195,7 +233,6 @@ interface UniversalState extends VisRxWidgetState {
     svgRef: React.RefObject<SVGSVGElement | null>;
     dialogCloseTimeout: null | number;
     colorPicker: iro.ColorPicker | null;
-    clockInterval: null | number;
     currentTime: Date;
     pointerDownTime: number | null;
     pointerDownIndex: number | null;
@@ -218,6 +255,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     private _lastRestoredTime: number = 0;
     private _pointerDownTime: number | null = null;
     private _pointerDownIndex: number | null = null;
+    private _clockTimer: number | null = null;
 
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -230,7 +268,6 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             svgRef: React.createRef(),
             dialogCloseTimeout: null,
             colorPicker: null,
-            clockInterval: null,
             currentTime: new Date(),
             pointerDownTime: null,
             pointerDownIndex: null,
@@ -1350,6 +1387,14 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             text: 'vis_2_widgets_inventwo_clock_face',
                         },
                         {
+                            name: 'analogClockTimeZone',
+                            type: 'auto',
+                            options: TIME_ZONES,
+                            noTranslation: true,
+                            label: 'time_zone',
+                            tooltip: 'tooltip_time_zone',
+                        },
+                        {
                             name: 'analogClockFaceDesign',
                             type: 'select',
                             options: [
@@ -1588,6 +1633,161 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     ],
                 },
 
+                {
+                    name: 'attr_content_digital_clock',
+                    label: 'attr_content_digital_clock',
+                    hidden: 'data.contentType != "digitalClock"',
+                    fields: [
+                        {
+                            name: 'digitalClockStyle',
+                            type: 'select',
+                            options: [
+                                { value: 'text', label: 'clock_style_text' },
+                                { value: 'flip', label: 'clock_style_flip' },
+                            ],
+                            default: 'text',
+                            label: 'design',
+                        },
+                        {
+                            name: 'digitalClockTimeZone',
+                            type: 'auto',
+                            options: TIME_ZONES,
+                            noTranslation: true,
+                            label: 'time_zone',
+                            tooltip: 'tooltip_time_zone',
+                        },
+                        {
+                            name: 'digitalClockHourFormat',
+                            type: 'select',
+                            options: [
+                                { value: '24', label: 'hour_format_24' },
+                                { value: '12', label: 'hour_format_12' },
+                            ],
+                            default: '24',
+                            label: 'hour_format',
+                        },
+                        {
+                            name: 'digitalClockShowAmPm',
+                            type: 'checkbox',
+                            default: true,
+                            label: 'show_am_pm',
+                            hidden: 'data.digitalClockHourFormat != "12"',
+                        },
+                        {
+                            name: 'digitalClockLeadingZero',
+                            type: 'checkbox',
+                            default: true,
+                            label: 'leading_zero',
+                        },
+                        {
+                            name: 'digitalClockShowSeconds',
+                            type: 'checkbox',
+                            default: false,
+                            label: 'show_seconds',
+                        },
+                        {
+                            name: 'digitalClockSmallSeconds',
+                            type: 'checkbox',
+                            default: false,
+                            label: 'small_seconds',
+                            hidden: '!data.digitalClockShowSeconds',
+                        },
+                        {
+                            name: 'digitalClockBlinkSeparator',
+                            type: 'checkbox',
+                            default: false,
+                            label: 'blink_separator',
+                        },
+                        {
+                            name: 'digitalClockDateFormat',
+                            type: 'select',
+                            options: [
+                                { value: 'none', label: 'none' },
+                                { value: 'numeric', label: 'date_format_numeric' },
+                                { value: 'short', label: 'date_format_short' },
+                                { value: 'long', label: 'date_format_long' },
+                                { value: 'weekday', label: 'date_format_weekday' },
+                                { value: 'weekdayShort', label: 'date_format_weekday_short' },
+                            ],
+                            default: 'none',
+                            label: 'date_format',
+                        },
+                        {
+                            name: 'digitalClockDatePosition',
+                            type: 'select',
+                            options: [
+                                { value: 'below', label: 'below' },
+                                { value: 'above', label: 'above' },
+                            ],
+                            default: 'below',
+                            label: 'date_position',
+                            hidden: '!data.digitalClockDateFormat || data.digitalClockDateFormat == "none"',
+                        },
+                        {
+                            name: 'digitalClockDateSize',
+                            type: 'slider',
+                            min: 10,
+                            max: 100,
+                            step: 5,
+                            default: 30,
+                            label: 'date_size',
+                            hidden: '!data.digitalClockDateFormat || data.digitalClockDateFormat == "none"',
+                        },
+                        {
+                            name: 'digitalClockScale',
+                            type: 'slider',
+                            min: 10,
+                            max: 100,
+                            step: 5,
+                            default: 90,
+                            label: 'size_percent',
+                        },
+                        {
+                            name: 'digitalClockColor',
+                            type: 'color',
+                            label: 'color',
+                        },
+                        {
+                            name: 'digitalClockFlipColor',
+                            type: 'color',
+                            default: 'rgb(43, 43, 43)',
+                            label: 'flip_card_color',
+                            hidden: 'data.digitalClockStyle != "flip"',
+                        },
+                        {
+                            name: 'digitalClockFlipGrouping',
+                            type: 'select',
+                            options: [
+                                { value: 'pair', label: 'flip_grouping_pair' },
+                                { value: 'digit', label: 'flip_grouping_digit' },
+                            ],
+                            default: 'pair',
+                            label: 'flip_grouping',
+                            hidden: 'data.digitalClockStyle != "flip"',
+                        },
+                        {
+                            name: 'digitalClockFlipRadius',
+                            type: 'slider',
+                            min: 0,
+                            max: 40,
+                            step: 1,
+                            default: 10,
+                            label: 'corner_radius',
+                            hidden: 'data.digitalClockStyle != "flip"',
+                        },
+                        {
+                            name: 'digitalClockFlipDuration',
+                            type: 'slider',
+                            min: 0,
+                            max: 900,
+                            step: 50,
+                            default: 500,
+                            label: 'flip_duration',
+                            hidden: 'data.digitalClockStyle != "flip"',
+                        },
+                    ],
+                },
+
                 // CSS Settings
                 {
                     // Hover colors: no defaults on purpose – an empty field leaves that color unchanged on hover
@@ -1732,6 +1932,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                                 { value: 'viewInWidget', label: 'view_in_widget' },
                                 { value: 'colorPicker', label: 'color_picker' },
                                 { value: 'analogClock', label: 'analog_clock' },
+                                { value: 'digitalClock', label: 'digital_clock' },
                             ],
                             default: 'icon',
                             label: 'content_type',
@@ -1792,7 +1993,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             step: 1,
                             default: 40,
                             label: 'content_size',
-                            hidden: '!!data.contentStyleFromWidget || (data.contentType == "image" && data.imageObjectFit)',
+                            hidden: '!!data.contentStyleFromWidget || data.contentType == "digitalClock" || (data.contentType == "image" && data.imageObjectFit)',
                         },
                         {
                             name: 'contentRotation',
@@ -2764,13 +2965,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             this.refService.current.style.pointerEvents = 'none';
         }
 
-        // Start clock interval for analog clock
-        if (this.state.rxData.contentType === 'analogClock') {
-            const clockInterval = window.setInterval(() => {
-                this.setState({ currentTime: new Date() });
-            }, 1000);
-            this.setState({ clockInterval });
-        }
+        this.updateClockTimer();
 
         if (
             this.state.rxData.type == 'nav' &&
@@ -2789,9 +2984,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         if (this.state.dialogCloseTimeout) {
             clearTimeout(this.state.dialogCloseTimeout);
         }
-        if (this.state.clockInterval) {
-            window.clearInterval(this.state.clockInterval);
-        }
+        this.stopClockTimer();
     }
 
     componentDidUpdate(_prevProps: any, prevState: UniversalState): void {
@@ -2801,15 +2994,51 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             clearTimeout(this.state.dialogCloseTimeout);
         }
 
-        // Start or stop clock interval based on content type changes
-        if (this.state.rxData.contentType === 'analogClock' && !this.state.clockInterval) {
-            const clockInterval = window.setInterval(() => {
-                this.setState({ currentTime: new Date() });
-            }, 1000);
-            this.setState({ clockInterval });
-        } else if (this.state.rxData.contentType !== 'analogClock' && this.state.clockInterval) {
-            window.clearInterval(this.state.clockInterval);
-            this.setState({ clockInterval: null });
+        this.updateClockTimer();
+    }
+
+    private isClockContent(): boolean {
+        const contentType = this.state.rxData.contentType;
+        return contentType === 'analogClock' || contentType === 'digitalClock';
+    }
+
+    /** Starts or stops the clock depending on the content type */
+    private updateClockTimer(): void {
+        if (!this.isClockContent()) {
+            this.stopClockTimer();
+        } else if (this._clockTimer === null) {
+            this.scheduleClockTick();
+        }
+    }
+
+    /** Waits for the start of the next second, so all clocks on a view switch at the same time */
+    private scheduleClockTick(): void {
+        this._clockTimer = window.setTimeout(
+            () => {
+                const now = new Date();
+                const data = this.state.rxData;
+                const showsSeconds =
+                    data.contentType === 'analogClock' ||
+                    data.digitalClockShowSeconds ||
+                    data.digitalClockBlinkSeparator;
+                // without seconds the widget only has to be rendered again when the minute changes
+                if (showsSeconds || Math.floor(now.getTime() / 60000) !== this.getRenderedMinute()) {
+                    this.setState({ currentTime: now });
+                }
+                this.scheduleClockTick();
+            },
+            1000 - (Date.now() % 1000) + 5,
+        );
+    }
+
+    private getRenderedMinute(): number {
+        return Math.floor(this.state.currentTime.getTime() / 60000);
+    }
+
+    private stopClockTimer(): void {
+        if (this._clockTimer !== null) {
+            window.clearTimeout(this._clockTimer);
+            this._clockTimer = null;
         }
     }
 
@@ -4022,10 +4251,10 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     }
 
     getContentAnalogClock(): React.JSX.Element {
-        const time = this.state.currentTime;
-        const hours = time.getHours() % 12;
-        const minutes = time.getMinutes();
-        const seconds = time.getSeconds();
+        const time = getClockTime(this.state.currentTime, this.state.rxData.analogClockTimeZone);
+        const hours = time.hour % 12;
+        const minutes = time.minute;
+        const seconds = time.second;
 
         // Calculate angles for clock hands
         const secondAngle = seconds * 6; // 360 / 60 = 6 degrees per second
@@ -4338,6 +4567,35 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         );
     }
 
+    getContentDigitalClock(valueData: UniversalWidgetValueData): React.JSX.Element {
+        const data = this.state.rxData;
+        const variant = data.digitalClockStyle || 'text';
+        return (
+            <DigitalClock
+                time={this.state.currentTime}
+                language={I18n.getLanguage()}
+                variant={variant}
+                timeZone={data.digitalClockTimeZone}
+                hourFormat={String(data.digitalClockHourFormat) === '12' ? '12' : '24'}
+                showAmPm={data.digitalClockShowAmPm ?? true}
+                leadingZero={data.digitalClockLeadingZero ?? true}
+                showSeconds={!!data.digitalClockShowSeconds}
+                smallSeconds={!!data.digitalClockSmallSeconds}
+                blinkSeparator={!!data.digitalClockBlinkSeparator}
+                dateFormat={data.digitalClockDateFormat || 'none'}
+                datePosition={data.digitalClockDatePosition || 'below'}
+                dateSize={Number(data.digitalClockDateSize) || 30}
+                scale={Number(data.digitalClockScale) || 90}
+                // without an own color the text clock follows the text color of the current state
+                color={data.digitalClockColor || (variant === 'text' ? valueData.textColor : undefined)}
+                flipColor={data.digitalClockFlipColor || 'rgb(43, 43, 43)'}
+                flipRadius={Number(data.digitalClockFlipRadius ?? 10)}
+                flipGrouping={data.digitalClockFlipGrouping || 'pair'}
+                flipDuration={Number(data.digitalClockFlipDuration ?? 500)}
+            />
+        );
+    }
+
     getCardContent(valueData: UniversalWidgetValueData): React.JSX.Element {
         let c;
         switch (this.state.rxData.contentType) {
@@ -4356,6 +4614,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             case 'analogClock':
                 c = this.getContentAnalogClock();
                 break;
+            case 'digitalClock':
+                c = this.getContentDigitalClock(valueData);
+                break;
             default:
                 c = '';
         }
@@ -4368,7 +4629,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     height: '100%',
                     width:
                         this.state.rxData.contentType === 'viewInWidget' ||
-                        this.state.rxData.contentType === 'analogClock' ||
+                        this.isClockContent() ||
                         (this.state.rxData.contentType === 'image' && valueData.styles.imageObjectFit)
                             ? '100%'
                             : '',
@@ -5036,6 +5297,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         const valueData = this.getValueData(i);
 
         const content = this.getCardContent(valueData);
+        const isDigitalClock = this.state.rxData.contentType === 'digitalClock';
 
         const cardContent = (
             <div
@@ -5056,10 +5318,17 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 <div
                     style={{
                         display: 'flex',
-                        flexGrow: valueData.styles.imageObjectFit ? 1 : '',
+                        // the digital clock measures the free space and has to get all of it
+                        flexGrow: valueData.styles.imageObjectFit || isDigitalClock ? 1 : '',
+                        minWidth: isDigitalClock ? 0 : undefined,
+                        minHeight: isDigitalClock ? 0 : undefined,
                         justifyContent:
                             valueData.styles.flexDirection === 'column' ? valueData.styles.contentAlign : '',
-                        alignSelf: valueData.styles.flexDirection === 'row' ? valueData.styles.contentAlign : '',
+                        alignSelf: isDigitalClock
+                            ? 'stretch'
+                            : valueData.styles.flexDirection === 'row'
+                              ? valueData.styles.contentAlign
+                              : '',
                         transform: `scaleX(${valueData.styles.contentMirror ? -1 : 1})`,
                         height: this.state.rxData.contentType === 'viewInWidget' ? '100%' : '',
                         overflow: 'hidden',
