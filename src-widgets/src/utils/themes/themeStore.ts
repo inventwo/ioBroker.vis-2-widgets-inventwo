@@ -707,6 +707,31 @@ export const themeStore = {
         return this.createTheme(name, { ...source.tokens });
     },
 
+    /**
+     * Themes of an older version have no data points for values that were added later. Creates them with the value the
+     * theme shows anyway; existing data points stay untouched.
+     */
+    async addMissingStates(): Promise<void> {
+        const conn = requireSocket();
+        if (initPromise) {
+            await initPromise;
+        }
+        if (!ready) {
+            return;
+        }
+        // "香" sorts behind every id
+        const objects = await conn.getObjectView(`${THEME_FOLDER}.`, `${THEME_FOLDER}.香`, 'state');
+        for (const theme of buildThemes()) {
+            for (const def of THEME_TOKENS) {
+                const stateId = `${THEME_FOLDER}.${theme.id}.${def.key}`;
+                if (!objects?.[stateId]) {
+                    await conn.setObject(stateId, tokenObject(def.key, theme.tokens[def.key]));
+                    await conn.setState(stateId, theme.tokens[def.key], true);
+                }
+            }
+        }
+    },
+
     /** Creates BUILTIN_THEMES that do not exist; sets active to 'dark' if none */
     async seedBuiltinThemes(): Promise<void> {
         const conn = requireSocket();

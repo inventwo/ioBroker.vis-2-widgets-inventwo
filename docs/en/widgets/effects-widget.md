@@ -47,6 +47,25 @@ Every preset can be changed. Empty fields keep the value of the preset.
 
 ---
 
+## Effect Editor in the Theme Manager
+
+Own effects can also be created without any widget: open the theme manager (palette **inventwo design** → **Themes & FX**) and switch to the **Effects** tab.
+
+- The own effects are listed on the left with **New**, **Duplicate**, **Delete**, **Import** and **Export**. Rename with the name field.
+- The **preview** shows sample tiles on the background of a selectable theme, with the effect behind or in front of them.
+- An effect consists of up to **three layers**, each with its own preset and values. Later layers lie on top of earlier ones.
+- Changes are saved immediately and apply wherever the effect is used. The arrow next to a changed value resets it to the preset.
+
+This is also how to build animated backgrounds, for example:
+
+- **Night sky:** *Flowing gradient* in night blue, then *Stars*, then *Aurora*
+- **Under water:** *Flowing gradient* from turquoise to deep blue, then *Bubbles*
+- **Hacker:** a very dark *Flowing gradient*, then *Matrix*
+
+If a layer is **Aurora** or **Flowing gradient**, the effect can only be used in the background or inside a widget. Effects with several layers are edited here only; the Effects widget displays them.
+
+---
+
 ## Saving Own Effects
 
 Adjust a preset and click **Save as own effect** below the **Preset** field. The effect contains all own values including the intensity and is then listed under **Own effects** — in every effects widget and as effect of a [theme](../themes.md#effects).
@@ -54,10 +73,10 @@ Adjust a preset and click **Save as own effect** below the **Preset** field. The
 - **Change:** choose the own effect, adjust values, save again with the same name (**Overwrite**). All widgets and themes using it follow.
 - **Rename / delete:** choose the own effect and use the corresponding button.
 
-Every own effect is a datapoint under `vis-2-widgets-inventwo.0.effects` (e.g. `own_christmas`) holding its definition as JSON, so it is part of the ioBroker backup. Exporting a theme does not include the definition.
+Every own effect is a datapoint under `vis-2-widgets-inventwo.0.effects` (e.g. `own_christmas`) holding its definition as JSON, so it is part of the ioBroker backup. Exporting a theme includes the own effects it uses.
 
 ---
 
 ## Performance
 
-All particles of an effect share one canvas, drawn with 30 to 45 frames per second, and effects pause on hidden views. On weak wall tablets reduce the **intensity** and use only one full-screen effect at a time.
+Every layer of an effect is one canvas, drawn with 30 to 45 frames per second, and effects pause on hidden views. On weak wall tablets reduce the **intensity** and use only one full-screen effect at a time.

@@ -1,3 +1,4 @@
+import type { OwnEffect } from '../effects/effectStore';
 import { RESERVED_THEME_IDS, THEME_TOKENS, type ThemeTokens, sanitizeTokenValue } from './themeTokens';
 
 /** Identifies exported theme files */
@@ -30,6 +31,8 @@ export interface ThemeFile {
     format: typeof THEME_FILE_FORMAT;
     version: number;
     themes: ThemeFileEntry[];
+    /** Own effects the themes use */
+    effects?: OwnEffect[];
 }
 
 function cleanName(value: unknown): string {
@@ -76,7 +79,10 @@ function parseEntry(raw: unknown): ImportedTheme | null {
 }
 
 /** Text of an export file with the given themes; the token values are sanitized and complete */
-export function serializeThemes(themes: { id: string; name: string; tokens: ThemeTokens }[]): string {
+export function serializeThemes(
+    themes: { id: string; name: string; tokens: ThemeTokens }[],
+    effects: OwnEffect[] = [],
+): string {
     const file: ThemeFile = {
         format: THEME_FILE_FORMAT,
         version: THEME_FILE_VERSION,
@@ -91,6 +97,12 @@ export function serializeThemes(themes: { id: string; name: string; tokens: Them
             return { id: theme.id, name: theme.name, tokens };
         }),
     };
+    const used = effects.filter(effect =>
+        file.themes.some(theme => theme.tokens.effect === effect.id || theme.tokens.backgroundEffect === effect.id),
+    );
+    if (used.length) {
+        file.effects = used;
+    }
     return JSON.stringify(file, null, 2);
 }
 

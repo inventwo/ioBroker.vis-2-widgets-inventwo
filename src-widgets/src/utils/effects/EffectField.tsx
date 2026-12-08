@@ -16,7 +16,7 @@ import { I18n } from '@iobroker/gui-components';
 import type { RxWidgetInfoCustomComponentProperties } from '@iobroker/types-vis-2';
 
 import { EFFECT_PRESET_IDS, isEffectPresetId, isOwnEffectRef, resolveEffect } from './effectConfig';
-import { cleanValues, effectStore } from './effectStore';
+import { cleanValues, effectBase, effectStore } from './effectStore';
 
 const t = (key: string, ...args: string[]): string => I18n.t(`vis_2_widgets_inventwo_${key}`, ...args);
 
@@ -64,11 +64,13 @@ function EffectSelect({ data, onDataChange, socket }: Props): React.JSX.Element 
     const value: string = data.effectPreset || 'snow';
     const own = effectStore.list();
     const current = effectStore.get(value);
+    // several layers can only be edited in the theme manager
+    const multi = (current?.layers.length || 0) > 1;
     // an existing effect with the entered name is overwritten
     const sameName = own.find(effect => effect.name.toLowerCase() === name.trim().toLowerCase());
 
     const select = (ref: string): void =>
-        onDataChange({ effectPreset: ref, effectBase: effectStore.get(ref)?.base || '' });
+        onDataChange({ effectPreset: ref, effectBase: effectBase(effectStore.get(ref)) });
 
     const open = (type: 'save' | 'rename' | 'delete'): void => {
         setName(current?.name || '');
@@ -77,16 +79,16 @@ function EffectSelect({ data, onDataChange, socket }: Props): React.JSX.Element 
     };
 
     const save = async (): Promise<void> => {
-        const base = current?.base || (isEffectPresetId(value) ? value : 'snow');
+        const base = current?.layers[0].base || (isEffectPresetId(value) ? value : 'snow');
         const values: Record<string, unknown> = {
-            ...(current?.values || {}),
+            ...(current?.layers[0].values || {}),
             ...cleanValues({ ...data, count: undefined, colors: [data.color1, data.color2, data.color3] }),
         };
         // the intensity of the widget becomes part of the effect
         if (Number(data.intensity ?? 100) !== 100) {
             values.count = resolveEffect(base, values, data.intensity)?.count;
         }
-        const id = await effectStore.save(name, base, values, sameName?.id);
+        const id = await effectStore.save(name, [{ base, values }], sameName?.id);
         onDataChange({ ...RESET, effectPreset: id, effectBase: base });
     };
 
@@ -98,7 +100,7 @@ function EffectSelect({ data, onDataChange, socket }: Props): React.JSX.Element 
                 await effectStore.rename(current.id, name);
             } else if (dialog === 'delete' && current) {
                 await effectStore.remove(current.id);
-                onDataChange({ effectPreset: current.base, effectBase: '' });
+                onDataChange({ effectPreset: current.layers[0].base, effectBase: '' });
             }
             setDialog(null);
         } catch (e) {
@@ -145,12 +147,22 @@ function EffectSelect({ data, onDataChange, socket }: Props): React.JSX.Element 
                 {isOwnEffectRef(value) && !current ? <MenuItem value={value}>{t('effects_missing')}</MenuItem> : null}
             </TextField>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
-                <Button
-                    size="small"
-                    onClick={() => open('save')}
-                >
-                    {t('effects_save')}
-                </Button>
+                {multi ? (
+                    <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ width: '100%' }}
+                    >
+                        {t('effects_multi_layer_hint')}
+                    </Typography>
+                ) : (
+                    <Button
+                        size="small"
+                        onClick={() => open('save')}
+                    >
+                        {t('effects_save')}
+                    </Button>
+                )}
                 {current ? (
                     <>
                         <Button
@@ -218,7 +230,10 @@ function EffectSelect({ data, onDataChange, socket }: Props): React.JSX.Element 
                     <Button
                         variant="contained"
                         color={dialog === 'delete' ? 'error' : 'primary'}
-                        disabled={dialog !== 'delete' && !name.trim()}
+                        disabled={
+                            dialog !== 'delete' &&
+                            (!name.trim() || (dialog === 'save' && (sameName?.layers.length || 0) > 1))
+                        }
                         onClick={() => void confirm()}
                     >
                         {confirmLabel}

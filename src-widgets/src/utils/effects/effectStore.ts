@@ -1,6 +1,7 @@
 /**
  * Own effects of the user. Each one is a datapoint `vis-2-widgets-inventwo.0.effects.<id>` whose value is the JSON
- * `{ "base": "<preset>", "values": { ... } }`: the preset it is based on and everything that differs from it.
+ * `{ "layers": [{ "base": "<preset>", "values": { ... } }] }`: up to three layers on top of each other, each with the
+ * preset it is based on and everything that differs from it.
  */
 import type { Connection } from '@iobroker/gui-components';
 
@@ -20,13 +21,20 @@ export const EFFECT_FOLDER = 'vis-2-widgets-inventwo.0.effects';
 
 const NOTIFY_DELAY = 30;
 const MAX_NAME_LENGTH = 100;
-const MAX_JSON_LENGTH = 5000;
+const MAX_JSON_LENGTH = 10000;
+/** Every layer is a canvas of its own: more would be too much for wall tablets */
+export const MAX_LAYERS = 3;
+
+export interface EffectLayerDefinition {
+    base: EffectPresetId;
+    values: EffectOverrides;
+}
 
 export interface OwnEffect {
     id: string;
     name: string;
-    base: EffectPresetId;
-    values: EffectOverrides;
+    /** Bottom layer first */
+    layers: EffectLayerDefinition[];
 }
 
 const VALUE_KEYS: readonly (keyof EffectConfig)[] = [
@@ -66,8 +74,35 @@ export function cleanValues(values: Record<string, unknown> | null | undefined):
     return result;
 }
 
+/** The valid layers of untrusted input; also reads the former form with a single `base` */
+export function cleanLayers(input: unknown): EffectLayerDefinition[] {
+    const json = input as { layers?: unknown; base?: unknown; values?: unknown } | null | undefined;
+    const list: unknown[] = Array.isArray(json?.layers) ? json.layers : json ? [json] : [];
+    return list
+        .flatMap(entry => {
+            const layer = entry as { base?: unknown; values?: Record<string, unknown> } | null;
+            return layer && isEffectPresetId(layer.base)
+                ? [{ base: layer.base, values: cleanValues(layer.values) }]
+                : [];
+        })
+        .slice(0, MAX_LAYERS);
+}
+
+/** True if no layer covers the whole area, so the effect can lie in front of the widgets */
+export function isForegroundEffect(layers: EffectLayerDefinition[]): boolean {
+    return layers.every(layer => !BACKGROUND_ONLY.includes(layer.base));
+}
+
+/** What the widget editor shows the fields for: the preset of a single layer, or `layers` */
+export function effectBase(effect: OwnEffect | undefined): string {
+    if (!effect) {
+        return '';
+    }
+    return effect.layers.length > 1 ? 'layers' : effect.layers[0].base;
+}
+
 const channels = new Map<string, string>();
-const definitions = new Map<string, { base: EffectPresetId; values: EffectOverrides }>();
+const definitions = new Map<string, EffectLayerDefinition[]>();
 const listeners = new Set<() => void>();
 let socket: Connection | null = null;
 let initPromise: Promise<void> | null = null;
@@ -106,9 +141,9 @@ function applyState(id: string, state: ioBroker.State | null | undefined): void 
     const value = state?.val;
     if (typeof value === 'string' && value.length <= MAX_JSON_LENGTH) {
         try {
-            const json = JSON.parse(value) as { base?: unknown; values?: Record<string, unknown> } | null;
-            if (json && isEffectPresetId(json.base)) {
-                definitions.set(effectId, { base: json.base, values: cleanValues(json.values) });
+            const layers = cleanLayers(JSON.parse(value));
+            if (layers.length) {
+                definitions.set(effectId, layers);
                 changed();
                 return;
             }
@@ -192,8 +227,8 @@ export const effectStore = {
     list(): OwnEffect[] {
         return [...channels.entries()]
             .flatMap(([id, name]) => {
-                const definition = definitions.get(id);
-                return definition ? [{ id, name, ...definition }] : [];
+                const layers = definitions.get(id);
+                return layers ? [{ id, name, layers }] : [];
             })
             .sort((a, b) => a.name.localeCompare(b.name));
     },
@@ -204,20 +239,25 @@ export const effectStore = {
 
     /** Own effects that make sense in front of the widgets */
     listForeground(): OwnEffect[] {
-        return this.list().filter(effect => !BACKGROUND_ONLY.includes(effect.base));
+        return this.list().filter(effect => isForegroundEffect(effect.layers));
     },
 
-    /** The effect of a preset or own effect with further values applied on top */
-    resolve(ref: unknown, values: Record<string, unknown> = {}, intensity: unknown = 100): EffectConfig | null {
-        if (!isOwnEffectRef(ref)) {
-            return resolveEffect(ref, cleanValues(values), intensity);
-        }
-        const own = this.get(ref);
-        return own ? resolveEffect(own.base, { ...own.values, ...cleanValues(values) }, intensity) : null;
+    /**
+     * The layers of a preset or own effect, bottom first; empty if there is no such effect. Further values are applied
+     * on top, but only to effects with a single layer.
+     */
+    resolve(ref: unknown, values: Record<string, unknown> = {}, intensity: unknown = 100): EffectConfig[] {
+        const layers = isOwnEffectRef(ref)
+            ? this.get(ref)?.layers || []
+            : isEffectPresetId(ref)
+              ? [{ base: ref, values: {} }]
+              : [];
+        const extra = layers.length === 1 ? cleanValues(values) : {};
+        return layers.flatMap(layer => resolveEffect(layer.base, { ...layer.values, ...extra }, intensity) || []);
     },
 
     /** Saves an own effect (a new one without `id`) and returns its id */
-    async save(name: string, base: EffectPresetId, values: EffectOverrides, id?: string): Promise<string> {
+    async save(name: string, layers: EffectLayerDefinition[], id?: string): Promise<string> {
         const conn = requireSocket();
         const text = name.trim().substring(0, MAX_NAME_LENGTH);
         if (!text) {
@@ -230,9 +270,9 @@ export const effectStore = {
                     text,
                     [...channels.keys()].map(key => key.substring(OWN_EFFECT_PREFIX.length)),
                 );
-        const definition = { base, values: cleanValues(values) };
-        const json = JSON.stringify(definition);
-        if (json.length > MAX_JSON_LENGTH) {
+        const definition = cleanLayers({ layers });
+        const json = JSON.stringify({ layers: definition });
+        if (!definition.length || json.length > MAX_JSON_LENGTH) {
             throw new Error('The effect is too large');
         }
         if (!(await conn.getObject(EFFECT_FOLDER))) {

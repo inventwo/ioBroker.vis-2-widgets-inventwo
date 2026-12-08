@@ -12,6 +12,15 @@ export function isShown(element: Element | null | undefined): element is HTMLEle
     return !!element?.isConnected && element.getClientRects().length > 0;
 }
 
+/**
+ * True while the vis editor is editing, not while it is switched to runtime. `editMode` of a widget is not enough:
+ * widgets of a view that is shown inside another view get `false` there as well, so their effects would cover the
+ * editor. The editor draws its selection layers only while editing.
+ */
+export function isEditing(): boolean {
+    return !!document.querySelector('.vis-adorner-layer, .vis-editmode-overlay');
+}
+
 const VIEW_SELECTOR = '[id^="visview_"]';
 
 /** The outermost view that contains a widget (a widget may sit in a view that is shown inside another view) */
@@ -25,72 +34,102 @@ export function findView(element: HTMLElement): HTMLElement | null {
     return view || element.parentElement;
 }
 
-/** A canvas with a running effect; never receives clicks */
-export class EffectLayer {
-    private readonly canvas: HTMLCanvasElement;
-    private readonly renderer: EffectRenderer;
-    private readonly key: string;
-    private readonly host: HTMLElement;
+function createCanvas(area: EffectArea): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.className = `inventwo-effect inventwo-effect-${area}`;
+    canvas.setAttribute('aria-hidden', 'true');
+    Object.assign(canvas.style, {
+        // both full-area layers follow the screen, also when a view larger than the screen is scrolled
+        position: area === 'widget' ? 'absolute' : 'fixed',
+        left: '0',
+        top: '0',
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        // behind: above the background of the view, below all widgets; in front: above dialogs
+        zIndex: area === 'background' ? '-1' : area === 'foreground' ? '2000' : '0',
+    });
+    return canvas;
+}
 
-    constructor(host: HTMLElement, area: EffectArea, config: EffectConfig) {
+/** The running canvases of an effect, one per layer; they never receive clicks */
+export class EffectLayer {
+    private readonly parts: { canvas: HTMLCanvasElement; renderer: EffectRenderer }[];
+    private readonly key: string;
+    private readonly area: EffectArea;
+    private host: HTMLElement;
+
+    constructor(host: HTMLElement, area: EffectArea, configs: EffectConfig[]) {
         this.host = host;
-        this.key = JSON.stringify(config);
-        this.canvas = document.createElement('canvas');
-        this.canvas.className = `inventwo-effect inventwo-effect-${area}`;
-        this.canvas.setAttribute('aria-hidden', 'true');
-        Object.assign(this.canvas.style, {
-            // both full-area layers follow the screen, also when a view larger than the screen is scrolled
-            position: area === 'widget' ? 'absolute' : 'fixed',
-            left: '0',
-            top: '0',
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            // behind: above the background of the view, below all widgets; in front: above dialogs
-            zIndex: area === 'background' ? '-1' : area === 'foreground' ? '2000' : '0',
-        });
-        if (area === 'background') {
+        this.area = area;
+        this.key = JSON.stringify(configs);
+        const canvases = configs.map(() => createCanvas(area));
+        this.attach(host, canvases);
+        this.parts = configs.map((config, i) => ({
+            canvas: canvases[i],
+            renderer: new EffectRenderer(canvases[i], config),
+        }));
+    }
+
+    /** The same z-index for all: later canvases lie on top */
+    private attach(host: HTMLElement, canvases: HTMLCanvasElement[]): void {
+        if (this.area === 'background') {
             // keeps the negative z-index inside the view
             host.style.isolation = 'isolate';
         }
-        host.appendChild(this.canvas);
-        this.renderer = new EffectRenderer(this.canvas, config);
+        canvases.forEach(canvas => host.appendChild(canvas));
     }
 
-    /** True if this layer already shows that effect in that element */
-    matches(host: HTMLElement, config: EffectConfig): boolean {
-        return this.host === host && this.canvas.isConnected && this.key === JSON.stringify(config);
-    }
-
-    setVisible(visible: boolean): void {
-        this.canvas.style.display = visible ? 'block' : 'none';
-        this.renderer.setPaused(!visible);
-        if (visible) {
-            this.renderer.refreshColors();
+    /** Moves the running canvases to another element, e.g. to the next view, without starting the effect again */
+    moveTo(host: HTMLElement): void {
+        if (this.host !== host || !this.parts.every(part => part.canvas.isConnected)) {
+            this.host = host;
+            this.attach(
+                host,
+                this.parts.map(part => part.canvas),
+            );
         }
     }
 
+    /** True if this layer already shows that effect */
+    matches(configs: EffectConfig[]): boolean {
+        return this.key === JSON.stringify(configs);
+    }
+
+    setVisible(visible: boolean): void {
+        this.parts.forEach(({ canvas, renderer }) => {
+            canvas.style.display = visible ? 'block' : 'none';
+            renderer.setPaused(!visible);
+            if (visible) {
+                renderer.refreshColors();
+            }
+        });
+    }
+
     destroy(): void {
-        this.renderer.destroy();
-        this.canvas.remove();
+        this.parts.forEach(({ canvas, renderer }) => {
+            renderer.destroy();
+            canvas.remove();
+        });
     }
 }
 
-/** Creates, keeps, replaces or removes a layer so that it shows the wanted effect */
+/** Creates, keeps, moves, replaces or removes a layer so that it shows the wanted effect */
 export function syncLayer(
     layer: EffectLayer | null,
     host: HTMLElement | null,
     area: EffectArea,
-    config: EffectConfig | null,
+    configs: EffectConfig[] | null,
 ): EffectLayer | null {
-    if (!host || !config) {
+    if (!host || !configs?.length) {
         layer?.destroy();
         return null;
     }
-    if (layer?.matches(host, config)) {
+    if (layer?.matches(configs)) {
+        layer.moveTo(host);
         layer.setVisible(true);
         return layer;
     }
     layer?.destroy();
-    return new EffectLayer(host, area, config);
+    return new EffectLayer(host, area, configs);
 }

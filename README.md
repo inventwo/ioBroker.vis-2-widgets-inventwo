@@ -274,8 +274,11 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Fixed: the selection frame of the Dropdown and Marquee widgets could stay behind in the editor
 - New widget **Effects**: snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, aurora and flowing gradient inside a tile, in front of the screen or behind the view, with own colors, shapes, emojis, size and movement
 - Effects: save own effects under a name, rename and delete them, and use them in every effects widget and as effect of a theme
+- Theme manager: new tab **Effects** with an editor for own effects, up to three layers (e.g. for animated backgrounds), live preview on a theme, import and export; theme exports include the own effects they use
+- Themes: existing themes get the datapoints of values added by an update when the theme manager is opened
 - Themes: new values for a foreground and a background effect (datapoints), shown automatically at runtime for the active theme
 - Themes: new built-in theme **Frost** with falling snow
 

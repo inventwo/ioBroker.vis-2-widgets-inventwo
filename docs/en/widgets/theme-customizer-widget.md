@@ -10,7 +10,7 @@ The Theme Customizer widget lets users change the look of the dashboard at runti
 
 ## How to Add the Widget
 
-1. Open the theme manager once (button **Themes** in the inventwo widget set of the palette), so the [built-in themes](../themes.md#built-in-themes) are created.
+1. Open the theme manager once (button **Themes & FX** in the inventwo widget set of the palette), so the [built-in themes](../themes.md#built-in-themes) are created.
 2. Drag **Theme Customizer** from the **inventwo design** widget list onto your view.
 3. Choose under **Apply changes to** whether a selection applies to all devices or only to the device it is made on.
 4. Couple your other widgets to **Active theme** in the group **inventwo - Theme** (see [Coupling a Widget](../themes.md#coupling-a-widget)).

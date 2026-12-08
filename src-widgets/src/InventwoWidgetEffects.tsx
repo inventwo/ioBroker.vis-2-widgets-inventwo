@@ -1,13 +1,20 @@
 import React from 'react';
 import { I18n } from '@iobroker/gui-components';
-import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetState } from '@iobroker/types-vis-2';
+import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
 
 import InventwoGeneric from './InventwoGeneric';
 import { createDocsLinkField } from './utils/docLinkField';
 import { type EffectConfig, isOwnEffectRef } from './utils/effects/effectConfig';
 import { createEffectField } from './utils/effects/EffectField';
 import { effectStore } from './utils/effects/effectStore';
-import { type EffectArea, type EffectLayer, findView, isShown, syncLayer } from './utils/effects/EffectLayer';
+import {
+    type EffectArea,
+    type EffectLayer,
+    findView,
+    isEditing,
+    isShown,
+    syncLayer,
+} from './utils/effects/EffectLayer';
 
 interface EffectsRxData {
     effectPreset: string;
@@ -38,7 +45,9 @@ const CHECK_INTERVAL = 1000;
 
 /** `hidden` conditions of the own values; an own effect has the fields of the preset it is based on */
 const BASE = '(data.effectBase || data.effectPreset)';
-const NOT_PARTICLES = `["matrix","aurora","gradient"].includes(${BASE})`;
+const NOT_PARTICLES = `["matrix","aurora","gradient","layers"].includes(${BASE})`;
+/** An own effect with several layers is only edited in the theme manager */
+const LAYERS = `${BASE} === "layers"`;
 
 const numberField = (name: string, hidden?: string): any => ({
     name,
@@ -111,9 +120,9 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                             label: 'effects_intensity',
                             hidden: `${BASE} === "gradient"`,
                         },
-                        { name: 'color1', type: 'color', label: 'effects_color1' },
-                        { name: 'color2', type: 'color', label: 'effects_color2' },
-                        { name: 'color3', type: 'color', label: 'effects_color3' },
+                        { name: 'color1', type: 'color', label: 'effects_color1', hidden: LAYERS },
+                        { name: 'color2', type: 'color', label: 'effects_color2', hidden: LAYERS },
+                        { name: 'color3', type: 'color', label: 'effects_color3', hidden: LAYERS },
                         {
                             name: 'shape',
                             type: 'select',
@@ -137,9 +146,9 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                             label: 'effects_image',
                             hidden: 'data.shape !== "image"',
                         },
-                        numberField('sizeMin', `${BASE} === "matrix" || ${BASE} === "gradient"`),
-                        numberField('sizeMax', `${BASE} === "gradient"`),
-                        numberField('speed'),
+                        numberField('sizeMin', `${BASE} === "matrix" || ${BASE} === "gradient" || ${LAYERS}`),
+                        numberField('sizeMax', `${BASE} === "gradient" || ${LAYERS}`),
+                        numberField('speed', LAYERS),
                         {
                             name: 'direction',
                             type: 'select',
@@ -156,7 +165,7 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                         numberField('spin', NOT_PARTICLES),
                         numberField('glow', NOT_PARTICLES),
                         numberField('twinkle', NOT_PARTICLES),
-                        numberField('opacity'),
+                        numberField('opacity', LAYERS),
                         numberField('trail', `${BASE} !== "matrix"`),
                     ],
                 },
@@ -182,7 +191,9 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
         this.updateLayer();
     }
 
-    componentDidUpdate(): void {
+    componentDidUpdate(prevProps: VisRxWidgetProps, prevState: typeof this.state): void {
+        // vis moves the selection frame of the editor here
+        super.componentDidUpdate?.(prevProps, prevState);
         this.updateLayer();
     }
 
@@ -206,7 +217,7 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
         return !!value && value !== 'false' && value !== '0' && value !== 'off';
     }
 
-    private getEffect(): EffectConfig | null {
+    private getEffect(): EffectConfig[] {
         const data = this.state.rxData;
         return effectStore.resolve(
             data.effectPreset || 'snow',
@@ -218,7 +229,7 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
 
     /** In the editor the effect stays inside the widget, so it never covers the editor */
     private getArea(): EffectArea {
-        return this.props.editMode ? 'widget' : this.state.rxData.effectArea || 'widget';
+        return this.props.editMode || isEditing() ? 'widget' : this.state.rxData.effectArea || 'widget';
     }
 
     private updateLayer(): void {

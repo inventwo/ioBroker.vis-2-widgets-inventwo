@@ -47,6 +47,25 @@ Jede Vorlage lässt sich ändern. Leere Felder übernehmen den Wert der Vorlage.
 
 ---
 
+## Effekt-Editor im Theme-Manager
+
+Eigene Effekte lassen sich auch ganz ohne Widget anlegen: Theme-Manager öffnen (Palette **inventwo design** → **Themes & FX**) und zum Reiter **Effekte** wechseln.
+
+- Links stehen die eigenen Effekte mit **Neu**, **Duplizieren**, **Löschen**, **Importieren** und **Exportieren**. Umbenannt wird über das Namensfeld.
+- Die **Vorschau** zeigt Beispielkacheln auf dem Hintergrund eines wählbaren Themes, mit dem Effekt dahinter oder davor.
+- Ein Effekt besteht aus bis zu **drei Ebenen**, jede mit eigener Vorlage und eigenen Werten. Spätere Ebenen liegen über früheren.
+- Änderungen werden sofort gespeichert und gelten überall, wo der Effekt verwendet wird. Der Pfeil neben einem geänderten Wert setzt ihn auf die Vorlage zurück.
+
+So entstehen auch animierte Hintergründe, zum Beispiel:
+
+- **Nachthimmel:** *Wandernder Verlauf* in Nachtblau, darauf *Sterne*, darauf *Polarlicht*
+- **Unterwasser:** *Wandernder Verlauf* von Türkis nach Tiefblau, darauf *Luftblasen*
+- **Hacker:** *Wandernder Verlauf* sehr dunkel, darauf *Matrix*
+
+Enthält eine Ebene **Polarlicht** oder **Wandernder Verlauf**, kann der Effekt nur im Hintergrund oder im Widget verwendet werden. Effekte mit mehreren Ebenen werden nur hier bearbeitet; das Effekte-Widget zeigt sie an.
+
+---
+
 ## Eigene Effekte speichern
 
 Eine Vorlage anpassen und dann im Feld **Vorlage** auf **Als eigenen Effekt speichern** klicken. Der Effekt enthält alle eigenen Werte einschließlich der Intensität und steht danach unter **Eigene Effekte** zur Auswahl — in jedem Effekte-Widget und als Effekt eines [Themes](../themes.md#effekte).
@@ -54,10 +73,10 @@ Eine Vorlage anpassen und dann im Feld **Vorlage** auf **Als eigenen Effekt spei
 - **Ändern:** eigenen Effekt wählen, Werte anpassen, erneut speichern und denselben Namen verwenden (**Überschreiben**). Alle Widgets und Themes mit diesem Effekt folgen.
 - **Umbenennen / Löschen:** eigenen Effekt wählen und den jeweiligen Knopf verwenden.
 
-Jeder eigene Effekt ist ein Datenpunkt unter `vis-2-widgets-inventwo.0.effects` (z. B. `own_weihnachten`) mit der Definition als JSON und damit im ioBroker-Backup enthalten. Beim Export eines Themes wird die Definition nicht mitgenommen.
+Jeder eigene Effekt ist ein Datenpunkt unter `vis-2-widgets-inventwo.0.effects` (z. B. `own_weihnachten`) mit der Definition als JSON und damit im ioBroker-Backup enthalten. Beim Export eines Themes werden die verwendeten eigenen Effekte mitgenommen.
 
 ---
 
 ## Leistung
 
-Alle Teilchen eines Effekts teilen sich eine Zeichenfläche mit 30 bis 45 Bildern pro Sekunde, auf ausgeblendeten Views pausieren die Effekte. Auf schwachen Wandtablets die **Intensität** verringern und nur einen bildschirmfüllenden Effekt gleichzeitig verwenden.
+Jede Ebene eines Effekts ist eine Zeichenfläche mit 30 bis 45 Bildern pro Sekunde, auf ausgeblendeten Views pausieren die Effekte. Auf schwachen Wandtablets die **Intensität** verringern und nur einen bildschirmfüllenden Effekt gleichzeitig verwenden.

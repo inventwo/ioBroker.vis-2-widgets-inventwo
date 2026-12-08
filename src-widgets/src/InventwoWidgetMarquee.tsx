@@ -69,7 +69,8 @@ export default class InventwoWidgetMarquee extends InventwoGeneric<MarqueeRxData
         this.scheduleMeasure(150);
     }
 
-    componentDidUpdate(_prevProps: VisRxWidgetProps, prevState: MarqueeState): void {
+    componentDidUpdate(prevProps: VisRxWidgetProps, prevState: MarqueeState): void {
+        super.componentDidUpdate?.(prevProps, prevState as any);
         // Avoid re-measuring when only dimension state changed (prevents infinite loops)
         if (
             prevState.textWidth !== this.state.textWidth ||

@@ -10,7 +10,7 @@ Mit dem Widget Theme-Anpassung (Theme Customizer) können Nutzer das Aussehen de
 
 ## Widget hinzufügen
 
-1. Öffne einmal den Theme-Manager (Schaltfläche **Themes** im inventwo-Widget-Set der Palette), damit die [mitgelieferten Themes](../themes.md#mitgelieferte-themes) angelegt werden.
+1. Öffne einmal den Theme-Manager (Schaltfläche **Themes & FX** im inventwo-Widget-Set der Palette), damit die [mitgelieferten Themes](../themes.md#mitgelieferte-themes) angelegt werden.
 2. Ziehe **Theme-Anpassung** aus der Widget-Liste **inventwo design** auf deine Ansicht.
 3. Lege unter **Änderungen gelten für** fest, ob eine Auswahl für alle Geräte oder nur für das Gerät gilt, auf dem sie getroffen wird.
 4. Kopple deine anderen Widgets in der Gruppe **inventwo - Theme** an **Aktives Theme** (siehe [Widget koppeln](../themes.md#widget-koppeln)).

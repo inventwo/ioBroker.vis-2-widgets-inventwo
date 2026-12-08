@@ -82,6 +82,7 @@ export default class InventwoWidgetDropdown extends InventwoGeneric<DropdownRxDa
     }
 
     async componentDidUpdate(prevProps: VisRxWidgetProps, prevState: DropdownState): Promise<void> {
+        super.componentDidUpdate?.(prevProps, prevState as any);
         const prev = prevState.rxData as any;
         const curr = this.state.rxData as any;
         const customOptionsChanged =

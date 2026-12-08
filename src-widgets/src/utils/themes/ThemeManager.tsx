@@ -16,6 +16,8 @@ import {
     ListItemButton,
     ListItemText,
     MenuItem,
+    Tab,
+    Tabs,
     Slider,
     TextField,
     Tooltip,
@@ -50,6 +52,8 @@ import {
 } from './themeTokens';
 import { THEME_ACTIVE_ID, THEME_FOLDER, themeStore, type ThemeInfo } from './themeStore';
 import { effectStore } from '../effects/effectStore';
+import { importEffects, parseEffects } from '../effects/effectFile';
+import EffectEditor from '../effects/EffectEditor';
 import { getTokenOptions } from '../effects/tokenOptions';
 import { MAX_THEME_FILE_SIZE, parseThemeFile, serializeThemes, themeFileName, uniqueThemeName } from './themeFile';
 
@@ -328,6 +332,7 @@ interface ThemeManagerProps {
 }
 
 interface ThemeManagerState {
+    tab: 'themes' | 'effects';
     selected: string | null;
     /** Values typed but not written yet, key `<themeId>.<tokenKey>` */
     drafts: Record<string, string | number>;
@@ -361,6 +366,7 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
     constructor(props: ThemeManagerProps) {
         super(props);
         this.state = {
+            tab: 'themes',
             selected: props.initialTheme || lastSelectedTheme,
             drafts: {},
             busy: false,
@@ -394,6 +400,7 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
             if (!themeStore.getThemes().length) {
                 await themeStore.seedBuiltinThemes();
             }
+            await themeStore.addMissingStates();
         });
     }
 
@@ -586,7 +593,7 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
 
     private onExport(themes: ThemeInfo[], fileName: string): void {
         try {
-            download(fileName, serializeThemes(themes));
+            download(fileName, serializeThemes(themes, effectStore.list()));
         } catch (e) {
             this.showError('theme_error_export', e);
         }
@@ -606,13 +613,25 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
             if (file.size > MAX_THEME_FILE_SIZE) {
                 throw new Error(t('theme_import_invalid_file'));
             }
-            const parsed = parseThemeFile(await file.text());
+            const text = await file.text();
+            const parsed = parseThemeFile(text);
             if (!parsed) {
                 throw new Error(t('theme_import_invalid_file'));
             }
             if (!parsed.length) {
                 throw new Error(t('theme_import_none'));
             }
+            // own effects first: the themes refer to them by their (possibly new) id
+            await effectStore.init(this.props.socket);
+            const effectIds = await importEffects(parseEffects(text));
+            parsed.forEach(({ tokens }) => {
+                (['effect', 'backgroundEffect'] as const).forEach(key => {
+                    const id = effectIds.get(String(tokens[key]));
+                    if (id) {
+                        tokens[key] = id;
+                    }
+                });
+            });
             const themes = themeStore.getThemes();
             const ids = themes.map(th => th.id);
             const names = themes.map(th => th.name);
@@ -1082,7 +1101,21 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
                     slotProps={{ paper: { sx: { height: '85vh' } } }}
                 >
                     <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ flexGrow: 1 }}>{t('theme_manager_title')}</Box>
+                        <Box>{t('theme_manager_title')}</Box>
+                        <Tabs
+                            value={this.state.tab}
+                            onChange={(_e, tab: 'themes' | 'effects') => this.setState({ tab })}
+                            sx={{ flexGrow: 1, ml: 2 }}
+                        >
+                            <Tab
+                                value="themes"
+                                label={t('theme_tab_themes')}
+                            />
+                            <Tab
+                                value="effects"
+                                label={t('theme_tab_effects')}
+                            />
+                        </Tabs>
                         {busy ? <CircularProgress size={20} /> : null}
                     </DialogTitle>
                     <DialogContent
@@ -1107,10 +1140,14 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
                                 {info}
                             </Alert>
                         ) : null}
-                        <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0 }}>
-                            {this.renderNavigation(themes, current)}
-                            <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>{this.renderDetails(current)}</Box>
-                        </Box>
+                        {this.state.tab === 'effects' ? (
+                            <EffectEditor socket={this.props.socket} />
+                        ) : (
+                            <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0 }}>
+                                {this.renderNavigation(themes, current)}
+                                <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>{this.renderDetails(current)}</Box>
+                            </Box>
+                        )}
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={this.props.onClose}>{t('design_preset_close')}</Button>

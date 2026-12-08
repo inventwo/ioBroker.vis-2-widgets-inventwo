@@ -15,7 +15,7 @@ Themes and [presets](design-presets.md) complement each other: a preset copies t
 ## Where to Find It
 
 - **Attribute group** — select an inventwo widget in the VIS 2 editor. The group **inventwo - Theme** is located directly above **inventwo - Presets**. Here you couple the selected widget(s) to a theme.
-- **Theme manager** — in edit mode, the inventwo widget set in the widget palette on the left contains the button **Themes** below **Presets**. The manager can also be opened with the icon next to the theme selection in the attribute group (see [Theme Manager](#theme-manager)).
+- **Theme manager** — in edit mode, the inventwo widget set in the widget palette on the left contains the button **Themes & FX** below **Presets**. The manager can also be opened with the icon next to the theme selection in the attribute group (see [Theme Manager](#theme-manager)).
 - **Theme Customizer widget** — a widget for the runtime, e.g. on a wall tablet: switch the theme and adjust its values — colors, corners, border, shadow, font (see [Theme Customizer Widget](#theme-customizer-widget)).
 
 ---
@@ -58,6 +58,8 @@ In the theme list of the theme manager, built-in themes carry the label **Built-
 
 Each theme contains the following values. The datapoint of a value is `vis-2-widgets-inventwo.0.themes.<theme id>.<token>`, e.g. `vis-2-widgets-inventwo.0.themes.dark.accent`.
 
+When an update adds new values, existing themes get the missing datapoints the next time the theme manager is opened. Their look does not change.
+
 | Token | Label | Meaning | Type |
 |---|---|---|---|
 | `background` | View background | Background of the view. Not applied to widgets, only available as CSS variable `--iw-background` (see [CSS Variables](#css-variables)). Gradients allowed. | Color |
@@ -99,7 +101,7 @@ Colors accept any CSS color string (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
 
 A theme can bring animations with it: one **foreground effect** in front of the widgets and one **background effect** behind them (values `effect`, `backgroundEffect` and `effectIntensity`). Possible effects: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, and for the background also `aurora` and `gradient`.
 
-The effects of the **active theme** are shown at runtime on every view that contains at least one inventwo widget; no extra widget is needed. They never catch clicks and do not run in the editor. Devices with the system setting "reduce motion" show no theme effects.
+The effects of the **active theme** appear at runtime on all views and keep running when the view changes; no additional widget is needed. They start as soon as a view with an inventwo widget has been shown. They never catch clicks and do not run in the editor. Devices with the system setting "reduce motion" show no theme effects.
 
 Of the built-in themes only **Frost** has an effect (snow). If your themes were created before, add Frost with **Restore built-in themes** in the theme manager.
 
@@ -109,7 +111,7 @@ Because the values are datapoints, a script can start an effect without switchin
 setState('vis-2-widgets-inventwo.0.themes.dark.effect', 'snow');
 ```
 
-Effects with own colors, shapes or emojis can be saved in the [Effects widget](widgets/effects-widget.md#saving-own-effects) and can then be chosen here as well.
+Own effects with own colors, shapes, emojis or several layers are created in the theme manager under **Effects** (see [effect editor](widgets/effects-widget.md#effect-editor-in-the-theme-manager)) and can then be chosen here. Exporting a theme includes them; importing never overwrites an existing effect.
 
 ---
 
@@ -182,7 +184,7 @@ If a design group uses **From widget** and the referenced widget is coupled to a
 
 ![Theme manager](../../img/theme_manager_en.png)
 
-Open it with **Themes** in the inventwo widget set of the palette (edit mode) or with the icon next to the theme selection in the attribute group. The dialog shows the themes on the left (with a color swatch; the active theme is marked with a star) and the values of the selected theme on the right, grouped into **Colors**, **Shape**, **Border**, **Shadow** and **Font**, together with a live preview.
+Open it with **Themes & FX** in the inventwo widget set of the palette (edit mode) or with the icon next to the theme selection in the attribute group. The dialog shows the themes on the left (with a color swatch; the active theme is marked with a star) and the values of the selected theme on the right, grouped into **Colors**, **Shape**, **Border**, **Shadow** and **Font**, together with a live preview.
 
 | Action | What it does |
 |---|---|

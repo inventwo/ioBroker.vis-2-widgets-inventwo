@@ -15,7 +15,7 @@ Themes und [Presets](design-presets.md) ergänzen sich: Ein Preset kopiert die *
 ## Wo zu finden?
 
 - **Attributgruppe** — wähle im VIS-2-Editor ein inventwo-Widget aus. Die Gruppe **inventwo - Theme** liegt direkt über **inventwo - Presets**. Hier koppelst du die ausgewählten Widgets an ein Theme.
-- **Theme-Manager** — im Bearbeitungsmodus enthält das inventwo-Widget-Set in der Widget-Palette links unter **Presets** die Schaltfläche **Themes**. Der Manager lässt sich auch über das Symbol neben der Theme-Auswahl in der Attributgruppe öffnen (siehe [Theme-Manager](#theme-manager)).
+- **Theme-Manager** — im Bearbeitungsmodus enthält das inventwo-Widget-Set in der Widget-Palette links unter **Presets** die Schaltfläche **Themes & FX**. Der Manager lässt sich auch über das Symbol neben der Theme-Auswahl in der Attributgruppe öffnen (siehe [Theme-Manager](#theme-manager)).
 - **Widget Theme-Anpassung** — ein Widget für die Laufzeit, z. B. auf einem Wandtablet: Theme wechseln und seine Werte anpassen — Farben, Ecken, Rahmen, Schatten, Schrift (siehe [Widget Theme-Anpassung](#widget-theme-anpassung)).
 
 ---
@@ -58,6 +58,8 @@ In der Theme-Liste des Theme-Managers tragen mitgelieferte Themes die Kennzeichn
 
 Jedes Theme enthält die folgenden Werte. Der Datenpunkt eines Werts ist `vis-2-widgets-inventwo.0.themes.<Theme-ID>.<Token>`, z. B. `vis-2-widgets-inventwo.0.themes.dark.accent`.
 
+Kommen mit einem Update neue Werte hinzu, bekommen bestehende Themes die fehlenden Datenpunkte beim nächsten Öffnen des Theme-Managers. Am Aussehen ändert sich dadurch nichts.
+
 | Token | Bezeichnung | Bedeutung | Typ |
 |---|---|---|---|
 | `background` | View-Hintergrund | Hintergrund der View. Wird nicht auf Widgets angewendet, sondern steht nur als CSS-Variable `--iw-background` bereit (siehe [CSS-Variablen](#css-variablen)). Verläufe erlaubt. | Farbe |
@@ -99,7 +101,7 @@ Farben akzeptieren jeden CSS-Farbwert (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
 
 Ein Theme kann Animationen mitbringen: einen **Effekt im Vordergrund** vor den Widgets und einen **Effekt im Hintergrund** dahinter (Werte `effect`, `backgroundEffect` und `effectIntensity`). Mögliche Effekte: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, im Hintergrund zusätzlich `aurora` und `gradient`.
 
-Die Effekte des **aktiven Themes** erscheinen in der Runtime auf jeder View mit mindestens einem inventwo-Widget; ein zusätzliches Widget ist nicht nötig. Sie fangen nie Klicks ab und laufen nicht im Editor. Geräte mit der Systemeinstellung „Bewegung reduzieren“ zeigen keine Theme-Effekte.
+Die Effekte des **aktiven Themes** erscheinen in der Runtime auf allen Views und laufen beim View-Wechsel weiter; ein zusätzliches Widget ist nicht nötig. Sie starten, sobald eine View mit einem inventwo-Widget angezeigt wurde. Sie fangen nie Klicks ab und laufen nicht im Editor. Geräte mit der Systemeinstellung „Bewegung reduzieren“ zeigen keine Theme-Effekte.
 
 Von den mitgelieferten Themes hat nur **Frost** einen Effekt (Schnee). Wurden deine Themes schon früher angelegt, ergänzt **Mitgelieferte Themes wiederherstellen** im Theme-Manager das Frost-Theme.
 
@@ -109,7 +111,7 @@ Da die Werte Datenpunkte sind, kann ein Skript einen Effekt starten, ohne das Th
 setState('vis-2-widgets-inventwo.0.themes.dark.effect', 'snow');
 ```
 
-Effekte mit eigenen Farben, Formen oder Emojis lassen sich im [Effekte Widget](widgets/effects-widget.md#eigene-effekte-speichern) speichern und sind dann auch hier wählbar.
+Eigene Effekte mit eigenen Farben, Formen, Emojis oder mehreren Ebenen entstehen im Theme-Manager unter **Effekte** (siehe [Effekt-Editor](widgets/effects-widget.md#effekt-editor-im-theme-manager)) und sind dann hier wählbar. Beim Export eines Themes werden sie mitgenommen; beim Import wird kein vorhandener Effekt überschrieben.
 
 ---
 
@@ -182,7 +184,7 @@ Nutzt eine Design-Gruppe **Vom Widget** und ist das referenzierte Widget an ein 
 
 ![Theme-Manager](../../img/theme_manager_de.png)
 
-Du öffnest ihn über **Themes** im inventwo-Widget-Set der Palette (Bearbeitungsmodus) oder über das Symbol neben der Theme-Auswahl in der Attributgruppe. Der Dialog zeigt links die Themes (mit Farbmuster; das aktive Theme ist mit einem Stern markiert) und rechts die Werte des ausgewählten Themes, gruppiert in **Farben**, **Form**, **Rahmen**, **Schatten** und **Schrift**, zusammen mit einer Live-Vorschau.
+Du öffnest ihn über **Themes & FX** im inventwo-Widget-Set der Palette (Bearbeitungsmodus) oder über das Symbol neben der Theme-Auswahl in der Attributgruppe. Der Dialog zeigt links die Themes (mit Farbmuster; das aktive Theme ist mit einem Stern markiert) und rechts die Werte des ausgewählten Themes, gruppiert in **Farben**, **Form**, **Rahmen**, **Schatten** und **Schrift**, zusammen mit einer Live-Vorschau.
 
 | Aktion | Was sie tut |
 |---|---|
