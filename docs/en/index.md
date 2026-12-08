@@ -112,6 +112,13 @@ The inventwo widget set adds highly customizable tiles, controls, and display el
 
 ---
 
+### Effects
+**Snow, rain, confetti, matrix and more.** Inside a tile, in front of the screen or behind the widgets, with own colors, shapes and emojis.
+
+→ [Effects Widget](widgets/effects-widget.md)
+
+---
+
 ## Presets
 
 Ready-made forms for every widget — cards, tiles, segmented buttons, clocks, color wheel, gauges, rings, agenda and more. The **Presets** entry in the widget palette shows them with preview pictures and adds a new widget to the view with one click; templates such as **Analog Clock** or **Progress Ring** also set up the widget, so you only pick the datapoint. Save your own presets, apply them to many widgets at once, copy and paste designs, or export and import them as a file. Datapoints, texts and actions are never transferred.

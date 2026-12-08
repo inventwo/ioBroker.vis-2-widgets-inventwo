@@ -49,6 +49,8 @@ import {
     type ThemeTokens,
 } from './themeTokens';
 import { THEME_ACTIVE_ID, THEME_FOLDER, themeStore, type ThemeInfo } from './themeStore';
+import { effectStore } from '../effects/effectStore';
+import { getTokenOptions } from '../effects/tokenOptions';
 import { MAX_THEME_FILE_SIZE, parseThemeFile, serializeThemes, themeFileName, uniqueThemeName } from './themeFile';
 
 const I18N_PREFIX = 'vis_2_widgets_inventwo_';
@@ -373,11 +375,19 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
 
     componentDidMount(): void {
         this.mounted = true;
-        this.unsubscribe = themeStore.subscribe(() => {
+        const update = (): void => {
             if (this.mounted) {
                 this.setState(state => ({ revision: state.revision + 1 }));
             }
-        });
+        };
+        const unsubscribeThemes = themeStore.subscribe(update);
+        // own effects can be chosen as effect of a theme
+        const unsubscribeEffects = effectStore.subscribe(update);
+        this.unsubscribe = () => {
+            unsubscribeThemes();
+            unsubscribeEffects();
+        };
+        void effectStore.init(this.props.socket);
         void this.run(async () => {
             await themeStore.init(this.props.socket);
             // First start: create the built-in themes, so there is something to work with
@@ -732,12 +742,12 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
                         value={String(value)}
                         onChange={e => onChange(e.target.value)}
                     >
-                        {(def.options ?? []).map(option => (
+                        {getTokenOptions(def, value, t).map(option => (
                             <MenuItem
-                                key={option}
-                                value={option}
+                                key={option.value}
+                                value={option.value}
                             >
-                                {t(`theme_border_style_${option}`)}
+                                {option.label}
                             </MenuItem>
                         ))}
                     </TextField>

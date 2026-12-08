@@ -17,6 +17,8 @@ import {
 } from './utils/themes/themeTokens';
 import { themeStore, type ThemeInfo, type ThemeScope } from './utils/themes/themeStore';
 import ThemeColorPicker from './utils/themes/ThemeColorPicker';
+import { effectStore } from './utils/effects/effectStore';
+import { getTokenOptions } from './utils/effects/tokenOptions';
 import { createThemeFilterField, parseThemeFilter } from './utils/themes/ThemeFilterField';
 
 type CustomizerScope = 'global' | 'device' | 'choice';
@@ -83,7 +85,7 @@ const splitList = (value: string | undefined, separator: string): string[] =>
 
 type TokenGroup = ThemeTokenDef['group'];
 
-const TOKEN_GROUPS: readonly TokenGroup[] = ['colors', 'shape', 'border', 'shadow', 'font'];
+const TOKEN_GROUPS: readonly TokenGroup[] = ['colors', 'shape', 'border', 'shadow', 'font', 'effect'];
 
 /** Tokens shown by default (the two sections of the first version of the widget) */
 const SHOWN_BY_DEFAULT: readonly ThemeTokenKey[] = ['accent', 'radius'];
@@ -297,9 +299,14 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
 
     componentDidMount(): void {
         super.componentDidMount();
-        this.unsubscribeThemes = themeStore.subscribe(() =>
-            this.setState(prev => ({ themeRevision: prev.themeRevision + 1 })),
-        );
+        const update = (): void => this.setState(prev => ({ themeRevision: prev.themeRevision + 1 }));
+        const unsubscribeThemes = themeStore.subscribe(update);
+        // own effects can be chosen as effect of a theme
+        const unsubscribeEffects = effectStore.subscribe(update);
+        this.unsubscribeThemes = () => {
+            unsubscribeThemes();
+            unsubscribeEffects();
+        };
         themeStore.init(this.props.context.socket).catch((e: unknown) => {
             console.warn('[inventwo theme customizer] cannot initialize themes', e);
         });
@@ -934,20 +941,21 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
     private renderSelect(def: ThemeTokenDef, active: ThemeInfo, tokens: ThemeTokens): React.JSX.Element {
         const current = String(this.tokenValue(active, def.key) ?? '');
         return InventwoWidgetThemeCustomizer.renderChips(
-            (def.options ?? []).map(option => ({
+            getTokenOptions(def, current, t).map(({ value: option, label }) => ({
                 value: option,
-                label: t(`theme_border_style_${option}`),
-                preview: (
-                    <Box
-                        component="span"
-                        sx={{
-                            width: 22,
-                            height: 0,
-                            borderTop: `3px ${option === 'none' ? 'solid' : option} currentColor`,
-                            opacity: option === 'none' ? 0 : 1,
-                        }}
-                    />
-                ),
+                label,
+                preview:
+                    def.key !== 'borderStyle' ? undefined : (
+                        <Box
+                            component="span"
+                            sx={{
+                                width: 22,
+                                height: 0,
+                                borderTop: `3px ${option === 'none' ? 'solid' : option} currentColor`,
+                                opacity: option === 'none' ? 0 : 1,
+                            }}
+                        />
+                    ),
             })),
             current,
             tokens,

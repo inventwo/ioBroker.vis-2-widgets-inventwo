@@ -273,6 +273,12 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- New widget **Effects**: snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, aurora and flowing gradient inside a tile, in front of the screen or behind the view, with own colors, shapes, emojis, size and movement
+- Effects: save own effects under a name, rename and delete them, and use them in every effects widget and as effect of a theme
+- Themes: new values for a foreground and a background effect (datapoints), shown automatically at runtime for the active theme
+- Themes: new built-in theme **Frost** with falling snow
+
 ### 3.3.0 (2026-12-08)
 - Instance settings: fixed the missing texts on the vis-1 migration page (translation keys were shown instead, since 3.0.0)
 - Universal: new content type "Digital clock" as text or flip clock, with time zone, 12/24 hours, seconds, date line and automatic scaling to the tile

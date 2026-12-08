@@ -22,11 +22,11 @@ Themes und [Presets](design-presets.md) ergänzen sich: Ein Preset kopiert die *
 
 ## Mitgelieferte Themes
 
-![Dasselbe Dashboard in allen zwölf mitgelieferten Themes](../../img/themes_overview.png)
+![Dasselbe Dashboard in zwölf der mitgelieferten Themes](../../img/themes_overview.png)
 
-*Dasselbe Dashboard in allen zwölf mitgelieferten Themes — geändert wurde nur das Theme.*
+*Dasselbe Dashboard in zwölf der mitgelieferten Themes — geändert wurde nur das Theme.*
 
-Der Adapter bringt zwölf Themes mit. Sie werden beim ersten Öffnen des Theme-Managers als Datenpunkte angelegt (wenn noch kein Theme existiert; solange keins existiert, zeigt die Theme-Gruppe dafür den Link **Themes anlegen**); **Graphite** wird zum aktiven Theme.
+Der Adapter bringt dreizehn Themes mit. Sie werden beim ersten Öffnen des Theme-Managers als Datenpunkte angelegt (wenn noch kein Theme existiert; solange keins existiert, zeigt die Theme-Gruppe dafür den Link **Themes anlegen**); **Graphite** wird zum aktiven Theme.
 
 | ID | Name | Aussehen |
 |---|---|---|
@@ -42,6 +42,7 @@ Der Adapter bringt zwölf Themes mit. Sie werden beim ersten Öffnen des Theme-M
 | `night` | Night Vision | Für Wandtablets nachts: reines Schwarz, gedimmtes Rot, kein Schatten, blendet nicht |
 | `contrast` | High Contrast | Maximale Lesbarkeit, auch aus Entfernung: Schwarz/Weiß, Akzent in Gelb, kräftige weiße Umrisse, kein Schatten |
 | `forest` | Forest | Warm und natürlich: tiefes Moosgrün, Akzent in Bernstein, Serifenschrift |
+| `frost` | Frost | Winternacht: tiefblauer Verlauf, eisblauer Akzent, durchscheinende Kacheln, fallender Schnee |
 
 Die Schriften der mitgelieferten Themes sind auf dem Gerät installierte Schriften (z. B. Tahoma, Consolas, Arial Black, Georgia); fehlt eine, nimmt der Browser die nächste Schrift der Liste.
 
@@ -85,9 +86,30 @@ Jedes Theme enthält die folgenden Werte. Der Datenpunkt eines Werts ist `vis-2-
 | `fontFamily` | Schriftart | CSS-Schriftart, z. B. `Inter, sans-serif`. Leer = Schrift der View. | Text |
 | `fontSizeCard` | Schriftgröße (Karten) | Schriftgröße des Universal Widgets mit Theme-Hintergrund „Karte“. Wird nur gesetzt, wenn beim Widget keine Schriftgröße eingestellt ist. Standard 12. | Zahl (px), 8–48 |
 | `lineHeight` | Zeilenhöhe | Zeilenhöhe als Faktor der Schriftgröße, z. B. `1.3` (ohne Einheit). Wird nur gesetzt, wenn beim Widget keine Zeilenhöhe eingestellt ist. Standard 1,3. | Zahl, 0,8–3 |
+| `effect` | Effekt im Vordergrund | [Effekt](#effekte) vor den Widgets, Standard `none` | Auswahl |
+| `backgroundEffect` | Effekt im Hintergrund | [Effekt](#effekte) hinter den Widgets, Standard `none` | Auswahl |
+| `effectIntensity` | Intensität der Effekte | Anzahl der Teilchen in Prozent. Standard 100. | Zahl, 10–400 |
 | `fontSize` | Schriftgröße | Standard-Schriftgröße aller Widgets, außer dem Universal Widget mit Hintergrund „Karte“ (das nutzt **Schriftgröße (Karten)**). Wird nur gesetzt, wenn beim Widget keine Schriftgröße eingestellt ist. Standard 14. | Zahl (px), 8–48 |
 
 Farben akzeptieren jeden CSS-Farbwert (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
+
+---
+
+## Effekte
+
+Ein Theme kann Animationen mitbringen: einen **Effekt im Vordergrund** vor den Widgets und einen **Effekt im Hintergrund** dahinter (Werte `effect`, `backgroundEffect` und `effectIntensity`). Mögliche Effekte: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, im Hintergrund zusätzlich `aurora` und `gradient`.
+
+Die Effekte des **aktiven Themes** erscheinen in der Runtime auf jeder View mit mindestens einem inventwo-Widget; ein zusätzliches Widget ist nicht nötig. Sie fangen nie Klicks ab und laufen nicht im Editor. Geräte mit der Systemeinstellung „Bewegung reduzieren“ zeigen keine Theme-Effekte.
+
+Von den mitgelieferten Themes hat nur **Frost** einen Effekt (Schnee). Wurden deine Themes schon früher angelegt, ergänzt **Mitgelieferte Themes wiederherstellen** im Theme-Manager das Frost-Theme.
+
+Da die Werte Datenpunkte sind, kann ein Skript einen Effekt starten, ohne das Theme zu wechseln:
+
+```js
+setState('vis-2-widgets-inventwo.0.themes.dark.effect', 'snow');
+```
+
+Effekte mit eigenen Farben, Formen oder Emojis lassen sich im [Effekte Widget](widgets/effects-widget.md#eigene-effekte-speichern) speichern und sind dann auch hier wählbar.
 
 ---
 

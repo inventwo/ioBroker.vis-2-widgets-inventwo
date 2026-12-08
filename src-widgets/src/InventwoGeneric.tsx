@@ -2,6 +2,8 @@ import type { VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
 import type React from 'react';
 
+import { effectStore } from './utils/effects/effectStore';
+import { registerEffectAnchor } from './utils/effects/themeEffects';
 import { applyTheme, removeTheme } from './utils/themes/themeMaps';
 import { themeStore } from './utils/themes/themeStore';
 
@@ -12,6 +14,8 @@ export default class InventwoGeneric<
     protected groupAttrs: Record<string, string[]> = {};
     /** Unsubscribes from the theme store; set while mounted */
     private themeUnsubscribe: (() => void) | null = null;
+    /** Unregisters from the theme effects; set while mounted */
+    private effectsUnregister: (() => void) | null = null;
     /** True once the widget's DOM element was seen, used to detect an unmount without componentWillUnmount */
     private themeElementSeen = false;
     /** common.type per object ID, '' while loading or unknown, see loadOidType() */
@@ -44,8 +48,15 @@ export default class InventwoGeneric<
         super.componentDidMount();
         try {
             void themeStore.init(this.props.context.socket);
+            void effectStore.init(this.props.context.socket);
             this.themeUnsubscribe?.();
             this.themeUnsubscribe = themeStore.subscribe(() => this.onThemeStoreChanged());
+            this.effectsUnregister?.();
+            this.effectsUnregister = registerEffectAnchor({
+                element: () =>
+                    (this as unknown as { refService?: React.RefObject<HTMLElement | null> }).refService?.current,
+                editMode: () => !!this.props.editMode,
+            });
         } catch (error) {
             console.warn('[inventwo themes] Cannot connect widget to the theme store', error);
         }
@@ -54,6 +65,8 @@ export default class InventwoGeneric<
     componentWillUnmount(): void {
         this.themeUnsubscribe?.();
         this.themeUnsubscribe = null;
+        this.effectsUnregister?.();
+        this.effectsUnregister = null;
         super.componentWillUnmount();
     }
 

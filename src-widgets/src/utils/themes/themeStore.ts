@@ -455,7 +455,7 @@ function tokenObject(key: ThemeTokenKey, value: string | number): ioBroker.Setta
         def: value,
     };
     if (def.type === 'number') {
-        common.unit = 'px';
+        common.unit = def.unit ?? 'px';
         common.min = def.min;
         common.max = def.max;
     }

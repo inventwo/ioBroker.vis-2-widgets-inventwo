@@ -162,7 +162,8 @@
           "InventwoWidgetCalendar",
           "InventwoWidgetEventCalendar",
           "InventwoWidgetDesignPresets",
-          "InventwoWidgetThemeCustomizer"
+          "InventwoWidgetThemeCustomizer",
+          "InventwoWidgetEffects"
         ]
       }
     },

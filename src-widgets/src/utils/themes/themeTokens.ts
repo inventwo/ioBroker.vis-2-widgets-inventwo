@@ -1,3 +1,5 @@
+import { EFFECT_PRESET_IDS, FOREGROUND_PRESET_IDS, isOwnEffectRef } from '../effects/effectConfig';
+
 /**
  * Design tokens of the theme system: the keys, their types and limits, the built-in themes and the validation of
  * values coming from data points (which scripts may write, so nothing is trusted).
@@ -37,19 +39,27 @@ export type ThemeTokenKey =
     // line height as factor of the font size (no unit)
     | 'lineHeight'
     // color: view background (only exposed as CSS variable)
-    | 'background';
+    | 'background'
+    // animated effects of the active theme: preset id or 'none'; intensity in percent
+    | 'effect'
+    | 'backgroundEffect'
+    | 'effectIntensity';
 
 export type ThemeTokenType = 'color' | 'number' | 'select' | 'text';
 
 export interface ThemeTokenDef {
     key: ThemeTokenKey;
     type: ThemeTokenType;
-    group: 'colors' | 'shape' | 'border' | 'shadow' | 'font';
+    group: 'colors' | 'shape' | 'border' | 'shadow' | 'font' | 'effect';
     /** i18n key without prefix, e.g. 'theme_token_accent' */
     label: string;
     min?: number;
     max?: number;
     options?: string[];
+    /** i18n key prefix of the option labels, e.g. 'effect_' */
+    optionPrefix?: string;
+    /** Besides the options, ids of own effects are valid values */
+    ownEffects?: boolean;
     /** Unit of a number token: default `px`, '' = unitless */
     unit?: string;
     /** Step of the sliders and number fields: default 1 */
@@ -79,6 +89,7 @@ export const THEME_TOKENS: readonly ThemeTokenDef[] = [
         group: 'border',
         label: 'theme_token_borderStyle',
         options: ['none', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset'],
+        optionPrefix: 'theme_border_style_',
     },
     { key: 'shadow', type: 'color', group: 'shadow', label: 'theme_token_shadow' },
     { key: 'shadowTile', type: 'color', group: 'shadow', label: 'theme_token_shadowTile' },
@@ -99,6 +110,34 @@ export const THEME_TOKENS: readonly ThemeTokenDef[] = [
         max: 3,
         step: 0.05,
         unit: '',
+    },
+    {
+        key: 'effect',
+        type: 'select',
+        group: 'effect',
+        label: 'theme_token_effect',
+        options: ['none', ...FOREGROUND_PRESET_IDS],
+        optionPrefix: 'effect_',
+        ownEffects: true,
+    },
+    {
+        key: 'backgroundEffect',
+        type: 'select',
+        group: 'effect',
+        label: 'theme_token_backgroundEffect',
+        options: ['none', ...EFFECT_PRESET_IDS],
+        optionPrefix: 'effect_',
+        ownEffects: true,
+    },
+    {
+        key: 'effectIntensity',
+        type: 'number',
+        group: 'effect',
+        label: 'theme_token_effectIntensity',
+        min: 10,
+        max: 400,
+        step: 10,
+        unit: '%',
     },
 ];
 
@@ -150,6 +189,9 @@ const DARK_TOKENS: ThemeTokens = {
     fontSize: 14,
     lineHeight: 1.3,
     background: 'rgb(16,18,22)',
+    effect: 'none',
+    backgroundEffect: 'none',
+    effectIntensity: 100,
 };
 
 /** Token values used for everything a theme does not define (= the built-in theme `dark`) */
@@ -221,7 +263,7 @@ export function sanitizeTokenValue(key: ThemeTokenKey, value: unknown): string |
                 return undefined;
             }
             const option = value.trim();
-            return def.options?.includes(option) ? option : undefined;
+            return def.options?.includes(option) || (def.ownEffects && isOwnEffectRef(option)) ? option : undefined;
         }
         case 'text': {
             if (typeof value !== 'string') {
@@ -293,6 +335,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'rgb(237,231,221)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -326,6 +371,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'linear-gradient(160deg, rgb(7,20,36) 0%, rgb(10,36,62) 100%)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -359,6 +407,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'linear-gradient(135deg, rgb(98,52,196) 0%, rgb(160,64,190) 50%, rgb(226,84,160) 100%)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -393,6 +444,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'rgb(0,128,128)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -427,6 +481,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'rgb(255,244,224)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -461,6 +518,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'linear-gradient(180deg, rgb(18,6,36) 0%, rgb(44,10,64) 60%, rgb(86,18,86) 100%)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -495,6 +555,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'rgb(4,9,5)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -529,6 +592,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'linear-gradient(160deg, rgb(244,240,255) 0%, rgb(234,246,250) 100%)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -563,6 +629,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'rgb(0,0,0)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -597,6 +666,46 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'rgb(0,0,0)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
+        },
+    },
+    {
+        // Winter night: deep blue, icy accent, frosted translucent tiles and falling snow
+        id: 'frost',
+        name: 'Frost',
+        tokens: {
+            accent: 'rgb(150,214,255)',
+            onAccent: 'rgb(8,32,56)',
+            onAccentIcon: 'rgb(8,32,56)',
+            surface: 'rgba(190,220,255,0.10)',
+            surfaceVariant: 'rgba(190,220,255,0.16)',
+            text: 'rgb(238,246,255)',
+            textMuted: 'rgb(158,184,214)',
+            icon: 'rgb(178,206,236)',
+            track: 'rgba(190,220,255,0.22)',
+            thumb: 'rgb(255,255,255)',
+            border: 'rgba(214,236,255,0.30)',
+            shadow: 'rgba(2,10,28,0.45)',
+            shadowTile: 'rgba(2,10,28,0.45)',
+            glow: 'color-mix(in srgb, rgb(150,214,255) 45%, transparent)',
+            radius: 18,
+            radiusSmall: 12,
+            borderWidth: 1,
+            borderStyle: 'solid',
+            shadowX: 0,
+            shadowY: 8,
+            shadowBlur: 26,
+            shadowSize: 0,
+            fontFamily: '',
+            fontSizeCard: 12,
+            fontSize: 14,
+            lineHeight: 1.3,
+            background: 'linear-gradient(170deg, rgb(10,22,48) 0%, rgb(22,48,86) 60%, rgb(60,96,136) 100%)',
+            effect: 'snow',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
     {
@@ -631,6 +740,9 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             fontSize: 14,
             lineHeight: 1.3,
             background: 'linear-gradient(160deg, rgb(16,28,22) 0%, rgb(30,48,36) 100%)',
+            effect: 'none',
+            backgroundEffect: 'none',
+            effectIntensity: 100,
         },
     },
 ];

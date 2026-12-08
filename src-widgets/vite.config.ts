@@ -34,6 +34,7 @@ const config = {
                 './InventwoWidgetEventCalendar': './src/InventwoWidgetEventCalendar',
                 './InventwoWidgetDesignPresets': './src/InventwoWidgetDesignPresets',
                 './InventwoWidgetThemeCustomizer': './src/InventwoWidgetThemeCustomizer',
+                './InventwoWidgetEffects': './src/InventwoWidgetEffects',
                 './translations': './src/translations',
             },
             remotes: {},

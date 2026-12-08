@@ -22,11 +22,11 @@ Themes and [presets](design-presets.md) complement each other: a preset copies t
 
 ## Built-in Themes
 
-![The same dashboard in all twelve built-in themes](../../img/themes_overview.png)
+![The same dashboard in twelve of the built-in themes](../../img/themes_overview.png)
 
-*The same dashboard in all twelve built-in themes — nothing changed but the theme.*
+*The same dashboard in twelve of the built-in themes — nothing changed but the theme.*
 
-The adapter ships with twelve themes. They are created as datapoints the first time the theme manager is opened (when no theme exists yet; until then the theme group shows a **Create themes** link for it); **Graphite** becomes the active theme.
+The adapter ships with thirteen themes. They are created as datapoints the first time the theme manager is opened (when no theme exists yet; until then the theme group shows a **Create themes** link for it); **Graphite** becomes the active theme.
 
 | ID | Name | Look |
 |---|---|---|
@@ -42,6 +42,7 @@ The adapter ships with twelve themes. They are created as datapoints the first t
 | `night` | Night Vision | For wall tablets at night: pure black, dimmed red, no shadow, does not dazzle |
 | `contrast` | High Contrast | Maximum legibility, also from a distance: black and white, yellow accent, strong white outlines, no shadow |
 | `forest` | Forest | Warm and natural: deep moss green, amber accent, serif font |
+| `frost` | Frost | Winter night: deep blue gradient, icy accent, translucent tiles, falling snow |
 
 The fonts of the built-in themes are fonts installed on the device (e.g. Tahoma, Consolas, Arial Black, Georgia); if one is missing, the browser uses the next font of the list.
 
@@ -85,9 +86,30 @@ Each theme contains the following values. The datapoint of a value is `vis-2-wid
 | `fontFamily` | Font family | CSS font family, e.g. `Inter, sans-serif`. Empty = font of the view. | Text |
 | `fontSizeCard` | Font size (cards) | Font size of the Universal widget with theme background "Card". Only set if the widget has no font size of its own. Default 12. | Number (px), 8–48 |
 | `lineHeight` | Line height | Line height as a factor of the font size, e.g. `1.3` (unitless). Only set if the widget has no line height of its own. Default 1.3. | Number, 0.8–3 |
+| `effect` | Foreground effect | [Effect](#effects) in front of the widgets, default `none` | Selection |
+| `backgroundEffect` | Background effect | [Effect](#effects) behind the widgets, default `none` | Selection |
+| `effectIntensity` | Effect intensity | Number of particles in percent. Default 100. | Number, 10–400 |
 | `fontSize` | Font size | Default font size of all widgets, except the Universal widget with background "Card" (which uses **Font size (cards)**). Only set if the widget has no font size of its own. Default 14. | Number (px), 8–48 |
 
 Colors accept any CSS color string (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
+
+---
+
+## Effects
+
+A theme can bring animations with it: one **foreground effect** in front of the widgets and one **background effect** behind them (values `effect`, `backgroundEffect` and `effectIntensity`). Possible effects: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, and for the background also `aurora` and `gradient`.
+
+The effects of the **active theme** are shown at runtime on every view that contains at least one inventwo widget; no extra widget is needed. They never catch clicks and do not run in the editor. Devices with the system setting "reduce motion" show no theme effects.
+
+Of the built-in themes only **Frost** has an effect (snow). If your themes were created before, add Frost with **Restore built-in themes** in the theme manager.
+
+Because the values are datapoints, a script can start an effect without switching the theme:
+
+```js
+setState('vis-2-widgets-inventwo.0.themes.dark.effect', 'snow');
+```
+
+Effects with own colors, shapes or emojis can be saved in the [Effects widget](widgets/effects-widget.md#saving-own-effects) and can then be chosen here as well.
 
 ---
 

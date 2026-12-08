@@ -112,6 +112,13 @@ Das inventwo-Widget-Set fügt VIS 2 hochgradig anpassbare Kacheln, Steuerelement
 
 ---
 
+### Effekte
+**Schnee, Regen, Konfetti, Matrix und mehr.** In einer Kachel, vor dem Bildschirm oder hinter den Widgets, mit eigenen Farben, Formen und Emojis.
+
+→ [Effekte Widget](widgets/effects-widget.md)
+
+---
+
 ## Presets
 
 Fertige Formen für jedes Widget — Karten, Kacheln, Segment-Buttons, Uhren, Farbrad, Anzeigen, Ringe, Agenda und mehr. Der Eintrag **Presets** in der Widget-Palette zeigt sie mit Vorschaubild und fügt mit einem Klick ein neues Widget in die Ansicht ein; Vorlagen wie **Analog Clock** oder **Progress Ring** richten das Widget gleich mit ein, sodass du nur noch den Datenpunkt wählst. Speichere eigene Presets, wende sie auf mehrere Widgets auf einmal an, kopiere Designs oder exportiere und importiere sie als Datei. Datenpunkte, Texte und Aktionen werden nie übertragen.
