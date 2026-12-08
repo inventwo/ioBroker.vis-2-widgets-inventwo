@@ -298,7 +298,7 @@ function wrapWidget(tpl: string, data: NewData, widget: VisWidget, style?: Recor
 }
 
 /** vis-1 iContentType → vis-2 contentType */
-function mapContentType(old: OldData, notes: MigrationNote[]): string {
+function mapContentType(old: OldData): string {
     switch (old.iContentType) {
         case 'clock_analog':
             return 'analogClock';
@@ -532,7 +532,7 @@ function convertUniversal(widget: VisWidget, isMulti: boolean): ConvertResult {
     }
 
     const notes: MigrationNote[] = [];
-    const contentType = mapContentType(old, notes);
+    const contentType = mapContentType(old);
     const isValueType = old.iValueType === 'value';
 
     const data: NewData = {

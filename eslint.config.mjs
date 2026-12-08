@@ -40,6 +40,7 @@ export default [
             'admin/custom/**/*',
             'widgets/**/*',
             'test/**/*',
+            'video/**/*',
         ],
     },
 ];
