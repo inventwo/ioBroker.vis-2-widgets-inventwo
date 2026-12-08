@@ -274,6 +274,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Universal: "Reset value after (ms)" now writes back the value the datapoint had before the click instead of "Value false"
 - Universal: a newly added switch or button now works with a boolean datapoint without filling in "Value true" / "Value false"; empty value fields (also the value of a state) mean `true` / `false` for boolean datapoints and an empty text for string datapoints, for other types (e.g. numbers) nothing is written
 - Switch and Checkbox: the same rule applies; a value field that was filled in and cleared again no longer writes an invalid value, and empty fields no longer write `true` / `false` to string or number datapoints
 

@@ -737,7 +737,6 @@
   "today_border_color": "Vandaag grenskleur",
   "today_text_color": "Vandaag tekstkleur",
   "tooltip_button_hold_value": "Stel de waarde in op druk en reset op de vorige waarde bij release",
-  "tooltip_button_reset_time": "Schrijft na deze tijd \"Waarde false\" naar het datapunt (leeg = false). 0 = niet resetten.",
   "tooltip_column_formula": "Bereken vanuit rij JSON-sleutels, b.v. \"prijs * aantal\" of \"waarde * 100\". Toegestane operatoren: + - * / % **. JSON-sleutels worden rechtstreeks als variabelen gebruikt. Wanneer een formule wordt ingesteld, wordt de waarde van het sleutelveld genegeerd.",
   "tooltip_compare_by": "Geef aan wat er vergeleken moet worden",
   "tooltip_content_type": "Geef de inhoud van de widget op",

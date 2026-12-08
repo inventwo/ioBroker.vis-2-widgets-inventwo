@@ -737,7 +737,6 @@
   "today_border_color": "Hoje cor da borda",
   "today_text_color": "Cor do texto de hoje",
   "tooltip_button_hold_value": "Defina o valor na imprensa e redefine como valor anterior na liberação",
-  "tooltip_button_reset_time": "Grava \"Valor falso\" no ponto de dados após esse período (vazio = falso). 0 = não redefinir.",
   "tooltip_column_formula": "Calcule a partir de chaves JSON de linha, por exemplo. \"preço * quantidade\" ou \"valor * 100\". Operadores permitidos: + - * / % **. As chaves JSON são usadas diretamente como variáveis. Quando uma fórmula é definida, o valor do campo-chave é ignorado.",
   "tooltip_compare_by": "Especifique o que deve ser comparado",
   "tooltip_content_type": "Especifique o conteúdo do widget",

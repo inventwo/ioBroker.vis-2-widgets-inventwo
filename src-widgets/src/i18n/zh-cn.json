@@ -737,7 +737,6 @@
   "today_border_color": "今天边框颜色",
   "today_text_color": "今天的文字颜色",
   "tooltip_button_hold_value": "将按下设置值并重置为版本的先前值",
-  "tooltip_button_reset_time": "在此时间之后将“值 false”写入数据点（空 = false）。 0 = 不复位。",
   "tooltip_column_formula": "从行 JSON 键计算，例如“价格 * 数量”或“价值 * 100”。允许的运算符：+ - * / % **。 JSON 键直接用作变量。设置公式后，将忽略关键字段的值。",
   "tooltip_compare_by": "指定应该比较的内容",
   "tooltip_content_type": "指定小部件的内容",

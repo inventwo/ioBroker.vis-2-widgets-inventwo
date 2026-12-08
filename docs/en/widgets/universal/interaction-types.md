@@ -44,7 +44,7 @@ The display follows this too: a state without a **Value** (with an empty **Value
 **Settings:**
 - **Object ID** — The datapoint to write to.
 - **Value true** — The value written on click.
-- **Reset value after (ms)** — Writes **Value false** to the datapoint after this time in milliseconds (for an empty **Value false** see [Empty value fields](#empty-value-fields)). `0` disables it. Use it for datapoints that do not reset themselves, e.g. a trigger that must go back to `false` after one second. Not available together with **Hold value**.
+- **Reset value after (ms)** — After this time in milliseconds, writes back the value the datapoint had before the click, e.g. to return a dimmer to its previous brightness. Clicking again while the time is running restarts it and keeps the remembered value. `0` disables it. Not available together with **Hold value**.
 - **Hold value** — When enabled, the value is written when the button is pressed down and the datapoint is restored to its previous value when the button is released. This creates a "hold to activate" behavior (e.g. for as-long-as-pressed actions).
 
   > **Touchscreens:** Only with **Hold value** enabled does the widget block touch gestures (scrolling, zooming), so the browser does not cancel the hold. In all other cases the page can be scrolled and zoomed with a finger over the widget; a swipe gesture does not trigger an action.

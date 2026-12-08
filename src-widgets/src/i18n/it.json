@@ -737,7 +737,6 @@
   "today_border_color": "Oggi il colore del bordo",
   "today_text_color": "Colore del testo di oggi",
   "tooltip_button_hold_value": "Imposta il valore su pressione e ripristina il valore precedente al momento del rilascio",
-  "tooltip_button_reset_time": "Scrive \"Valore false\" nel datapoint dopo questo tempo (vuoto = false). 0 = non ripristinare.",
   "tooltip_column_formula": "Calcola dalle chiavi JSON della riga, ad es. \"prezzo * quantità\" o \"valore * 100\". Operatori consentiti: + - * / % **. Le chiavi JSON vengono utilizzate direttamente come variabili. Quando viene impostata una formula, il valore del campo chiave viene ignorato.",
   "tooltip_compare_by": "Specificare cosa deve essere confrontato",
   "tooltip_content_type": "Specificare il contenuto del widget",

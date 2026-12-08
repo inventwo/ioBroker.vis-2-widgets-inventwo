@@ -59,7 +59,7 @@ Um sie zurückzuholen, unter **Ursprüngliches vis-1-Projekt (optional)** das ur
 | Universal — Background | Universal Widget, Typ *Schreibgeschützt* | vollständig |
 | Universal — Navigation | Universal Widget, Typ *Navigation* | vollständig |
 | Universal — View in Popup | Universal Widget, Typ *Im Dialog anzeigen* | vollständig |
-| Universal — State | Universal Widget, Typ *Taste* | Wert und Klickverhalten prüfen; eine Rücksetzzeit wird als *Wert zurücksetzen nach (ms)* übernommen |
+| Universal — State | Universal Widget, Typ *Taste* | Wert und Klickverhalten prüfen; eine Verweildauer wird als *Wert zurücksetzen nach (ms)* übernommen |
 | Universal — Wert erhöhen/verringern | Universal Widget, Typ *Wert erhöhen/verringern* | Schrittweite prüfen |
 | Universal — HTTP | Universal Widget, Typ *HTTP-Anfrage senden/URL öffnen* | URL prüfen |
 | Universal mit Analoguhr | Universal Widget, Inhalt *Analoge Uhr* | Ziffernblatt prüfen, Zeitzone wird nicht übernommen |

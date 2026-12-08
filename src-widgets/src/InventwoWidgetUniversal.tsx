@@ -213,6 +213,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     private _isHolding: boolean = false;
     private _buttonResetTimer: ReturnType<typeof setTimeout> | null = null;
     private _previousOidValue: any = null;
+    private _valueBeforeReset: any = undefined;
     private _lastRestoredValue: any = undefined;
     private _lastRestoredTime: number = 0;
     private _pointerDownTime: number | null = null;
@@ -352,7 +353,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             name: 'valueFalse',
                             type: 'text',
                             label: 'value_false',
-                            hidden: '!(data.type == "button" && !data.buttonHoldValue && data.buttonResetTime > 0) && ((data.type != "switch" && !(data.type == "viewInDialog" && data.dialogResetOnClose)) || data.mode == "separatedButtons")',
+                            hidden: '(data.type != "switch" && !(data.type == "viewInDialog" && data.dialogResetOnClose)) || data.mode == "separatedButtons"',
                         },
                         {
                             name: 'valueTrue',
@@ -3319,8 +3320,19 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         return !!this.state.rxData.navPasswordEnabled && !!this.state.rxData.navPassword;
     }
 
-    /** Type "button": writes "Value false" (see resolveFieldValue) after the configured time. */
-    private startButtonResetTimer(oid: string): void {
+    /**
+     * Type "button": after the configured time writes back the value the datapoint had
+     * before the click.
+     *
+     * @param oid datapoint to reset
+     * @param valueBeforeClick value of the datapoint, read before the click wrote to it
+     */
+    private startButtonResetTimer(oid: string, valueBeforeClick: any): void {
+        // Another click while the timer is running: the datapoint already holds the clicked
+        // value, so keep the value remembered by the first click
+        if (!this._buttonResetTimer) {
+            this._valueBeforeReset = valueBeforeClick;
+        }
         const resetTime = Number(this.state.rxData.buttonResetTime) || 0;
         if (this._buttonResetTimer) {
             clearTimeout(this._buttonResetTimer);
@@ -3331,7 +3343,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         }
         this._buttonResetTimer = setTimeout(() => {
             this._buttonResetTimer = null;
-            this.writeFieldValue(oid, this.state.rxData.valueFalse, false);
+            if (this._valueBeforeReset !== undefined) {
+                this.props.context.setValue(oid, this._valueBeforeReset);
+            }
         }, resetTime);
     }
 
@@ -3426,12 +3440,14 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     break;
                 }
 
+                // eslint-disable-next-line no-case-declarations
+                const valueBeforeClick = this.getValue(oid);
                 if (this.state.rxData.mode === 'singleButton') {
                     this.writeFieldValue(oid, this.state.rxData.valueTrue, true);
                 } else if (index !== null) {
                     this.writeFieldValue(oid, this.state.rxData[`value${index}`], true);
                 }
-                this.startButtonResetTimer(oid);
+                this.startButtonResetTimer(oid, valueBeforeClick);
 
                 break;
             case 'nav':

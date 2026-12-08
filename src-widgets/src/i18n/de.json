@@ -737,7 +737,7 @@
   "today_border_color": "Rahmenfarbe Heute",
   "today_text_color": "Textfarbe Heute",
   "tooltip_button_hold_value": "Setzt den Wert solange gedrückt wird",
-  "tooltip_button_reset_time": "Schreibt nach dieser Zeit „Wert false“ in den Datenpunkt (leer = false). 0 = nicht zurücksetzen.",
+  "tooltip_button_reset_time": "Schreibt nach dieser Zeit den Wert zurück, den der Datenpunkt vor dem Klick hatte. 0 = nicht zurücksetzen.",
   "tooltip_column_formula": "Berechnung aus JSON-Schlüsseln der Zeile, z. B. \"preis * menge\" oder \"wert * 100\". Erlaubte Operatoren: + - * / % **. JSON-Schlüssel werden direkt als Variablen verwendet. Wenn eine Formel gesetzt ist, wird der Wert des Schlüssel-Felds ignoriert.",
   "tooltip_compare_by": "Geben Sie an, was verglichen werden soll",
   "tooltip_content_type": "Geben Sie den Inhalt des Widgets an",

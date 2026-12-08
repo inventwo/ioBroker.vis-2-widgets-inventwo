@@ -737,7 +737,6 @@
   "today_border_color": "Dziś kolor brzegowy",
   "today_text_color": "Dzisiaj kolor tekstu",
   "tooltip_button_hold_value": "Ustaw wartość na naciśnięciu i resetuje na poprzednią wartość w wydaniu",
-  "tooltip_button_reset_time": "Zapisuje „Wartość fałszywą” w punkcie danych po tym czasie (puste = fałszywe). 0 = nie resetuj.",
   "tooltip_column_formula": "Oblicz z wiersza kluczy JSON, np. „cena * ilość” lub „wartość * 100”. Dozwolone operatory: + - * / % **. Klucze JSON są używane bezpośrednio jako zmienne. Po ustawieniu formuły wartość pola klucza jest ignorowana.",
   "tooltip_compare_by": "Określ, co należy porównać",
   "tooltip_content_type": "Określ zawartość widżetu",
