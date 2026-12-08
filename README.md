@@ -273,7 +273,7 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.3.0 (2026-12-08)
 - Instance settings: fixed the missing texts on the vis-1 migration page (translation keys were shown instead, since 3.0.0)
 - Universal: new content type "Digital clock" as text or flip clock, with time zone, 12/24 hours, seconds, date line and automatic scaling to the tile
 - Universal: the analog clock has a time zone setting
@@ -307,9 +307,6 @@ It shows a preview first, can write the result into a new project or back up the
 - Built-in presets for all widget types (one per form, e.g. Card, Tile, Segmented Buttons, Hexagon, Thermostat, Needle Gauge, Striped Table), read-only; templates also set up the widget and its size: Analog Clock, Minimal Clock, Color Wheel, White Tone, Plus/Minus Buttons, Popup Tile, Shutter, Half Gauge, Progress Ring, Dimmer Ring, Vertical Ticker, Agenda
 - Universal and Table: the border style "outset" can be selected again (the option set "inset" before)
 - Marquee, Table and Universal widgets: subscriptions are cleaned up correctly when the widget is removed
-
-### 2.4.1 (2026-11-25)
-- Dropdown Widget: the opened option list looked different on Safari/iPadOS (rounded, inset and blue selected item); items now span the full width with square corners and use the configured highlight color
 
 ## Older changes
 Can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
