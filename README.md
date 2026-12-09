@@ -274,6 +274,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Fixed: Universal widget "view in dialog": releasing the press that opened the dialog could trigger a button lying under the finger/cursor inside the dialog
 - Fixed: the selection frame of the Dropdown and Marquee widgets could stay behind in the editor
 - New widget **Effects**: snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, embers, hearts, warp, scanlines and the backgrounds aurora, flowing gradient, sunset, waves, synthwave grid, fog and lava lamp inside a tile, in front of the screen or behind the view, with own colors, shapes, emojis, size and movement
 - Effects: save own effects under a name, rename and delete them, and use them in every effects widget and as effect of a theme

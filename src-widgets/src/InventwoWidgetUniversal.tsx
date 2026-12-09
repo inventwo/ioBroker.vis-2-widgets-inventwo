@@ -3741,6 +3741,19 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         }
     }
 
+    /**
+     * The dialog is opened on pointer-up of the opening click. The browser then delivers the
+     * remaining events of that same gesture (mouse events synthesized after a touch, the click)
+     * to whatever lies under the finger - which is now the freshly mounted dialog content, so
+     * a button there would be pressed by the release. Events reaching the dialog right after
+     * it opened therefore belong to the opening gesture and are dropped.
+     */
+    private readonly swallowGhostEvent = (e: React.SyntheticEvent): void => {
+        if (this.state.dialogOpenTime && Date.now() - this.state.dialogOpenTime < 500) {
+            e.stopPropagation();
+        }
+    };
+
     private startDialogCloseTimeout(): void {
         if (this.state.dialogCloseTimeout) {
             clearTimeout(this.state.dialogCloseTimeout);
@@ -4200,6 +4213,13 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     key="dialog"
                     open={this.state.dialogOpen}
                     fullScreen
+                    onPointerDownCapture={this.swallowGhostEvent}
+                    onPointerUpCapture={this.swallowGhostEvent}
+                    onMouseDownCapture={this.swallowGhostEvent}
+                    onMouseUpCapture={this.swallowGhostEvent}
+                    onClickCapture={this.swallowGhostEvent}
+                    onTouchStartCapture={this.swallowGhostEvent}
+                    onTouchEndCapture={this.swallowGhostEvent}
                     sx={{
                         '& .MuiDialog-container': {
                             ...dialogStyles,
