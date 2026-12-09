@@ -25,12 +25,14 @@ import DigitalClock from './utils/DigitalClock';
 import { getClockTime, TIME_ZONES } from './utils/clock';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
+import BorderAnimation, { hasBorderAnimation } from './utils/BorderAnimation';
 import type { DesignSpec } from './utils/designPresets/designFields';
 import type { ColorPickerProps } from '@jaames/iro/dist/ColorPicker';
 import type { UniversalCompleteRxData } from './types/UniversalWidgetRxDataTypes';
 import type {
     UniversalWidgetAlignmentStyles,
     UniversalWidgetBorderRadiusStyles,
+    UniversalWidgetBorderAnimStyles,
     UniversalWidgetBorderStyles,
     UniversalWidgetClickFeedbackStyles,
     UniversalWidgetContentStyles,
@@ -201,6 +203,7 @@ export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
         attr_group_css_spacing: true,
         attr_group_css_border_radius: true,
         attr_group_css_border: true,
+        attr_group_css_border_anim: true,
         attr_group_css_outer_shadow: true,
         outerShadowExtras: true,
         attr_group_css_inner_shadow: true,
@@ -213,6 +216,14 @@ export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
         innerShadowExtras: 'innerShadowStyleFromWidget',
     },
 };
+
+/**
+ * The animated border takes the size of the normal border; without one there is nothing to animate.
+ * With a "From widget" reference the values come from the other widget and cannot be judged here.
+ */
+const BORDER_NONE =
+    '!data.borderStyle || data.borderStyle === "none" || !(data.borderSizeTop || data.borderSizeBottom || data.borderSizeLeft || data.borderSizeRight)';
+const BORDER_ANIM_OFF = `(!!data.borderAnimStyleFromWidget || (!data.borderStyleFromWidget && (${BORDER_NONE})))`;
 
 /** Stable reference for the design preset field, which needs the widget info it is part of */
 const getUniversalWidgetInfo = (): RxWidgetInfo => InventwoWidgetUniversal.getWidgetInfo();
@@ -2354,6 +2365,113 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     ],
                 },
                 {
+                    name: 'attr_group_css_border_anim',
+                    label: 'attr_group_css_border_anim',
+                    fields: [
+                        {
+                            label: 'from_widget',
+                            name: 'borderAnimStyleFromWidget',
+                            type: 'widget',
+                            tpl: 'tplInventwoWidgetUniversal',
+                            all: true,
+                        },
+                        {
+                            name: '',
+                            type: 'help',
+                            text: 'vis_2_widgets_inventwo_border_anim_needs_border',
+                            hidden: `!(${BORDER_NONE}) || !!data.borderAnimStyleFromWidget || !!data.borderStyleFromWidget`,
+                        },
+                        {
+                            name: 'borderAnimStyle',
+                            type: 'select',
+                            options: ['none', 'gradient', 'spark', 'ants', 'pulse', 'colorshift'].map(value => ({
+                                value,
+                                label: `border_anim_${value}`,
+                            })),
+                            default: 'none',
+                            label: 'border_anim_style',
+                            hidden: BORDER_ANIM_OFF,
+                        },
+                        {
+                            name: 'borderAnimWhen',
+                            type: 'select',
+                            options: ['always', 'active', 'hover'].map(value => ({
+                                value,
+                                label: `border_anim_when_${value}`,
+                            })),
+                            default: 'always',
+                            label: 'border_anim_when',
+                            hidden: `${BORDER_ANIM_OFF} || !data.borderAnimStyle || data.borderAnimStyle === "none"`,
+                        },
+                        {
+                            name: 'borderAnimColor1',
+                            type: 'color',
+                            default: '#00e5ff',
+                            label: 'border_anim_color1',
+                            hidden: `${BORDER_ANIM_OFF} || !data.borderAnimStyle || data.borderAnimStyle === "none"`,
+                        },
+                        {
+                            name: 'borderAnimColor2',
+                            type: 'color',
+                            label: 'border_anim_color2',
+                            hidden: `${BORDER_ANIM_OFF} || !data.borderAnimStyle || data.borderAnimStyle === "none" || data.borderAnimStyle === "pulse"`,
+                        },
+                        {
+                            name: 'borderAnimColor3',
+                            type: 'color',
+                            label: 'border_anim_color3',
+                            hidden: `${BORDER_ANIM_OFF} || (data.borderAnimStyle !== "gradient" && data.borderAnimStyle !== "colorshift")`,
+                        },
+                        {
+                            name: 'borderAnimSpeed',
+                            type: 'slider',
+                            min: 0.5,
+                            max: 20,
+                            step: 0.5,
+                            default: 4,
+                            label: 'border_anim_speed',
+                            hidden: `${BORDER_ANIM_OFF} || !data.borderAnimStyle || data.borderAnimStyle === "none"`,
+                        },
+                        {
+                            name: 'borderAnimLength',
+                            type: 'slider',
+                            min: 5,
+                            max: 90,
+                            step: 5,
+                            default: 25,
+                            label: 'border_anim_length',
+                            hidden: `${BORDER_ANIM_OFF} || data.borderAnimStyle !== "spark"`,
+                        },
+                        {
+                            name: 'borderAnimDashes',
+                            type: 'slider',
+                            min: 4,
+                            max: 60,
+                            step: 2,
+                            default: 24,
+                            label: 'border_anim_dashes',
+                            hidden: `${BORDER_ANIM_OFF} || data.borderAnimStyle !== "ants"`,
+                        },
+                        {
+                            name: 'borderAnimReverse',
+                            type: 'checkbox',
+                            default: false,
+                            label: 'border_anim_reverse',
+                            hidden: `${BORDER_ANIM_OFF} || !data.borderAnimStyle || data.borderAnimStyle === "none"`,
+                        },
+                        {
+                            name: 'borderAnimGlow',
+                            type: 'slider',
+                            min: 0,
+                            max: 30,
+                            step: 1,
+                            default: 0,
+                            label: 'border_anim_glow',
+                            hidden: `${BORDER_ANIM_OFF} || !data.borderAnimStyle || data.borderAnimStyle === "none"`,
+                        },
+                    ],
+                },
+                {
                     name: 'attr_group_css_outer_shadow',
                     label: 'attr_group_css_outer_shadow',
                     fields: [
@@ -3248,6 +3366,16 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         return false;
     }
 
+    /** The tile is "active": its value matches (separatedButtons: the value of the button, navigation: its view) */
+    private isTileActive(index: number | null): boolean {
+        if (index !== null) {
+            return this.state.rxData.type === 'nav'
+                ? this.state.rxData[`view${index}`] === this.props.context.activeView
+                : this.isButtonValueActive(index);
+        }
+        return this.findActiveState() !== null;
+    }
+
     getValueData(index: number | null = null): UniversalWidgetValueData {
         let data: UniversalWidgetStyles | null = null;
         let matchedStateIndex: number | null = index;
@@ -3324,6 +3452,10 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 this.groupAttrs.attr_group_css_border,
             ) as UniversalWidgetBorderStyles),
             ...(this.getStyle(
+                'borderAnimStyleFromWidget',
+                this.groupAttrs.attr_group_css_border_anim,
+            ) as UniversalWidgetBorderAnimStyles),
+            ...(this.getStyle(
                 'outerShadowStyleFromWidget',
                 this.groupAttrs.attr_group_css_outer_shadow,
             ) as UniversalWidgetOuterShadowStyles),
@@ -3341,6 +3473,18 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 this.groupAttrs.attr_group_css_shape,
             ) as UniversalWidgetShapeStyles),
         };
+
+        // The animated border may only move while the tile is active or hovered (always in the editor, as preview)
+        const when = dataWithStyles.styles.borderAnimWhen;
+        if (!this.props.editMode && (when === 'active' || when === 'hover')) {
+            const running =
+                when === 'hover'
+                    ? this.state.hoveredButton !== null && this.state.hoveredButton === (index ?? 'single')
+                    : this.isTileActive(index);
+            if (!running) {
+                dataWithStyles.styles.borderAnimStyle = 'none';
+            }
+        }
 
         dataWithStyles.styles.outerShadowExtras = this.getShadowExtras(
             'outerShadowStyleFromWidget',
@@ -3383,7 +3527,11 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     /** True, if at least one hover color is set (on this widget or on the referenced "From Widget") */
     hasHoverColors(): boolean {
         const style = this.getStyle('hoverFromWidget', this.groupAttrs.attr_group_hover ?? []);
-        return HOVER_COLOR_FIELDS.some(field => this.validFieldValue(style[field]));
+        return (
+            HOVER_COLOR_FIELDS.some(field => this.validFieldValue(style[field])) ||
+            this.getStyle('borderAnimStyleFromWidget', this.groupAttrs.attr_group_css_border_anim ?? [])
+                .borderAnimWhen === 'hover'
+        );
     }
 
     /**
@@ -4878,6 +5026,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             valueData.styles.borderSizeRight ?? 0,
         );
         const showBorder =
+            !hasBorderAnimation(valueData.styles) &&
             borderSize > 0 &&
             !!valueData.borderColor &&
             valueData.styles.borderStyle !== 'none' &&
@@ -5165,6 +5314,11 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                         />
                     </svg>
                 )}
+                <BorderAnimation
+                    styles={valueData.styles}
+                    pathD={pathD}
+                    clipId={clipId}
+                />
             </div>
         );
     }
@@ -5250,7 +5404,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                         borderBottomWidth: `${valueData.styles.borderSizeBottom}px`,
                         borderLeftWidth: `${valueData.styles.borderSizeLeft}px`,
                         borderRightWidth: `${valueData.styles.borderSizeRight}px`,
-                        borderStyle: valueData.styles.borderStyle,
+                        borderStyle: hasBorderAnimation(valueData.styles) ? 'none' : valueData.styles.borderStyle,
                     }}
                 />
                 <Card
@@ -5289,6 +5443,10 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                         {content}
                     </CardContent>
                 </Card>
+                <BorderAnimation
+                    styles={valueData.styles}
+                    borderRadius={borderRadius}
+                />
             </div>
         );
     }

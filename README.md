@@ -281,6 +281,7 @@ It shows a preview first, can write the result into a new project or back up the
 - Themes: existing themes get the datapoints of values added by an update when the theme manager is opened
 - Themes: new values for a foreground and a background effect (datapoints), shown automatically at runtime for the active theme
 - Themes: new built-in theme **Frost** with falling snow
+- Universal widget: new group **Animated border** with a rotating gradient, a running spark, marching ants, a pulse or a color shift, optionally only while the tile is active or hovered; works for rectangles and every shape
 
 ### 3.3.0 (2026-12-08)
 - Instance settings: fixed the missing texts on the vis-1 migration page (translation keys were shown instead, since 3.0.0)

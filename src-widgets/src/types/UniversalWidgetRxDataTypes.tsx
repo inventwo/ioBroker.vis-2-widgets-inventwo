@@ -3,6 +3,7 @@ import type { ClockDateFormat } from '../utils/clock';
 import type {
     UniversalWidgetAlignmentStyles,
     UniversalWidgetBorderRadiusStyles,
+    UniversalWidgetBorderAnimStyles,
     UniversalWidgetBorderStyles,
     UniversalWidgetClickFeedbackStyles,
     UniversalWidgetContentStyles,
@@ -28,6 +29,7 @@ export interface UniversalCompleteRxData
         UniversalWidgetContentStyles,
         UniversalWidgetAlignmentStyles,
         UniversalWidgetBorderStyles,
+        UniversalWidgetBorderAnimStyles,
         UniversalWidgetBorderRadiusStyles,
         UniversalWidgetTransparencyStyles,
         UniversalWidgetOuterShadowStyles,

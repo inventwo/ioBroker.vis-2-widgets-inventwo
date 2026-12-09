@@ -111,6 +111,27 @@ Fügt einen Rahmen um die Kachel hinzu.
 
 ---
 
+### inventwo - Animierter Rahmen
+
+Ersetzt den normalen Rahmen durch einen bewegten. Er übernimmt die **Größe** (bei Rechtecken pro Seite) und braucht einen **Stil** außer *None* aus der Gruppe **inventwo - Rahmen**; ohne Rahmen gibt es nichts zu animieren und die Einstellungen bleiben ausgeblendet. Er funktioniert bei Rechtecken (auch mit abgerundeten Ecken) und bei allen Formen der Gruppe **inventwo - Form**.
+
+| Einstellung | Was sie bewirkt |
+|-------------|----------------|
+| **Animation** | Keine, **Umlaufender Verlauf** (die Farben laufen um die Kachel), **Wandernder Lichtpunkt** (ein kurzes Licht mit Schweif läuft am Rand entlang) **Marschierende Ameisen** (Striche laufen am Rand entlang), **Pulsieren** (der Rand blendet ein und aus) oder **Farbwechsel** (der Rand blendet durch die Farben). |
+| **Läuft** | **Immer**, **Solange aktiv** (der Wert der Kachel passt; bei getrennten Buttons der Wert des Buttons, bei Navigation seine Ansicht) oder **Beim Überfahren mit der Maus**. Solange er nicht läuft, wird der normale Rahmen gezeigt. Im Editor läuft er immer, als Vorschau. |
+| **Anzahl der Striche** | *(Nur Marschierende Ameisen)* Anzahl der Striche rund um die Kachel. |
+| **Farbe 1 / 2 / 3** | Farben des Verlaufs und des Farbwechsels. Beim Lichtpunkt ist Farbe 1 das Licht und Farbe 2 die Bahn, auf der es läuft (leer = keine Bahn); bei den Ameisen füllt Farbe 2 die Lücken. Pulsieren nutzt nur Farbe 1. |
+| **Sekunden pro Umlauf** | Wie lange ein Umlauf (bzw. ein Puls) dauert. |
+| **Länge des Schweifs** | *(Nur Lichtpunkt)* Länge des Schweifs in Prozent des Rands. |
+| **Richtung umkehren** | Läuft andersherum. |
+| **Leuchten** | Lässt den Rand leuchten, in Pixeln. |
+
+![Animierte Ränder](../../../en/img/border-animations.gif)
+
+> **Hinweis:** Ist im System „Bewegung reduzieren“ aktiv, bleibt der Rand stehen. Farben dürfen Theme-Werte wie `var(--iw-accent)` sein.
+
+---
+
 ### inventwo - Äußerer Schatten
 
 Fügt einen Schlagschatten außerhalb der Kachel hinzu.

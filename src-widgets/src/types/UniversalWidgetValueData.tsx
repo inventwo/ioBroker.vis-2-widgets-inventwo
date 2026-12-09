@@ -47,6 +47,7 @@ export interface UniversalWidgetStylesStyles
         UniversalWidgetSpacingStyles,
         UniversalWidgetBorderRadiusStyles,
         UniversalWidgetBorderStyles,
+        UniversalWidgetBorderAnimStyles,
         UniversalWidgetOuterShadowStyles,
         UniversalWidgetInnerShadowStyles,
         UniversalWidgetClickFeedbackStyles,
@@ -114,6 +115,24 @@ export interface UniversalWidgetBorderStyles {
     borderSizeLeft: number;
     borderSizeRight: number;
     borderStyle: React.CSSProperties['borderStyle'];
+}
+
+/** An animated border that runs over the border of the tile */
+export interface UniversalWidgetBorderAnimStyles {
+    borderAnimStyle: 'none' | 'gradient' | 'spark' | 'ants' | 'pulse' | 'colorshift';
+    /** When the border moves: always, while the tile is active (its value matches) or while the mouse is over it */
+    borderAnimWhen: 'always' | 'active' | 'hover';
+    /** Ants: number of dashes around the tile */
+    borderAnimDashes: number;
+    borderAnimColor1: string;
+    borderAnimColor2: string;
+    borderAnimColor3: string;
+    /** Seconds for one round */
+    borderAnimSpeed: number;
+    /** Spark: length of the tail in % of the border */
+    borderAnimLength: number;
+    borderAnimReverse: boolean;
+    borderAnimGlow: number;
 }
 
 /** One additional shadow layer (on top of the primary shadow) */

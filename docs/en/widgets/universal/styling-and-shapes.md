@@ -111,6 +111,27 @@ Adds a border around the tile.
 
 ---
 
+### inventwo — Animated border
+
+Replaces the normal border with a moving one. It takes the **size** (per side for rectangles) and needs a **style** other than *None* from the group **inventwo — Border**; without a border there is nothing to animate and the settings stay hidden. It works for rectangles (also with rounded corners) and for every shape of the **inventwo - Shape** group.
+
+| Setting | What it does |
+|---------|-------------|
+| **Animation** | None, **Rotating gradient** (the colors run around the tile), **Running spark** (a short light with a tail runs along the border) **Marching ants** (dashes run along the border), **Pulse** (the border fades in and out) or **Color shift** (the border fades through the colors). |
+| **Runs** | **Always**, **While active** (the value of the tile matches; for separate buttons the value of the button, for navigation its view) or **While the mouse is over it**. While it does not run, the normal border is shown. In the editor it always runs, as a preview. |
+| **Number of dashes** | *(Marching ants only)* Number of dashes around the tile. |
+| **Color 1 / 2 / 3** | Colors of the gradient and the color shift. For the spark, color 1 is the light and color 2 the track it runs on (empty = no track); the same goes for the gaps of the ants. Pulse only uses color 1. |
+| **Seconds per round** | How long one round (or one pulse) takes. |
+| **Length of the tail** | *(Spark only)* Length of the tail in percent of the border. |
+| **Reverse direction** | Runs the other way round. |
+| **Glow** | Lets the border glow, in pixels. |
+
+![Animated borders](../../img/border-animations.gif)
+
+> **Note:** With *reduce motion* enabled in the system, the border stays still. Colors may use theme values such as `var(--iw-accent)`.
+
+---
+
 ### inventwo — Outer shadow
 
 Adds a drop shadow outside the tile.
