@@ -41,9 +41,9 @@ const config = {
             shared: moduleFederationShared(pack),
         }),
         // vis-2 loads the widgets via module federation, so the page never runs the React Fast Refresh preamble.
-        // Helper modules with own React components (e.g. the design preset field) would otherwise fail in the dev
-        // server. The widget classes extend visRxWidget and are not affected.
-        react({ exclude: [/\/node_modules\//, /\/src\/utils\//] }),
+        // Every module that Fast Refresh treats as a component would fail in the dev server with "can't detect
+        // preamble": helper modules with own components, and since @vitejs/plugin-react 6 the widget classes too.
+        react({ exclude: [/\/node_modules\//, /\/src\//] }),
         commonjs(),
     ],
     resolve: {
