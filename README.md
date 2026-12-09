@@ -273,6 +273,9 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Universal widget: click animations (press, ripple, glow, bounce, shake) with duration, strength and color; also selectable in themes
+
 ### 3.4.0 (2026-12-09)
 - Fixed: Universal widget "view in dialog": releasing the press that opened the dialog could trigger a button lying under the finger/cursor inside the dialog
 - Fixed: the selection frame of the Dropdown and Marquee widgets could stay behind in the editor

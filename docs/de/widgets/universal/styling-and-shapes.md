@@ -185,6 +185,26 @@ Beim Klicken kann die Kachel kurz zu einer anderen Farbe blinken, um dem Benutze
 | **Äußere Schattenfarbe** | Äußere Schattenfarbe während des Drückmoments. |
 | **Innere Schattenfarbe** | Innere Schattenfarbe während des Drückmoments. |
 | **Dauer** | Wie lange die gedrückte Farbe in Millisekunden sichtbar ist. |
+| **Klick-Animation** | Bewegung der Kachel beim Drücken (siehe unten). Standard **Keine**. |
+| **Dauer der Animation** | Länge der Klick-Animation in Millisekunden. Standard 400. |
+| **Stärke** | Wie stark die Animation ist, in Prozent (100 = normal). |
+| **Farbe von Welle und Leuchten** | Farbe der **Welle** und des **Aufleuchtens**. Leer = halbtransparentes Weiß. |
+
+Klick-Animationen:
+
+| Animation | Beschreibung |
+|-----------|--------------|
+| **Eindrücken** | Die Kachel wird beim Festhalten etwas kleiner und federt beim Loslassen zurück. |
+| **Welle** | Vom berührten Punkt breitet sich eine Welle aus. Sie bleibt innerhalb der Kachel, auch bei Formen. |
+| **Aufleuchten** | Die Kachel leuchtet kurz in der gewählten Farbe auf und wird dabei etwas größer. |
+| **Hüpfen** | Die Kachel wird eingedrückt und springt zurück. |
+| **Wackeln** | Die Kachel wackelt nach links und rechts. |
+
+- Im Modus **Getrennte Tasten** bewegt sich nur die gedrückte Taste.
+- Die Animation läuft auch, wenn die Aktion noch auf ein Passwort wartet, und lässt sich mit den Farben des Klick-Feedbacks kombinieren.
+- Nur lesbare Kacheln, gesperrte Tasten und **Klick durchlassen** zeigen keine Animation, ebenso der VIS-Editor (Edit-Modus).
+- Wenn das Betriebssystem reduzierte Bewegung verlangt, sind die Animationen aus.
+- Ein [Theme](../../themes.md) kann die Klick-Animation für alle gekoppelten Universal Widgets vorgeben (Wert `clickAnimation`); die Farbe von Welle und Leuchten kommt dann aus **Leuchten**.
 
 ---
 

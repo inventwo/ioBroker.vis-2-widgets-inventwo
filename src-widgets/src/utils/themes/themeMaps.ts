@@ -89,6 +89,8 @@ function universalMapping(data: Record<string, any>): ThemeMapping {
     add(m, 'accent', 'backgroundFeedback');
     add(m, 'onAccentIcon', 'contentColorFeedback');
     add(m, 'onAccent', 'textColorFeedback');
+    add(m, 'clickAnimation', 'clickAnimation');
+    add(m, 'glow', 'clickAnimationColor');
     add(m, 'surface', 'dialogBackground');
     add(m, 'text', 'dialogTitleColor', 'dialogCloseButtonColor');
     add(

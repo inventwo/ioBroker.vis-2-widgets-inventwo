@@ -91,6 +91,7 @@ Kommen mit einem Update neue Werte hinzu, bekommen bestehende Themes die fehlend
 | `effect` | Effekt im Vordergrund | [Effekt](#effekte) vor den Widgets, Standard `none` | Auswahl |
 | `backgroundEffect` | Effekt im Hintergrund | [Effekt](#effekte) hinter den Widgets, Standard `none` | Auswahl |
 | `effectIntensity` | Intensität der Effekte | Anzahl der Teilchen in Prozent. Standard 100. | Zahl, 10–400 |
+| `clickAnimation` | Klick-Animation (Universal Widget) | [Klick-Animation](widgets/universal/styling-and-shapes.md#klick-feedback) des Universal Widgets: `none`, `press` (Eindrücken), `ripple` (Welle), `pulse` (Aufleuchten), `bounce` (Hüpfen) oder `shake` (Wackeln). Nur gesetzt, wenn das Widget keine eigene Animation hat. Standard `none`. | Auswahl |
 | `fontSize` | Schriftgröße | Standard-Schriftgröße aller Widgets, außer dem Universal Widget mit Hintergrund „Karte“ (das nutzt **Schriftgröße (Karten)**). Wird nur gesetzt, wenn beim Widget keine Schriftgröße eingestellt ist. Standard 14. | Zahl (px), 8–48 |
 
 Farben akzeptieren jeden CSS-Farbwert (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).

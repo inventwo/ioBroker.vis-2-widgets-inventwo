@@ -1,4 +1,5 @@
 import { EFFECT_PRESET_IDS, FOREGROUND_PRESET_IDS, isOwnEffectRef } from '../effects/effectConfig';
+import { CLICK_ANIMATIONS } from '../ClickAnimation';
 
 /**
  * Design tokens of the theme system: the keys, their types and limits, the built-in themes and the validation of
@@ -43,7 +44,9 @@ export type ThemeTokenKey =
     // animated effects of the active theme: preset id or 'none'; intensity in percent
     | 'effect'
     | 'backgroundEffect'
-    | 'effectIntensity';
+    | 'effectIntensity'
+    // animation of the Universal widget when it is pressed: 'none' | 'press' | 'ripple' | 'pulse' | 'bounce' | 'shake'
+    | 'clickAnimation';
 
 export type ThemeTokenType = 'color' | 'number' | 'select' | 'text';
 
@@ -139,6 +142,14 @@ export const THEME_TOKENS: readonly ThemeTokenDef[] = [
         step: 10,
         unit: '%',
     },
+    {
+        key: 'clickAnimation',
+        type: 'select',
+        group: 'effect',
+        label: 'theme_token_clickAnimation',
+        options: [...CLICK_ANIMATIONS],
+        optionPrefix: 'click_animation_',
+    },
 ];
 
 const TOKEN_DEFS: Readonly<Record<string, ThemeTokenDef>> = Object.fromEntries(THEME_TOKENS.map(def => [def.key, def]));
@@ -192,6 +203,7 @@ const DARK_TOKENS: ThemeTokens = {
     effect: 'none',
     backgroundEffect: 'none',
     effectIntensity: 100,
+    clickAnimation: 'none',
 };
 
 /** Token values used for everything a theme does not define (= the built-in theme `dark`) */
@@ -338,6 +350,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -374,6 +387,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -410,6 +424,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -447,6 +462,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -484,6 +500,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -521,6 +538,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -558,6 +576,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -595,6 +614,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -632,6 +652,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -669,6 +690,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -706,6 +728,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'snow',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
     {
@@ -743,6 +766,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
             effect: 'none',
             backgroundEffect: 'none',
             effectIntensity: 100,
+            clickAnimation: 'none',
         },
     },
 ];

@@ -172,6 +172,14 @@ export interface UniversalWidgetClickFeedbackStyles {
     borderColorFeedback: string;
     outerShadowColorFeedback: string;
     innerShadowColorFeedback: string;
+    /** 'none' | 'press' | 'ripple' | 'pulse' | 'bounce' | 'shake' */
+    clickAnimation: string;
+    /** ms */
+    clickAnimationDuration: number;
+    /** percent, 100 = normal */
+    clickAnimationStrength: number;
+    /** Color of the ripple wave and of the pulse glow */
+    clickAnimationColor: string;
 }
 
 /** Optional hover colors – empty = the color does not change on hover */

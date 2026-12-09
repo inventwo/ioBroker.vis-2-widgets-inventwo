@@ -26,6 +26,17 @@ import { getClockTime, TIME_ZONES } from './utils/clock';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
 import BorderAnimation, { hasBorderAnimation } from './utils/BorderAnimation';
+import {
+    CLICK_ANIMATION_CSS,
+    CLICK_ANIMATIONS,
+    ClickRipples,
+    getClickAnimation,
+    getClickAnimationDuration,
+    getClickAnimationStyle,
+    getRippleGeometry,
+    isOneShotAnimation,
+    type ClickRipple,
+} from './utils/ClickAnimation';
 import type { DesignSpec } from './utils/designPresets/designFields';
 import type { ColorPickerProps } from '@jaames/iro/dist/ColorPicker';
 import type { UniversalCompleteRxData } from './types/UniversalWidgetRxDataTypes';
@@ -102,6 +113,10 @@ export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
             'borderColorFeedback',
             'outerShadowColorFeedback',
             'innerShadowColorFeedback',
+            'clickAnimation',
+            'clickAnimationDuration',
+            'clickAnimationStrength',
+            'clickAnimationColor',
         ],
         attr_group_state_default: [
             'contentColor',
@@ -224,6 +239,9 @@ export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
 const BORDER_NONE =
     '!data.borderStyle || data.borderStyle === "none" || !(data.borderSizeTop || data.borderSizeBottom || data.borderSizeLeft || data.borderSizeRight)';
 const BORDER_ANIM_OFF = `(!!data.borderAnimStyleFromWidget || (!data.borderStyleFromWidget && (${BORDER_NONE})))`;
+/** The settings of the click animation are hidden, if there is no animation or it comes from another widget */
+const CLICK_ANIM_OFF =
+    '(!!data.clickThrough || !!data.clickFeedbackFromWidget || !data.clickAnimation || data.clickAnimation === "none")';
 
 /** Stable reference for the design preset field, which needs the widget info it is part of */
 const getUniversalWidgetInfo = (): RxWidgetInfo => InventwoWidgetUniversal.getWidgetInfo();
@@ -254,6 +272,12 @@ interface UniversalState extends VisRxWidgetState {
     navPendingIndex: number | null;
     /** Button under the mouse pointer: 'single' in singleButton mode, the 1-based index in separatedButtons mode */
     hoveredButton: number | 'single' | null;
+    /** Button held down right now, for the click animation `press` */
+    pressedButton: number | 'single' | null;
+    /** Last click per button, restarts the one-shot click animations (bounce, shake, pulse) */
+    clickAnimCounts: Record<string, number>;
+    /** Running waves of the click animation `ripple` */
+    clickRipples: ClickRipple[];
 }
 
 export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCompleteRxData, UniversalState> {
@@ -267,6 +291,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     private _pointerDownTime: number | null = null;
     private _pointerDownIndex: number | null = null;
     private _clockTimer: number | null = null;
+    private _clickAnimTimers = new Set<ReturnType<typeof setTimeout>>();
+    private _pressStart = 0;
+    private _rippleId = 0;
 
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -288,6 +315,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             navPasswordError: false,
             navPendingIndex: null,
             hoveredButton: null,
+            pressedButton: null,
+            clickAnimCounts: {},
+            clickRipples: [],
         };
     }
 
@@ -835,6 +865,48 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             type: 'color',
                             label: 'inner_shadow_color',
                             hidden: '!!data.clickThrough || !!data.clickFeedbackFromWidget',
+                        },
+                        {
+                            name: '',
+                            type: 'delimiter',
+                            hidden: '!!data.clickThrough || !!data.clickFeedbackFromWidget',
+                        },
+                        {
+                            name: 'clickAnimation',
+                            type: 'select',
+                            options: CLICK_ANIMATIONS.map(value => ({
+                                value,
+                                label: `click_animation_${value}`,
+                            })),
+                            default: 'none',
+                            label: 'click_animation',
+                            hidden: '!!data.clickThrough || !!data.clickFeedbackFromWidget',
+                        },
+                        {
+                            name: 'clickAnimationDuration',
+                            type: 'slider',
+                            min: 100,
+                            max: 2000,
+                            step: 50,
+                            default: 400,
+                            label: 'click_animation_duration',
+                            hidden: `${CLICK_ANIM_OFF}`,
+                        },
+                        {
+                            name: 'clickAnimationStrength',
+                            type: 'slider',
+                            min: 10,
+                            max: 300,
+                            step: 10,
+                            default: 100,
+                            label: 'click_animation_strength',
+                            hidden: `${CLICK_ANIM_OFF}`,
+                        },
+                        {
+                            name: 'clickAnimationColor',
+                            type: 'color',
+                            label: 'click_animation_color',
+                            hidden: `${CLICK_ANIM_OFF} || (data.clickAnimation !== "ripple" && data.clickAnimation !== "pulse")`,
                         },
                     ],
                 },
@@ -3099,6 +3171,8 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         if (this._buttonResetTimer) {
             clearTimeout(this._buttonResetTimer);
         }
+        this._clickAnimTimers.forEach(timer => clearTimeout(timer));
+        this._clickAnimTimers.clear();
         if (this.state.dialogCloseTimeout) {
             clearTimeout(this.state.dialogCloseTimeout);
         }
@@ -3553,6 +3627,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     }
 
     onBtnPointerLeave(i: number | null): void {
+        if (this.state.pressedButton !== null && this.state.pressedButton === (i ?? 'single')) {
+            this.releaseClickPress();
+        }
         if (this.state.hoveredButton !== null && this.state.hoveredButton === (i ?? 'single')) {
             this.setState({ hoveredButton: null });
         }
@@ -3905,6 +3982,8 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             return;
         }
 
+        this.startClickAnimation(index, e);
+
         this._pointerDownTime = Date.now();
         this._pointerDownIndex = index;
         this.setState({ pointerDownTime: this._pointerDownTime, pointerDownIndex: index });
@@ -3947,6 +4026,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     }
 
     onBtnMouseUp(e: React.PointerEvent<HTMLDivElement>, cancelled = false): void {
+        this.releaseClickPress();
         if (!this.isInteractionAllowed(e)) {
             return;
         }
@@ -3988,6 +4068,104 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
 
         // For all other types: treat pointer-up as a click
         this.onClick(index, e);
+    }
+
+    private startClickAnimTimer(callback: () => void, ms: number): void {
+        const timer = setTimeout(() => {
+            this._clickAnimTimers.delete(timer);
+            callback();
+        }, ms);
+        this._clickAnimTimers.add(timer);
+    }
+
+    /** Settings of the click feedback (own or "From Widget") */
+    private getClickFeedbackStyles(): Partial<UniversalWidgetClickFeedbackStyles> {
+        return this.getStyle(
+            'clickFeedbackFromWidget',
+            this.groupAttrs.attr_group_click_feedback,
+        ) as Partial<UniversalWidgetClickFeedbackStyles>;
+    }
+
+    /** Starts the click animation of a button on pointer down (only called if the click is allowed) */
+    startClickAnimation(index: number | null, e: React.PointerEvent<HTMLDivElement>): void {
+        if (this.state.rxData.clickThrough || this.state.rxData.type === 'readonly') {
+            return;
+        }
+        const styles = this.getClickFeedbackStyles();
+        const type = getClickAnimation(styles);
+        const key = index ?? 'single';
+        if (type === 'press') {
+            this._pressStart = Date.now();
+            this.setState({ pressedButton: key });
+        } else if (type === 'ripple') {
+            const { x, y, size } = getRippleGeometry(e, e.currentTarget);
+            this._rippleId += 1;
+            const id = this._rippleId;
+            this.setState(state => ({ clickRipples: [...state.clickRipples, { id, key, x, y, size }] }));
+            this.startClickAnimTimer(
+                () => this.setState(state => ({ clickRipples: state.clickRipples.filter(r => r.id !== id) })),
+                getClickAnimationDuration(styles) + 50,
+            );
+        } else if (isOneShotAnimation(type)) {
+            this.setState(state => ({
+                clickAnimCounts: { ...state.clickAnimCounts, [key]: (state.clickAnimCounts[key] || 0) + 1 },
+            }));
+        }
+    }
+
+    /** Ends `press`; a short tap stays pressed for a moment, so the animation is visible */
+    releaseClickPress(): void {
+        if (this.state.pressedButton === null) {
+            return;
+        }
+        const pressed = this.state.pressedButton;
+        const minimum = getClickAnimationDuration(this.getClickFeedbackStyles()) * 0.4;
+        const remaining = minimum - (Date.now() - this._pressStart);
+        const release = (): void => {
+            if (this.state.pressedButton === pressed) {
+                this.setState({ pressedButton: null });
+            }
+        };
+        if (remaining > 0) {
+            this.startClickAnimTimer(release, remaining);
+        } else {
+            release();
+        }
+    }
+
+    /** Style of the outer element of a tile for its click animation */
+    getClickAnimationWrapperStyle(valueData: UniversalWidgetValueData, i: number | null): React.CSSProperties {
+        if (this.props.editMode || this.state.rxData.clickThrough) {
+            return {};
+        }
+        const key = i ?? 'single';
+        return getClickAnimationStyle(
+            valueData.styles,
+            this.state.pressedButton === key,
+            this.state.clickAnimCounts[key] || 0,
+        );
+    }
+
+    /** Ripple waves of a tile and the keyframes of the click animations */
+    renderClickAnimationLayer(
+        valueData: UniversalWidgetValueData,
+        i: number | null,
+        borderRadius?: string,
+    ): React.JSX.Element | null {
+        if (this.props.editMode || getClickAnimation(valueData.styles) === 'none') {
+            return null;
+        }
+        const key = i ?? 'single';
+        return (
+            <>
+                <style>{CLICK_ANIMATION_CSS}</style>
+                <ClickRipples
+                    ripples={this.state.clickRipples.filter(r => r.key === key)}
+                    styles={valueData.styles}
+                    borderRadius={borderRadius}
+                />
+            </>
+        );
     }
 
     renderWidgetBody(props: RxRenderWidgetProps): React.JSX.Element {
@@ -5066,11 +5244,13 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         return (
             <div
                 key={i !== null ? i : ''}
+                className="iw-ca"
                 style={{
                     width: i === null ? '100%' : undefined,
                     height: i === null ? '100%' : undefined,
                     flex: i !== null ? `0 0 ${this.state.rxData.buttonSize}px` : undefined,
                     position: 'relative',
+                    ...this.getClickAnimationWrapperStyle(valueData, i),
                 }}
             >
                 {/*
@@ -5307,6 +5487,8 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     >
                         {content}
                     </div>
+                    {/* clipped to the shape by the clip-path of this layer */}
+                    {this.renderClickAnimationLayer(valueData, i)}
                 </div>
 
                 {/* SVG border overlay – uses the same rounded path; vector-effect keeps stroke width in screen pixels */}
@@ -5401,12 +5583,14 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         return (
             <div
                 key={i !== null ? i : ''}
+                className="iw-ca"
                 style={{
                     width: i === null ? '100%' : '',
                     height: i === null ? '100%' : '',
                     flex: i !== null ? `0 0 ${this.state.rxData.buttonSize}px` : '',
                     position: 'relative',
                     borderRadius,
+                    ...this.getClickAnimationWrapperStyle(valueData, i),
                 }}
             >
                 <Card
@@ -5462,6 +5646,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                     >
                         {content}
                     </CardContent>
+                    {this.renderClickAnimationLayer(valueData, i, borderRadius)}
                 </Card>
                 <BorderAnimation
                     styles={valueData.styles}

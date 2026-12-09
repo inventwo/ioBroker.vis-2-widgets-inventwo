@@ -91,6 +91,7 @@ When an update adds new values, existing themes get the missing datapoints the n
 | `effect` | Foreground effect | [Effect](#effects) in front of the widgets, default `none` | Selection |
 | `backgroundEffect` | Background effect | [Effect](#effects) behind the widgets, default `none` | Selection |
 | `effectIntensity` | Effect intensity | Number of particles in percent. Default 100. | Number, 10–400 |
+| `clickAnimation` | Click animation (Universal widget) | [Click animation](widgets/universal/styling-and-shapes.md#click-feedback) of the Universal widget: `none`, `press`, `ripple`, `pulse` (glow), `bounce` or `shake`. Only set if the widget has no animation of its own. Default `none`. | Selection |
 | `fontSize` | Font size | Default font size of all widgets, except the Universal widget with background "Card" (which uses **Font size (cards)**). Only set if the widget has no font size of its own. Default 14. | Number (px), 8–48 |
 
 Colors accept any CSS color string (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).

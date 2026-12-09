@@ -185,6 +185,26 @@ When clicked, the tile can briefly flash to a different color, giving the user v
 | **Outer shadow color** | Outer shadow color during the pressed moment. |
 | **Inner shadow color** | Inner shadow color during the pressed moment. |
 | **Duration** | How long the pressed color is visible in milliseconds. |
+| **Click animation** | Movement of the tile when it is pressed (see below). Default **None**. |
+| **Animation duration** | Length of the click animation in milliseconds. Default 400. |
+| **Strength** | How strong the animation is in percent (100 = normal). |
+| **Color of ripple and glow** | Color of the **Ripple** wave and of the **Glow**. Empty = semi-transparent white. |
+
+Click animations:
+
+| Animation | What it does |
+|-----------|-------------|
+| **Press** | The tile shrinks slightly while it is held down and springs back when released. |
+| **Ripple** | A wave spreads from the point where the tile was touched. It stays inside the tile, also for shapes. |
+| **Glow** | The tile lights up briefly in the chosen color and grows a little. |
+| **Bounce** | The tile is pushed in and bounces back. |
+| **Shake** | The tile wiggles left and right. |
+
+- In **Separated buttons** mode only the pressed button moves.
+- The animation also runs while the action still waits for a password, and it works together with the click feedback colors.
+- Read-only tiles, disabled buttons and **Click through** show no animation, the VIS editor (edit mode) neither.
+- If the operating system asks for reduced motion, the animations are switched off.
+- A [theme](../../themes.md) can set the click animation for all coupled Universal widgets (value `clickAnimation`); the ripple and glow color then comes from **Glow**.
 
 ---
 
