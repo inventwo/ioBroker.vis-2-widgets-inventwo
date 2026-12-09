@@ -1,4 +1,15 @@
 # Older changes
+## 3.0.0 (2026-11-26)
+- **Themes:** couple any inventwo widget to a theme (colors, corners, border, shadow, font) in the new attribute group "inventwo - Theme"; own values always win, decoupling keeps the current look. Twelve built-in themes: Graphite, Linen, Ocean, Glass, Retro 98, Neo Brutal, Synthwave, Terminal, Soft Pastel, Night Vision, High Contrast, Forest
+- Every theme value is a datapoint under `vis-2-widgets-inventwo.0.themes` (active theme in `themes.active`), so scripts can switch themes or change single values; the active theme is also available as CSS variables (`--iw-*`, e.g. `var(--iw-background)` as view background)
+- New theme manager (palette entry "Themes"): create, duplicate, rename and delete themes, edit all values with live preview, set the active theme, export and import theme files; built-in themes are marked "Built-in" (or "Built-in · modified") and can be reset to the original
+- New widget **Theme Customizer**: switch the theme and adjust every theme value at runtime (colors with suggestions and a color picker, corners, border incl. 3D styles, shadow, font), for all devices or only the current device
+- **Presets** for all inventwo widgets: save, apply, copy/paste, export and import the design of a widget with a preview picture; stored on the server and available in all projects; datapoints, texts, actions and passwords are never transferred; on theme-coupled widgets the fields controlled by the theme are left out
+- New palette entry "Presets": gallery of all presets by widget type, inserts a new widget with the preset into the current view, imports preset files
+- Built-in presets for all widget types (one per form, e.g. Card, Tile, Segmented Buttons, Hexagon, Thermostat, Needle Gauge, Striped Table), read-only; templates also set up the widget and its size: Analog Clock, Minimal Clock, Color Wheel, White Tone, Plus/Minus Buttons, Popup Tile, Shutter, Half Gauge, Progress Ring, Dimmer Ring, Vertical Ticker, Agenda
+- Universal and Table: the border style "outset" can be selected again (the option set "inset" before)
+- Marquee, Table and Universal widgets: subscriptions are cleaned up correctly when the widget is removed
+
 ## 2.4.1 (2026-11-25)
 - Dropdown Widget: the opened option list looked different on Safari/iPadOS (rounded, inset and blue selected item); items now span the full width with square corners and use the configured highlight color
 
