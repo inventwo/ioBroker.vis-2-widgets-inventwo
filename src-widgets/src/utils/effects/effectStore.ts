@@ -202,7 +202,7 @@ function requireSocket(): Connection {
 
 async function getEffectObject(conn: Connection, id: string): Promise<ioBroker.Object | null | undefined> {
     if (!isOwnEffectRef(id)) {
-        throw new Error(`Invalid effect id "${id}"`);
+        throw new Error(`Invalid effect id "${String(id)}"`);
     }
     return conn.getObject(`${EFFECT_FOLDER}.${id}`);
 }

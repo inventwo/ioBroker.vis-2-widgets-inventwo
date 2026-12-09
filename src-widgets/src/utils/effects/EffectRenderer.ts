@@ -10,6 +10,12 @@ const MAX_PARTICLES = 600;
 const MAX_PIXEL_RATIO = 1.5;
 /** Canvas resolution of soft full-area effects: they have no sharp edges */
 const SOFT_SCALE = 0.2;
+/** Waves have an edge, but a half resolution is still smooth enough */
+const WAVE_SCALE = 0.5;
+const MAX_WAVES = 8;
+const MAX_GRID_LINES = 60;
+/** Rows of the grid floor */
+const GRID_ROWS = 14;
 
 interface Particle {
     x: number;
@@ -111,7 +117,7 @@ export class EffectRenderer {
             this.last = now;
             return;
         }
-        const fps = this.config.speed > 150 ? FPS_FAST : FPS;
+        const fps = this.config.speed > 150 || this.config.kind === 'warp' ? FPS_FAST : FPS;
         const elapsed = now - this.last;
         // small tolerance, otherwise frames are skipped on 60 Hz displays
         if (elapsed < 1000 / fps - 2) {
@@ -138,8 +144,13 @@ export class EffectRenderer {
         }
         this.width = width;
         this.height = height;
-        const soft = this.config.kind === 'aurora' || this.config.kind === 'gradient';
-        const ratio = soft ? SOFT_SCALE : Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
+        const { kind } = this.config;
+        const ratio =
+            kind === 'aurora' || kind === 'gradient'
+                ? SOFT_SCALE
+                : kind === 'waves'
+                  ? WAVE_SCALE
+                  : Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
         this.canvas.width = Math.max(1, Math.round(width * ratio));
         this.canvas.height = Math.max(1, Math.round(height * ratio));
         this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -160,12 +171,19 @@ export class EffectRenderer {
             return;
         }
         let count = config.count;
-        if (config.kind === 'particles') {
+        if (config.kind === 'particles' || config.kind === 'warp') {
             // small areas (a single tile) still need a few particles
             count = Math.round(config.count * Math.max(0.2, (width * height) / REFERENCE_AREA));
             count = config.count ? Math.min(MAX_PARTICLES, Math.max(1, count)) : 0;
+        } else if (config.kind === 'waves') {
+            count = Math.min(MAX_WAVES, config.count);
+        } else if (config.kind === 'grid' || config.kind === 'scanlines') {
+            count = 0;
         }
         this.particles = Array.from({ length: count }, () => this.createParticle());
+        if (config.kind === 'warp') {
+            this.particles.forEach(p => this.resetStar(p, random(0.05, 1)));
+        }
     }
 
     private createParticle(): Particle {
@@ -183,6 +201,13 @@ export class EffectRenderer {
             sprite: Math.floor(Math.random() * 1000),
             heading: random(0, Math.PI * 2),
         };
+    }
+
+    /** A star of the warp: x and y in -1..1, `depth` is the distance (1 = far away, 0 = at the viewer) */
+    private resetStar(p: Particle, depth: number): void {
+        p.x = random(-1, 1);
+        p.y = random(-1, 1);
+        p.depth = depth;
     }
 
     private createColumn(x: number, head: number): Column {
@@ -277,6 +302,18 @@ export class EffectRenderer {
                 break;
             case 'gradient':
                 this.drawGradient(context);
+                break;
+            case 'waves':
+                this.drawWaves(context);
+                break;
+            case 'grid':
+                this.drawGrid(context);
+                break;
+            case 'warp':
+                this.drawWarp(context, seconds);
+                break;
+            case 'scanlines':
+                this.drawScanlines(context);
                 break;
             default:
                 this.drawParticles(context, seconds);
@@ -411,6 +448,155 @@ export class EffectRenderer {
             context.fillStyle = gradient;
             context.fillRect(0, 0, width, height);
         });
+    }
+
+    /** Layers of waves, the first one in the back; they move against each other */
+    private drawWaves(context: CanvasRenderingContext2D): void {
+        const { config, width, height } = this;
+        const count = this.particles.length;
+        const level = (height * config.sizeMax) / 100;
+        const step = Math.max(4, width / 120);
+        this.particles.forEach((p, i) => {
+            const front = count > 1 ? i / (count - 1) : 0.5;
+            // the waves in front lie lower, are higher and have shorter waves
+            const base = height - level + front * level * 0.25;
+            const amplitude = ((height * config.sizeMin) / 100) * (0.7 + 0.6 * front);
+            const wavelength = width / (1.2 + front * 1.4);
+            const k = (Math.PI * 2) / wavelength;
+            const shift = this.time * config.speed * k * (i % 2 ? -1 : 1) * (0.7 + 0.3 * front);
+            context.beginPath();
+            context.moveTo(0, height);
+            for (let x = 0; x <= width + step; x += step) {
+                const y =
+                    base +
+                    Math.sin(k * x + shift + p.phase) * amplitude +
+                    Math.sin(2.3 * k * x - shift * 0.7) * amplitude * 0.3;
+                context.lineTo(x, y);
+            }
+            context.lineTo(width, height);
+            context.closePath();
+            context.globalAlpha = config.opacity;
+            context.fillStyle = this.colors[i % this.colors.length];
+            context.fill();
+        });
+    }
+
+    /** Synthwave: a floor grid that comes towards the viewer, optionally with a sun on the horizon */
+    private drawGrid(context: CanvasRenderingContext2D): void {
+        const { config, width, height } = this;
+        const horizon = (height * config.sizeMax) / 100;
+        const centre = width / 2;
+        const color = this.colors[0];
+        if (this.colors.length > 1) {
+            const radius = Math.min(width * 0.25, height * 0.3);
+            const sun = context.createLinearGradient(0, horizon - radius, 0, horizon);
+            sun.addColorStop(0, this.colors[1]);
+            sun.addColorStop(1, this.colors[2] || this.colors[1]);
+            context.save();
+            context.beginPath();
+            context.rect(0, 0, width, horizon);
+            context.clip();
+            context.globalAlpha = config.opacity;
+            context.fillStyle = sun;
+            context.beginPath();
+            context.arc(centre, horizon, radius, 0, Math.PI * 2);
+            context.fill();
+            context.restore();
+        }
+        // the floor gets a faint tint of the lines
+        const floor = context.createLinearGradient(0, horizon, 0, height);
+        floor.addColorStop(0, 'rgba(0,0,0,0)');
+        floor.addColorStop(1, color);
+        context.globalAlpha = config.opacity * 0.18;
+        context.fillStyle = floor;
+        context.fillRect(0, horizon, width, height - horizon);
+
+        context.strokeStyle = color;
+        context.lineWidth = config.sizeMin;
+        if (config.glow) {
+            context.shadowColor = color;
+            context.shadowBlur = config.glow;
+        }
+        const lines = Math.min(MAX_GRID_LINES, Math.max(2, config.count));
+        context.globalAlpha = config.opacity;
+        context.beginPath();
+        for (let i = 0; i <= lines; i++) {
+            context.moveTo(centre, horizon);
+            context.lineTo(centre + (i / lines - 0.5) * width * 2.4, height);
+        }
+        context.stroke();
+        const offset = (this.time * config.speed) / 60;
+        for (let row = 0; row < GRID_ROWS; row++) {
+            const depth = (row + (offset % 1)) / GRID_ROWS;
+            const y = horizon + (height - horizon) * depth ** 2.2;
+            // the lines fade out towards the horizon
+            context.globalAlpha = config.opacity * Math.min(1, depth * 2.5);
+            context.beginPath();
+            context.moveTo(0, y);
+            context.lineTo(width, y);
+            context.stroke();
+        }
+        context.shadowBlur = 0;
+    }
+
+    /** Stars that fly towards the viewer */
+    private drawWarp(context: CanvasRenderingContext2D, seconds: number): void {
+        const { config, width, height } = this;
+        const reach = Math.max(width, height) * 0.3;
+        const fall = (config.speed / 400) * seconds;
+        const streak = Math.max(0.004, (config.speed / 400) * 0.05);
+        if (config.glow) {
+            context.shadowColor = this.colors[0];
+            context.shadowBlur = config.glow;
+        }
+        context.lineCap = 'round';
+        this.particles.forEach(p => {
+            p.depth -= fall;
+            const near = p.depth - 0 > 0.02 ? p.depth : 0.02;
+            const sx = width / 2 + (p.x / near) * reach * 0.12;
+            const sy = height / 2 + (p.y / near) * reach * 0.12;
+            if (p.depth <= 0.02 || sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) {
+                this.resetStar(p, 1);
+                return;
+            }
+            const far = Math.min(1.2, near + streak);
+            const fx = width / 2 + (p.x / far) * reach * 0.12;
+            const fy = height / 2 + (p.y / far) * reach * 0.12;
+            const closeness = 1 - near;
+            context.globalAlpha = config.opacity * Math.min(1, closeness * 1.6);
+            context.strokeStyle = this.colors[p.sprite % this.colors.length];
+            context.lineWidth = config.sizeMin + (config.sizeMax - config.sizeMin) * closeness;
+            context.beginPath();
+            context.moveTo(fx, fy);
+            context.lineTo(sx, sy);
+            context.stroke();
+        });
+        context.shadowBlur = 0;
+    }
+
+    /** Old monitor: fine lines, a light band that runs over the screen and a slight flicker */
+    private drawScanlines(context: CanvasRenderingContext2D): void {
+        const { config, width, height } = this;
+        const spacing = Math.max(config.sizeMax, config.sizeMin + 1);
+        const flicker = config.twinkle * (0.5 + 0.5 * Math.sin(this.time * 47) * Math.sin(this.time * 13));
+        context.globalAlpha = config.opacity * (1 - flicker);
+        context.fillStyle = this.colors[0];
+        context.beginPath();
+        for (let y = 0; y < height; y += spacing) {
+            context.rect(0, y, width, config.sizeMin);
+        }
+        context.fill();
+        if (config.speed > 0) {
+            const band = height * 0.18;
+            const top = ((this.time * config.speed) % (height + band)) - band;
+            const light = context.createLinearGradient(0, top, 0, top + band);
+            light.addColorStop(0, 'rgba(255,255,255,0)');
+            light.addColorStop(0.5, this.colors[1] || '#ffffff');
+            light.addColorStop(1, 'rgba(255,255,255,0)');
+            context.globalAlpha = config.opacity * 0.35;
+            context.fillStyle = light;
+            context.fillRect(0, top, width, band);
+        }
     }
 
     private drawGradient(context: CanvasRenderingContext2D): void {

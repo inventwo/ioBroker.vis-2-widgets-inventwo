@@ -12,13 +12,23 @@ Effects can also be part of a [theme](../themes.md#effects), then no widget is n
 
 | Setting | Description |
 |---|---|
-| **Preset** | Snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, aurora, flowing gradient |
+| **Preset** | Snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, aurora, flowing gradient, sunset, waves, synthwave grid, fog, lava lamp, warp, scanlines, embers, hearts |
 | **Area** | **Inside the widget**, **Full screen (foreground)** or **Whole view (background)** |
 | **Datapoint to switch on/off** | Optional. The effect only runs while the value is true (not `false`, `0`, `off` or empty), e.g. snow only while it is snowing outside |
 
 In the editor the effect always runs inside the widget. Foreground and background apply at runtime. For those two areas the position and size of the widget do not matter; place it anywhere on the view.
 
-For a background effect the view background stays visible behind the particles. **Aurora** and **flowing gradient** cover a whole area, so use them inside a widget or as a background.
+For a background effect the view background stays visible behind the particles. **Aurora**, **flowing gradient**, **sunset**, **waves**, **synthwave grid**, **fog** and **lava lamp** cover a whole area, so use them inside a widget or as a background.
+
+### Preview
+
+Particle effects (inside a widget, in front of the whole screen or behind the widgets):
+
+![Particle effects](../img/effects-gallery-particles.gif)
+
+Backgrounds that cover a whole area:
+
+![Backgrounds](../img/effects-gallery-backgrounds.gif)
 
 ---
 
@@ -62,7 +72,7 @@ This is also how to build animated backgrounds, for example:
 - **Under water:** *Flowing gradient* from turquoise to deep blue, then *Bubbles*
 - **Hacker:** a very dark *Flowing gradient*, then *Matrix*
 
-If a layer is **Aurora** or **Flowing gradient**, the effect can only be used in the background or inside a widget. Effects with several layers are edited here only; the Effects widget displays them.
+If a layer is one of the effects that cover a whole area (e.g. **Aurora**, **Waves** or **Synthwave grid**), the effect can only be used in the background or inside a widget. Effects with several layers are edited here only; the Effects widget displays them.
 
 ---
 

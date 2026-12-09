@@ -15,6 +15,7 @@ import {
     List,
     ListItemButton,
     ListItemText,
+    ListSubheader,
     MenuItem,
     Tab,
     Tabs,
@@ -761,14 +762,20 @@ export class ThemeManager extends React.Component<ThemeManagerProps, ThemeManage
                         value={String(value)}
                         onChange={e => onChange(e.target.value)}
                     >
-                        {getTokenOptions(def, value, t).map(option => (
-                            <MenuItem
-                                key={option.value}
-                                value={option.value}
-                            >
-                                {option.label}
-                            </MenuItem>
-                        ))}
+                        {getTokenOptions(def, value, t).flatMap((option, index, all) => {
+                            const items = [
+                                <MenuItem
+                                    key={option.value}
+                                    value={option.value}
+                                >
+                                    {option.label}
+                                </MenuItem>,
+                            ];
+                            if (option.group && option.group !== all[index - 1]?.group) {
+                                items.unshift(<ListSubheader key={option.group}>{t(option.group)}</ListSubheader>);
+                            }
+                            return items;
+                        })}
                     </TextField>
                 );
             default:

@@ -99,7 +99,7 @@ Colors accept any CSS color string (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
 
 ## Effects
 
-A theme can bring animations with it: one **foreground effect** in front of the widgets and one **background effect** behind them (values `effect`, `backgroundEffect` and `effectIntensity`). Possible effects: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, and for the background also `aurora` and `gradient`.
+A theme can bring animations with it: one **foreground effect** in front of the widgets and one **background effect** behind them (values `effect`, `backgroundEffect` and `effectIntensity`). Possible effects: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, `warp`, `scanlines`, `embers`, `hearts`, and for the background also `aurora`, `gradient`, `sunset`, `waves`, `grid`, `fog` and `lava`.
 
 The effects of the **active theme** appear at runtime on all views and keep running when the view changes; no additional widget is needed. They start as soon as a view with an inventwo widget has been shown. They never catch clicks and do not run in the editor. Devices with the system setting "reduce motion" show no theme effects.
 

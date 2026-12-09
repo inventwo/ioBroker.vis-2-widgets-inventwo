@@ -99,7 +99,7 @@ Farben akzeptieren jeden CSS-Farbwert (`#ff9800`, `rgb(...)`, `rgba(...)`, ...).
 
 ## Effekte
 
-Ein Theme kann Animationen mitbringen: einen **Effekt im Vordergrund** vor den Widgets und einen **Effekt im Hintergrund** dahinter (Werte `effect`, `backgroundEffect` und `effectIntensity`). Mögliche Effekte: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, im Hintergrund zusätzlich `aurora` und `gradient`.
+Ein Theme kann Animationen mitbringen: einen **Effekt im Vordergrund** vor den Widgets und einen **Effekt im Hintergrund** dahinter (Werte `effect`, `backgroundEffect` und `effectIntensity`). Mögliche Effekte: `snow`, `rain`, `leaves`, `confetti`, `bubbles`, `fireflies`, `stars`, `matrix`, `warp`, `scanlines`, `embers`, `hearts`, im Hintergrund zusätzlich `aurora`, `gradient`, `sunset`, `waves`, `grid`, `fog` und `lava`.
 
 Die Effekte des **aktiven Themes** erscheinen in der Runtime auf allen Views und laufen beim View-Wechsel weiter; ein zusätzliches Widget ist nicht nötig. Sie starten, sobald eine View mit einem inventwo-Widget angezeigt wurde. Sie fangen nie Klicks ab und laufen nicht im Editor. Geräte mit der Systemeinstellung „Bewegung reduzieren“ zeigen keine Theme-Effekte.
 

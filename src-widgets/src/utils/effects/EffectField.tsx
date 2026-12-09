@@ -15,7 +15,13 @@ import {
 import { I18n } from '@iobroker/gui-components';
 import type { RxWidgetInfoCustomComponentProperties } from '@iobroker/types-vis-2';
 
-import { EFFECT_PRESET_IDS, isEffectPresetId, isOwnEffectRef, resolveEffect } from './effectConfig';
+import {
+    BACKGROUND_PRESET_IDS,
+    FOREGROUND_PRESET_IDS,
+    isEffectPresetId,
+    isOwnEffectRef,
+    resolveEffect,
+} from './effectConfig';
 import { cleanValues, effectBase, effectStore } from './effectStore';
 
 const t = (key: string, ...args: string[]): string => I18n.t(`vis_2_widgets_inventwo_${key}`, ...args);
@@ -126,8 +132,17 @@ function EffectSelect({ data, onDataChange, socket }: Props): React.JSX.Element 
                 value={value}
                 onChange={e => select(e.target.value)}
             >
-                <ListSubheader>{t('effects_presets')}</ListSubheader>
-                {EFFECT_PRESET_IDS.map(id => (
+                <ListSubheader>{t('effects_particles')}</ListSubheader>
+                {FOREGROUND_PRESET_IDS.map(id => (
+                    <MenuItem
+                        key={id}
+                        value={id}
+                    >
+                        {t(`effect_${id}`)}
+                    </MenuItem>
+                ))}
+                <ListSubheader>{t('effects_backgrounds')}</ListSubheader>
+                {BACKGROUND_PRESET_IDS.map(id => (
                     <MenuItem
                         key={id}
                         value={id}

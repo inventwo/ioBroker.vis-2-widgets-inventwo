@@ -12,13 +12,23 @@ Effekte können auch Teil eines [Themes](../themes.md#effekte) sein, dann ist ke
 
 | Einstellung | Beschreibung |
 |---|---|
-| **Vorlage** | Schnee, Regen, Herbstlaub, Konfetti, Luftblasen, Glühwürmchen, Sterne, Matrix, Polarlicht, Wandernder Verlauf |
+| **Vorlage** | Schnee, Regen, Herbstlaub, Konfetti, Luftblasen, Glühwürmchen, Sterne, Matrix, Polarlicht, Wandernder Verlauf, Sonnenuntergang, Wellen, Synthwave-Gitter, Nebel, Lavalampe, Sternenflug, Bildschirmzeilen, Glut, Herzen |
 | **Bereich** | **Nur im Widget**, **Ganzer Bildschirm (Vordergrund)** oder **Ganze View (Hintergrund)** |
 | **Datenpunkt zum Ein-/Ausschalten** | Optional. Der Effekt läuft nur, solange der Wert wahr ist (nicht `false`, `0`, `off` oder leer), z. B. Schnee nur, wenn es draußen schneit |
 
 Im Editor läuft der Effekt immer nur innerhalb des Widgets. Vordergrund und Hintergrund gelten in der Runtime. Bei diesen beiden Bereichen sind Position und Größe des Widgets egal; es kann irgendwo auf der View liegen.
 
-Bei einem Hintergrund-Effekt bleibt der View-Hintergrund hinter den Teilchen sichtbar. **Polarlicht** und **Wandernder Verlauf** füllen eine ganze Fläche, sie eignen sich daher nur im Widget oder als Hintergrund.
+Bei einem Hintergrund-Effekt bleibt der View-Hintergrund hinter den Teilchen sichtbar. **Polarlicht**, **Wandernder Verlauf**, **Sonnenuntergang**, **Wellen**, **Synthwave-Gitter**, **Nebel** und **Lavalampe** füllen eine ganze Fläche, sie eignen sich daher nur im Widget oder als Hintergrund.
+
+### Vorschau
+
+Partikel-Effekte (im Widget, vor dem ganzen Bildschirm oder hinter den Widgets):
+
+![Partikel-Effekte](../../en/img/effects-gallery-particles.gif)
+
+Hintergründe, die eine ganze Fläche füllen:
+
+![Hintergründe](../../en/img/effects-gallery-backgrounds.gif)
 
 ---
 
@@ -62,7 +72,7 @@ So entstehen auch animierte Hintergründe, zum Beispiel:
 - **Unterwasser:** *Wandernder Verlauf* von Türkis nach Tiefblau, darauf *Luftblasen*
 - **Hacker:** *Wandernder Verlauf* sehr dunkel, darauf *Matrix*
 
-Enthält eine Ebene **Polarlicht** oder **Wandernder Verlauf**, kann der Effekt nur im Hintergrund oder im Widget verwendet werden. Effekte mit mehreren Ebenen werden nur hier bearbeitet; das Effekte-Widget zeigt sie an.
+Enthält eine Ebene einen der flächenfüllenden Effekte (z. B. **Polarlicht**, **Wellen** oder **Synthwave-Gitter**), kann der Effekt nur im Hintergrund oder im Widget verwendet werden. Effekte mit mehreren Ebenen werden nur hier bearbeitet; das Effekte-Widget zeigt sie an.
 
 ---
 

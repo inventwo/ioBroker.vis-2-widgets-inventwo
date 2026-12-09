@@ -4,7 +4,13 @@ import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetSt
 
 import InventwoGeneric from './InventwoGeneric';
 import { createDocsLinkField } from './utils/docLinkField';
-import { type EffectConfig, isOwnEffectRef } from './utils/effects/effectConfig';
+import {
+    EFFECT_PRESET_IDS,
+    EFFECT_PRESETS,
+    type EffectConfig,
+    isOwnEffectRef,
+    presetsUsing,
+} from './utils/effects/effectConfig';
 import { createEffectField } from './utils/effects/EffectField';
 import { effectStore } from './utils/effects/effectStore';
 import {
@@ -45,7 +51,13 @@ const CHECK_INTERVAL = 1000;
 
 /** `hidden` conditions of the own values; an own effect has the fields of the preset it is based on */
 const BASE = '(data.effectBase || data.effectPreset)';
-const NOT_PARTICLES = `["matrix","aurora","gradient","layers"].includes(${BASE})`;
+/** `hidden` for a value that only some presets use; an own effect with several layers has the base `layers` */
+const unlessUsed = (field: keyof EffectConfig): string => `!${JSON.stringify(presetsUsing(field))}.includes(${BASE})`;
+/** Presets with characters: the matrix and the particles that are text */
+const CHARS_PRESETS = EFFECT_PRESET_IDS.filter(
+    id =>
+        EFFECT_PRESETS[id].kind === 'matrix' || ('shape' in EFFECT_PRESETS[id] && EFFECT_PRESETS[id].shape === 'text'),
+);
 /** An own effect with several layers is only edited in the theme manager */
 const LAYERS = `${BASE} === "layers"`;
 
@@ -118,7 +130,7 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                             step: 10,
                             default: 100,
                             label: 'effects_intensity',
-                            hidden: `${BASE} === "gradient"`,
+                            hidden: unlessUsed('count'),
                         },
                         { name: 'color1', type: 'color', label: 'effects_color1', hidden: LAYERS },
                         { name: 'color2', type: 'color', label: 'effects_color2', hidden: LAYERS },
@@ -131,14 +143,14 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                                 value => ({ value, label: `effects_shape_${value}` }),
                             ),
                             default: 'preset',
-                            hidden: NOT_PARTICLES,
+                            hidden: unlessUsed('shape'),
                         },
                         {
                             name: 'chars',
                             type: 'text',
                             label: 'effects_chars',
                             tooltip: 'effects_chars_tooltip',
-                            hidden: `${BASE} !== "matrix" && ${BASE} !== "leaves" && data.shape !== "text"`,
+                            hidden: `!${JSON.stringify(CHARS_PRESETS)}.includes(${BASE}) && data.shape !== "text"`,
                         },
                         {
                             name: 'image',
@@ -146,9 +158,9 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                             label: 'effects_image',
                             hidden: 'data.shape !== "image"',
                         },
-                        numberField('sizeMin', `${BASE} === "matrix" || ${BASE} === "gradient" || ${LAYERS}`),
-                        numberField('sizeMax', `${BASE} === "gradient" || ${LAYERS}`),
-                        numberField('speed', LAYERS),
+                        numberField('sizeMin', unlessUsed('sizeMin')),
+                        numberField('sizeMax', unlessUsed('sizeMax')),
+                        numberField('speed', unlessUsed('speed')),
                         {
                             name: 'direction',
                             type: 'select',
@@ -158,15 +170,15 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
                                 label: `effects_direction_${value}`,
                             })),
                             default: 'preset',
-                            hidden: NOT_PARTICLES,
+                            hidden: unlessUsed('direction'),
                         },
-                        numberField('wind', NOT_PARTICLES),
-                        numberField('sway', NOT_PARTICLES),
-                        numberField('spin', NOT_PARTICLES),
-                        numberField('glow', NOT_PARTICLES),
-                        numberField('twinkle', NOT_PARTICLES),
-                        numberField('opacity', LAYERS),
-                        numberField('trail', `${BASE} !== "matrix"`),
+                        numberField('wind', unlessUsed('wind')),
+                        numberField('sway', unlessUsed('sway')),
+                        numberField('spin', unlessUsed('spin')),
+                        numberField('glow', unlessUsed('glow')),
+                        numberField('twinkle', unlessUsed('twinkle')),
+                        numberField('opacity', unlessUsed('opacity')),
+                        numberField('trail', unlessUsed('trail')),
                     ],
                 },
             ],
@@ -260,7 +272,7 @@ export default class InventwoWidgetEffects extends InventwoGeneric<EffectsRxData
         const { effectPreset, effectArea } = this.state.rxData;
         const effectName = isOwnEffectRef(effectPreset)
             ? effectStore.get(effectPreset)?.name || ''
-            : I18n.t(`vis_2_widgets_inventwo_effect_${effectPreset || 'snow'}`);
+            : I18n.t(`vis_2_widgets_inventwo_effect_${String(effectPreset || 'snow')}`);
 
         return (
             <div

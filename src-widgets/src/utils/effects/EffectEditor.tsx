@@ -13,6 +13,7 @@ import {
     List,
     ListItemButton,
     ListItemText,
+    ListSubheader,
     MenuItem,
     Slider,
     Tab,
@@ -36,7 +37,13 @@ import { ColorPicker, I18n, type Connection } from '@iobroker/gui-components';
 import { themeFileName, uniqueThemeName } from '../themes/themeFile';
 import { themeStore } from '../themes/themeStore';
 import { DEFAULT_TOKENS } from '../themes/themeTokens';
-import { EFFECT_PRESET_IDS, type EffectConfig, type EffectPresetId, resolveEffect } from './effectConfig';
+import {
+    BACKGROUND_PRESET_IDS,
+    FOREGROUND_PRESET_IDS,
+    type EffectConfig,
+    type EffectPresetId,
+    resolveEffect,
+} from './effectConfig';
 import { MAX_EFFECT_FILE_SIZE, importEffects, parseEffects, serializeEffects } from './effectFile';
 import { EffectLayer } from './EffectLayer';
 import { type EffectLayerDefinition, MAX_LAYERS, effectStore, isForegroundEffect } from './effectStore';
@@ -105,6 +112,36 @@ const NUMBERS: Record<EffectConfig['kind'], NumberSpec[]> = {
         spec('opacity', 0, 1, 0.05),
     ],
     gradient: [spec('speed', 0, 90, 1, 'effects_rotation'), spec('opacity', 0, 1, 0.05)],
+    waves: [
+        spec('count', 1, 8, 1, 'effects_waves'),
+        spec('sizeMin', 1, 30, 1, 'effects_waveHeight'),
+        spec('sizeMax', 5, 95, 1, 'effects_waterLevel'),
+        spec('speed', 0, 300, 5),
+        spec('opacity', 0, 1, 0.05),
+    ],
+    grid: [
+        spec('count', 4, 40, 1, 'effects_gridLines'),
+        spec('sizeMin', 1, 6, 1, 'effects_lineWidth'),
+        spec('sizeMax', 20, 80, 1, 'effects_horizon'),
+        spec('speed', 0, 300, 5),
+        spec('glow', 0, 40),
+        spec('opacity', 0, 1, 0.05),
+    ],
+    warp: [
+        spec('count', 10, 400, 5, 'effects_stars'),
+        spec('sizeMin', 1, 6),
+        spec('sizeMax', 1, 8),
+        spec('speed', 10, 600, 10),
+        spec('glow', 0, 20),
+        spec('opacity', 0, 1, 0.05),
+    ],
+    scanlines: [
+        spec('sizeMin', 1, 6, 1, 'effects_lineThickness'),
+        spec('sizeMax', 2, 12, 1, 'effects_lineSpacing'),
+        spec('speed', 0, 300, 5, 'effects_bandSpeed'),
+        spec('twinkle', 0, 1, 0.05, 'effects_flicker'),
+        spec('opacity', 0, 1, 0.05),
+    ],
 };
 
 const SHAPES = ['circle', 'ring', 'rect', 'line', 'flake', 'text', 'image'];
@@ -721,7 +758,17 @@ export default function EffectEditor({ socket }: { socket: Connection }): React.
                                     }
                                     sx={{ mb: 2, minWidth: 280 }}
                                 >
-                                    {EFFECT_PRESET_IDS.map(id => (
+                                    <ListSubheader>{t('effects_particles')}</ListSubheader>
+                                    {FOREGROUND_PRESET_IDS.map(id => (
+                                        <MenuItem
+                                            key={id}
+                                            value={id}
+                                        >
+                                            {t(`effect_${id}`)}
+                                        </MenuItem>
+                                    ))}
+                                    <ListSubheader>{t('effects_backgrounds')}</ListSubheader>
+                                    {BACKGROUND_PRESET_IDS.map(id => (
                                         <MenuItem
                                             key={id}
                                             value={id}
