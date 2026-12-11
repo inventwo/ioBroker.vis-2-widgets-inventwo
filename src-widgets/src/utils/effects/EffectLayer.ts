@@ -91,9 +91,12 @@ export class EffectLayer {
         }
     }
 
-    /** True if this layer already shows that effect */
-    matches(configs: EffectConfig[]): boolean {
-        return this.key === JSON.stringify(configs);
+    /**
+     * True if this layer already shows that effect in that area. The area decides position and z-index of the
+     * canvases, e.g. a layer made in the editor ('widget') must not be moved in front of the view in runtime.
+     */
+    matches(configs: EffectConfig[], area: EffectArea): boolean {
+        return this.area === area && this.key === JSON.stringify(configs);
     }
 
     setVisible(visible: boolean): void {
@@ -125,7 +128,7 @@ export function syncLayer(
         layer?.destroy();
         return null;
     }
-    if (layer?.matches(configs)) {
+    if (layer?.matches(configs, area)) {
         layer.moveTo(host);
         layer.setVisible(true);
         return layer;
