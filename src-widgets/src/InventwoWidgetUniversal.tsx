@@ -3329,20 +3329,31 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
      * Index of the state which is active in singleButton mode. States matching only by the type default of an empty
      * value come last, so they never take precedence over a state with a configured value.
      */
+    /** Number of states; the value can be saved as a string (e.g. "1") when it was typed in the editor */
+    private get countStates(): number {
+        return Math.max(0, Math.floor(Number(this.state.rxData.countStates)) || 0);
+    }
+
+    /** State `i` compares by view and that view is active */
+    private isViewStateActive(i: number, compareBy: string): boolean {
+        const activeView = this.props.context.activeView;
+        const stateView = this.state.rxData[`view${i}`];
+        if (this.state.rxData.mode === 'singleButton' && this.countStates === 1) {
+            // A single state of a navigation button compares with the target view, unless a view is chosen explicitly
+            const view = compareBy === 'view' && stateView ? stateView : this.state.rxData.view;
+            return !!view && view === activeView;
+        }
+        return !!stateView && stateView === activeView;
+    }
+
     private findActiveState(): number | null {
         let defaultMatch: number | null = null;
-        for (let i = 1; i <= this.state.rxData.countStates; i++) {
+        for (let i = 1; i <= this.countStates; i++) {
             const compareBy = this.state.rxData[`compareBy${i}`] ?? 'default';
             const isNavBtn = (compareBy === 'default' && this.state.rxData.type === 'nav') || compareBy === 'view';
 
             if (isNavBtn) {
-                if (
-                    (this.state.rxData.mode === 'singleButton' &&
-                        this.state.rxData.countStates === 1 &&
-                        this.state.rxData.view === this.props.context.activeView) ||
-                    (this.state.rxData.countStates > 1 &&
-                        this.state.rxData[`view${i}`] === this.props.context.activeView)
-                ) {
+                if (this.isViewStateActive(i, compareBy)) {
                     return i;
                 }
                 continue;
@@ -3378,7 +3389,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 if (value !== defaultValue) {
                     return false;
                 }
-                for (let i = 1; i <= this.state.rxData.countStates; i++) {
+                for (let i = 1; i <= this.countStates; i++) {
                     const other = this.state.rxData[`value${i}`];
                     if (this.validFieldValue(other) && this.convertValue(other) === value) {
                         return false;
@@ -3410,7 +3421,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         }
 
         // singleButton: iterate states, find the first matching one, check its flag
-        for (let i = 1; i <= this.state.rxData.countStates; i++) {
+        for (let i = 1; i <= this.countStates; i++) {
             if (!this.state.rxData[`disableClickWhenActive${i}`]) {
                 continue;
             }
@@ -3419,13 +3430,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             const isNavBtn = (compareBy === 'default' && this.state.rxData.type === 'nav') || compareBy === 'view';
 
             if (isNavBtn) {
-                const isActive =
-                    (this.state.rxData.mode === 'singleButton' &&
-                        this.state.rxData.countStates === 1 &&
-                        this.state.rxData.view === this.props.context.activeView) ||
-                    (this.state.rxData.countStates > 1 &&
-                        this.state.rxData[`view${i}`] === this.props.context.activeView);
-                if (isActive) {
+                if (this.isViewStateActive(i, compareBy)) {
                     return true;
                 }
             } else {
@@ -4198,7 +4203,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             widgetContent.push(this.getSingleCard());
         } else {
             const content = [];
-            for (let i = 1; i <= this.state.rxData.countStates; i++) {
+            for (let i = 1; i <= this.countStates; i++) {
                 content.push(this.getSingleCard(i));
             }
 

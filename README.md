@@ -276,6 +276,7 @@ It shows a preview first, can write the result into a new project or back up the
 ### **WORK IN PROGRESS**
 - Universal widget: click animations (press, ripple, glow, bounce, shake) with duration, strength and color; also selectable in themes
 - Fixed: Effects widget with "Full screen (foreground)" stayed behind the widgets when the runtime was switched on in the editor
+- Fixed: Universal widget: a state compared by view never became active when the number of states was saved as text, and a single state ignored the view chosen with "compare by view" (#370)
 
 ### 3.4.0 (2026-12-09)
 - Fixed: Universal widget "view in dialog": releasing the press that opened the dialog could trigger a button lying under the finger/cursor inside the dialog
