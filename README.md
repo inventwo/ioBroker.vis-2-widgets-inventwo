@@ -273,6 +273,9 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Fixed: Universal widget crashed on load when "click through" was enabled and the widget element was not available yet
+
 ### 3.4.1 (2026-12-11)
 - Universal widget: click animations (press, ripple, glow, bounce, shake) with duration, strength and color; also selectable in themes
 - Fixed: Effects widget with "Full screen (foreground)" stayed behind the widgets when the runtime was switched on in the editor
