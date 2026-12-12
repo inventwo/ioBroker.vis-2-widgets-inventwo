@@ -3152,7 +3152,16 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         }, 500);
 
         if (!this.props.editMode && this.state.rxData.clickThrough) {
-            this.refService.current.style.pointerEvents = 'none';
+            // The service ref can still be empty on mount (e.g. when the widget is rendered without its wrapper yet)
+            if (this.refService.current) {
+                this.refService.current.style.pointerEvents = 'none';
+            } else {
+                setTimeout(() => {
+                    if (this.refService.current) {
+                        this.refService.current.style.pointerEvents = 'none';
+                    }
+                }, 0);
+            }
         }
 
         this.updateClockTimer();
