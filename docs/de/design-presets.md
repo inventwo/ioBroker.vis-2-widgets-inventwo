@@ -37,6 +37,7 @@ Einige mitgelieferte Presets sind **Vorlagen**: Neben dem Design bringen sie ein
 | Widget | Vorlage | Grundeinstellung |
 |---|---|---|
 | Universal | **Analog Clock**, **Minimal Clock** | Typ „Schreibgeschützt“, Inhalt Analoguhr |
+| Universal | **Digital Clock**, **Flip Clock**, **Segment Clock** | Typ „Schreibgeschützt“, Inhalt Digitaluhr im Design Text, Flip-Clock oder 7-Segment-Anzeige |
 | Universal | **Color Wheel**, **White Tone** | Typ „Schreibgeschützt“, Inhalt Farbwähler (Farbrad bzw. Weißton-Regler), Farbmodell Hex |
 | Universal | **Plus/Minus Buttons** | Typ „Wert erhöhen/verringern“, zwei getrennte Schaltflächen −1 / +1 |
 | Universal | **Popup Tile** | Typ „Im Dialog anzeigen“, Schließen per Klick außerhalb |

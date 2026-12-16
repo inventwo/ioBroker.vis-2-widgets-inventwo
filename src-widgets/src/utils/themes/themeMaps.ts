@@ -109,6 +109,11 @@ function universalMapping(data: Record<string, any>): ThemeMapping {
         add(m, 'surfaceVariant', 'digitalClockFlipColor');
         add(m, 'text', 'digitalClockColor');
     }
+    // Segment clock: lit segments in the accent color, unlit ones in a faint border color
+    if (data.digitalClockStyle === 'segment') {
+        add(m, 'accent', 'digitalClockColor');
+        add(m, 'border', 'digitalClockSegmentOffColor');
+    }
 
     const count = Math.min(MAX_STATES, Math.max(0, Math.floor(Number(data.countStates)) || 0));
     if (data.mode === 'separatedButtons') {

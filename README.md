@@ -273,6 +273,10 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
+- Design presets: new built-in presets "Digital Clock", "Flip Clock" and "Segment Clock" for the Universal widget
+
 ### 3.4.2 (2026-12-12)
 - Fixed: Universal widget crashed on load when "click through" was enabled and the widget element was not available yet
 

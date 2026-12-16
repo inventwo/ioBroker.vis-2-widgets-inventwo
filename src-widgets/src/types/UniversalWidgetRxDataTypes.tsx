@@ -136,7 +136,7 @@ export interface AnalogClockRxData {
 }
 
 export interface DigitalClockRxData {
-    digitalClockStyle: 'text' | 'flip';
+    digitalClockStyle: 'text' | 'flip' | 'segment';
     digitalClockTimeZone: string;
     digitalClockHourFormat: '24' | '12';
     digitalClockShowAmPm: boolean;
@@ -153,6 +153,12 @@ export interface DigitalClockRxData {
     digitalClockFlipGrouping: 'pair' | 'digit';
     digitalClockFlipRadius: number;
     digitalClockFlipDuration: number;
+    digitalClockSegmentOffColor: string;
+    digitalClockSegmentShape: 'pointed' | 'rect';
+    digitalClockSegmentThickness: number;
+    digitalClockSegmentGap: number;
+    digitalClockSegmentRounding: number;
+    digitalClockSegmentSlant: number;
 }
 
 export interface DialogRxData {

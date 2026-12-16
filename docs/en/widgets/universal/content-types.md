@@ -169,7 +169,7 @@ The **Content type** setting (in the **Common** group) defines what is shown ins
 
 ## Digital clock
 
-**Use for:** Dashboard clock tiles with the time as digits — as plain text or as a flip clock.
+**Use for:** Dashboard clock tiles with the time as digits — as plain text, as a flip clock or as a 7-segment display.
 
 **How it works:** The clock fills the free space of the tile and scales with it. No datapoint connection is needed.
 
@@ -177,7 +177,7 @@ The **Content type** setting (in the **Common** group) defines what is shown ins
 
 | Setting | What it does |
 |---------|-------------|
-| **Design** | **Text** or **Flip clock** (digits on cards that flip over when they change). |
+| **Design** | **Text**, **Flip clock** (digits on cards that flip over when they change) or **7-segment display** (digits made of single bars, like an LED display). |
 | **Time zone** | IANA name such as `Europe/Berlin` or `America/New_York`; pick it from the list or type it. Empty (or unknown) = time zone of the browser. |
 | **Hour format** | **24 hours** or **12 hours**. |
 | **Show AM/PM** | *(12 hours only)* Shows AM or PM behind the time. |
@@ -188,7 +188,7 @@ The **Content type** setting (in the **Common** group) defines what is shown ins
 | **Date** | Optional date line: numeric, short, long, weekday with date or short weekday. It is written in the language of ioBroker. |
 | **Date position / Date size** | Above or below the time; size relative to the time. |
 | **Size (%)** | How much of the free space the clock uses. |
-| **Color** | Color of the clock. Empty = the text color of the current state (flip clock: light digits). |
+| **Color** | Color of the clock. Empty = the text color of the current state (flip clock: light digits). With the 7-segment display: color of the lit segments. |
 
 **Flip clock only:**
 
@@ -198,6 +198,17 @@ The **Content type** setting (in the **Common** group) defines what is shown ins
 | **Cards** | One card per number (hours, minutes, seconds) or one per digit. |
 | **Corner radius** | Rounding of the cards. |
 | **Flip duration (ms)** | Duration of the animation, `0` turns it off. |
+
+**7-segment display only:**
+
+| Setting | What it does |
+|---------|-------------|
+| **Color of unlit segments** | Color of the segments that are off. A transparent color (e.g. `rgba(128, 128, 128, 0.2)`) shows them faintly, fully transparent hides them. |
+| **Segment shape** | **Pointed (classic)** with cut ends like an LED display, or **Rectangular**. |
+| **Segment thickness** | Width of the bars. |
+| **Gap between segments** | Distance between neighboring bars. |
+| **Rounding (%)** | `0` = sharp edges, `100` = fully rounded ends. |
+| **Slant (°)** | Leans the digits to the right like italic text. |
 
 The font follows the CSS font settings of the widget (e.g. `font-family`, `font-weight`); the size comes from **Size (%)**.
 

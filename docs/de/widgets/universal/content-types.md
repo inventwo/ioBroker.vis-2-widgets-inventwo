@@ -169,7 +169,7 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 
 ## Digitaluhr
 
-**Einsatz:** Dashboard-Uhr-Kacheln mit der Uhrzeit in Ziffern — als einfacher Text oder als Flip-Clock.
+**Einsatz:** Dashboard-Uhr-Kacheln mit der Uhrzeit in Ziffern — als einfacher Text, als Flip-Clock oder als 7-Segment-Anzeige.
 
 **Funktionsweise:** Die Uhr füllt den freien Platz der Kachel und skaliert mit ihr. Es wird keine Datenpunkt-Verbindung benötigt.
 
@@ -177,7 +177,7 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 
 | Einstellung | Beschreibung |
 |-------------|--------------|
-| **Design** | **Text** oder **Flip-Clock** (Ziffern auf Karten, die beim Wechsel umklappen). |
+| **Design** | **Text**, **Flip-Clock** (Ziffern auf Karten, die beim Wechsel umklappen) oder **7-Segment-Anzeige** (Ziffern aus einzelnen Balken wie bei einer LED-Anzeige). |
 | **Zeitzone** | IANA-Name wie `Europe/Berlin` oder `America/New_York`; aus der Liste wählen oder eintippen. Leer (oder unbekannt) = Zeitzone des Browsers. |
 | **Stundenformat** | **24 Stunden** oder **12 Stunden**. |
 | **AM/PM anzeigen** | *(nur 12 Stunden)* Zeigt AM bzw. PM hinter der Uhrzeit. |
@@ -188,7 +188,7 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 | **Datum** | Optionale Datumszeile: numerisch, kurz, lang, Wochentag mit Datum oder kurzer Wochentag. Sie erscheint in der Sprache von ioBroker. |
 | **Position / Größe des Datums** | Über oder unter der Uhrzeit; Größe relativ zur Uhrzeit. |
 | **Größe (%)** | Wie viel vom freien Platz die Uhr nutzt. |
-| **Farbe** | Farbe der Uhr. Leer = Textfarbe des aktuellen Zustands (Flip-Clock: helle Ziffern). |
+| **Farbe** | Farbe der Uhr. Leer = Textfarbe des aktuellen Zustands (Flip-Clock: helle Ziffern). Bei der 7-Segment-Anzeige: Farbe der leuchtenden Segmente. |
 
 **Nur Flip-Clock:**
 
@@ -198,6 +198,17 @@ Die **Inhaltstyp**-Einstellung (in der Gruppe **Common**) legt fest, was innerha
 | **Karten** | Eine Karte je Zahlenpaar (Stunden, Minuten, Sekunden) oder je Ziffer. |
 | **Eckenradius** | Rundung der Karten. |
 | **Dauer des Umklappens (ms)** | Dauer der Animation, `0` schaltet sie ab. |
+
+**Nur 7-Segment-Anzeige:**
+
+| Einstellung | Was sie bewirkt |
+|-------------|----------------|
+| **Farbe der unbeleuchteten Segmente** | Farbe der ausgeschalteten Segmente. Eine transparente Farbe (z. B. `rgba(128, 128, 128, 0.2)`) lässt sie schwach durchscheinen, vollständig transparent blendet sie aus. |
+| **Segmentform** | **Spitz (klassisch)** mit abgeschrägten Enden wie bei einer LED-Anzeige oder **Rechteckig**. |
+| **Segmentdicke** | Breite der Balken. |
+| **Abstand zwischen Segmenten** | Abstand zwischen benachbarten Balken. |
+| **Abrundung (%)** | `0` = scharfkantig, `100` = vollständig abgerundete Enden. |
+| **Schräglage (°)** | Neigt die Ziffern nach rechts, wie kursive Schrift. |
 
 Die Schriftart folgt den CSS-Schrifteinstellungen des Widgets (z. B. `font-family`, `font-weight`); die Größe kommt aus **Größe (%)**.
 

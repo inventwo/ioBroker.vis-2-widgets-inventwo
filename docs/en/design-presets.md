@@ -37,6 +37,7 @@ Some built-in presets are **templates**: besides the design they bring a matchin
 | Widget | Template | Basic setup |
 |---|---|---|
 | Universal | **Analog Clock**, **Minimal Clock** | Type "Read only", content analog clock |
+| Universal | **Digital Clock**, **Flip Clock**, **Segment Clock** | Type "Read only", content digital clock in the design text, flip clock or 7-segment display |
 | Universal | **Color Wheel**, **White Tone** | Type "Read only", content color picker (color wheel or white tone slider), color model hex |
 | Universal | **Plus/Minus Buttons** | Type "Increase/decrease value", two separate buttons −1 / +1 |
 | Universal | **Popup Tile** | Type "View in dialog", closes on click outside |

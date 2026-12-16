@@ -4,7 +4,7 @@ import { formatClockDate, getClockTime, type ClockDateFormat } from './clock';
 export interface DigitalClockProps {
     time: Date;
     language: string;
-    variant: 'text' | 'flip';
+    variant: 'text' | 'flip' | 'segment';
     timeZone?: string;
     hourFormat: '24' | '12';
     showAmPm: boolean;
@@ -25,10 +25,216 @@ export interface DigitalClockProps {
     flipGrouping: 'pair' | 'digit';
     /** Duration of one flip in milliseconds, 0 = no animation */
     flipDuration: number;
+    /** Segment design: color of the segments that are off */
+    segmentOffColor: string;
+    segmentShape: 'pointed' | 'rect';
+    segmentThickness: number;
+    segmentGap: number;
+    segmentRounding: number;
+    segmentSlant: number;
 }
 
 /** Font size the clock is laid out with before it is scaled into the available space */
 const BASE_SIZE = 100;
+
+/** Size of one digit of the segment design in its own coordinate system */
+const SEG_W = 60;
+const SEG_H = 100;
+/** Height of a segment digit in em */
+const SEG_EM = 0.8;
+
+/** Segments of every digit: a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle */
+const SEGMENTS: Record<string, string> = {
+    '0': 'abcdef',
+    '1': 'bc',
+    '2': 'abdeg',
+    '3': 'abcdg',
+    '4': 'bcfg',
+    '5': 'acdfg',
+    '6': 'acdefg',
+    '7': 'abc',
+    '8': 'abcdefg',
+    '9': 'abcdfg',
+};
+
+interface SegmentLook {
+    shape: 'pointed' | 'rect';
+    /** Thickness of a segment (units of the 60 x 100 digit) */
+    thickness: number;
+    /** Distance between two segments */
+    gap: number;
+    /** Rounding in percent, 100 = fully round ends */
+    rounding: number;
+    /** Slant in degrees */
+    slant: number;
+}
+
+/** Extra width the slant needs on top of the digit */
+function slantOffset(look: SegmentLook): number {
+    return Math.tan((look.slant * Math.PI) / 180) * SEG_H;
+}
+
+/**
+ * Outline of every segment. The polygons are made smaller by the rounding and drawn with a round stroke of that
+ * width, so the visible size does not change with the rounding.
+ */
+function segmentPolygons(look: SegmentLook): Record<string, string> {
+    const t = look.thickness;
+    const s = (t * look.rounding) / 100;
+    const tp = t - s;
+    const half = tp / 2;
+    const mid = SEG_H / 2;
+    const pts = (list: number[][]): string => list.map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
+
+    if (look.shape === 'rect') {
+        // visible outline of the segments, the polygon lies s / 2 inside of it
+        const horizontal = (cy: number): string => {
+            const x1 = t + look.gap + s / 2;
+            const x2 = SEG_W - t - look.gap - s / 2;
+            return pts([
+                [x1, cy - half],
+                [x2, cy - half],
+                [x2, cy + half],
+                [x1, cy + half],
+            ]);
+        };
+        const vertical = (cx: number, y1: number, y2: number): string =>
+            pts([
+                [cx - half, y1 + s / 2],
+                [cx + half, y1 + s / 2],
+                [cx + half, y2 - s / 2],
+                [cx - half, y2 - s / 2],
+            ]);
+        const left = t / 2;
+        const right = SEG_W - t / 2;
+        const top = t + look.gap;
+        const upperEnd = mid - t / 2 - look.gap;
+        const lowerStart = mid + t / 2 + look.gap;
+        const bottom = SEG_H - t - look.gap;
+        return {
+            a: horizontal(t / 2),
+            g: horizontal(mid),
+            d: horizontal(SEG_H - t / 2),
+            f: vertical(left, top, upperEnd),
+            b: vertical(right, top, upperEnd),
+            e: vertical(left, lowerStart, bottom),
+            c: vertical(right, lowerStart, bottom),
+        };
+    }
+
+    // pointed (classic): the ends are cut at 45 degrees, the tips stand dg away from the corner centers
+    const dg = (look.gap + s) / Math.SQRT2;
+    const horizontal = (cy: number): string => {
+        const x1 = t / 2 + dg;
+        const x2 = SEG_W - t / 2 - dg;
+        return pts([
+            [x1, cy],
+            [x1 + half, cy - half],
+            [x2 - half, cy - half],
+            [x2, cy],
+            [x2 - half, cy + half],
+            [x1 + half, cy + half],
+        ]);
+    };
+    const vertical = (cx: number, y1: number, y2: number): string => {
+        const a = y1 + dg;
+        const b = y2 - dg;
+        return pts([
+            [cx, a],
+            [cx + half, a + half],
+            [cx + half, b - half],
+            [cx, b],
+            [cx - half, b - half],
+            [cx - half, a + half],
+        ]);
+    };
+    const left = t / 2;
+    const right = SEG_W - t / 2;
+    const top = t / 2;
+    const bottom = SEG_H - t / 2;
+    return {
+        a: horizontal(top),
+        g: horizontal(mid),
+        d: horizontal(bottom),
+        f: vertical(left, top, mid),
+        b: vertical(right, top, mid),
+        e: vertical(left, mid, bottom),
+        c: vertical(right, mid, bottom),
+    };
+}
+
+interface SegmentDigitProps {
+    value: string;
+    look: SegmentLook;
+    onColor: string;
+    offColor: string;
+}
+
+function SegmentDigit(props: SegmentDigitProps): React.JSX.Element {
+    const { look } = props;
+    const offset = slantOffset(look);
+    const polygons = segmentPolygons(look);
+    const active = SEGMENTS[props.value] || '';
+    const stroke = (look.thickness * look.rounding) / 100;
+
+    return (
+        <svg
+            viewBox={`0 0 ${SEG_W + offset} ${SEG_H}`}
+            style={{ height: `${SEG_EM}em`, width: `${(SEG_EM * (SEG_W + offset)) / SEG_H}em`, display: 'block' }}
+        >
+            <g
+                transform={`translate(${offset} 0) skewX(${-look.slant})`}
+                strokeWidth={stroke}
+                strokeLinejoin="round"
+            >
+                {'abcdefg'.split('').map(segment => {
+                    const color = active.includes(segment) ? props.onColor : props.offColor;
+                    return (
+                        <polygon
+                            key={segment}
+                            points={polygons[segment]}
+                            fill={color}
+                            stroke={stroke ? color : 'none'}
+                        />
+                    );
+                })}
+            </g>
+        </svg>
+    );
+}
+
+function SegmentColon(props: { look: SegmentLook; color: string }): React.JSX.Element {
+    const { look } = props;
+    const offset = slantOffset(look);
+    const size = look.thickness;
+    const radius = (size * look.rounding) / 200;
+    const width = size + offset;
+    return (
+        <svg
+            viewBox={`0 0 ${width} ${SEG_H}`}
+            style={{
+                height: `${SEG_EM}em`,
+                width: `${(SEG_EM * width) / SEG_H}em`,
+                display: 'block',
+                margin: `0 ${0.04}em`,
+            }}
+        >
+            <g transform={`translate(${offset} 0) skewX(${-look.slant})`}>
+                {[SEG_H * 0.3, SEG_H * 0.7].map(y => (
+                    <rect
+                        key={y}
+                        x={0}
+                        y={y - size / 2}
+                        width={size}
+                        height={size}
+                        rx={radius}
+                        fill={props.color}
+                    />
+                ))}
+            </g>
+        </svg>
+    );
+}
 
 const HALF_STYLE: React.CSSProperties = {
     position: 'absolute',
@@ -208,7 +414,15 @@ export default class DigitalClock extends React.Component<DigitalClockProps, { f
         }
 
         const isFlip = props.variant === 'flip';
-        const digitColor = props.color || (isFlip ? '#f2f2f2' : undefined);
+        const isSegment = props.variant === 'segment';
+        const digitColor = props.color || (isFlip ? '#f2f2f2' : isSegment ? 'currentColor' : undefined);
+        const look: SegmentLook = {
+            shape: props.segmentShape,
+            thickness: props.segmentThickness,
+            gap: props.segmentGap,
+            rounding: props.segmentRounding,
+            slant: props.segmentSlant,
+        };
         const separatorOpacity = props.blinkSeparator && time.second % 2 ? 0.2 : 1;
 
         const renderPart = (value: string, index: number): React.JSX.Element => {
@@ -218,6 +432,22 @@ export default class DigitalClock extends React.Component<DigitalClockProps, { f
                 gap: '0.06em',
                 fontSize: isSeconds && props.smallSeconds ? '0.6em' : undefined,
             };
+
+            if (isSegment) {
+                return (
+                    <span style={{ ...style, alignItems: 'center', gap: '0.08em' }}>
+                        {value.split('').map((digit, i) => (
+                            <SegmentDigit
+                                key={value.length - i}
+                                value={digit}
+                                look={look}
+                                onColor={digitColor!}
+                                offColor={props.segmentOffColor}
+                            />
+                        ))}
+                    </span>
+                );
+            }
 
             if (!isFlip) {
                 return <span style={style}>{value}</span>;
@@ -247,7 +477,7 @@ export default class DigitalClock extends React.Component<DigitalClockProps, { f
                 style={{
                     fontSize: `${props.dateSize / 100}em`,
                     lineHeight: 1.3,
-                    color: isFlip ? props.color : undefined,
+                    color: isFlip || isSegment ? props.color : undefined,
                 }}
             >
                 {date}
@@ -283,7 +513,14 @@ export default class DigitalClock extends React.Component<DigitalClockProps, { f
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}>
                         {parts.map((part, index) => (
                             <React.Fragment key={index}>
-                                {index > 0 ? (
+                                {index > 0 && isSegment ? (
+                                    <span style={{ opacity: separatorOpacity, display: 'inline-flex' }}>
+                                        <SegmentColon
+                                            look={look}
+                                            color={digitColor!}
+                                        />
+                                    </span>
+                                ) : index > 0 ? (
                                     <span
                                         style={{
                                             padding: isFlip ? '0 0.1em' : 0,
@@ -303,7 +540,7 @@ export default class DigitalClock extends React.Component<DigitalClockProps, { f
                                 style={{
                                     fontSize: '0.35em',
                                     marginLeft: '0.4em',
-                                    color: isFlip ? props.color : undefined,
+                                    color: isFlip || isSegment ? props.color : undefined,
                                 }}
                             >
                                 {time.hour < 12 ? 'AM' : 'PM'}

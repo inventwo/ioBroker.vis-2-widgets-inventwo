@@ -197,6 +197,12 @@ export const UNIVERSAL_DESIGN_SPEC: DesignSpec = {
             'digitalClockFlipGrouping',
             'digitalClockFlipRadius',
             'digitalClockFlipDuration',
+            'digitalClockSegmentOffColor',
+            'digitalClockSegmentShape',
+            'digitalClockSegmentThickness',
+            'digitalClockSegmentGap',
+            'digitalClockSegmentRounding',
+            'digitalClockSegmentSlant',
         ],
         attr_group_hover: true,
         attr_group_css_text: true,
@@ -1727,6 +1733,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             options: [
                                 { value: 'text', label: 'clock_style_text' },
                                 { value: 'flip', label: 'clock_style_flip' },
+                                { value: 'segment', label: 'clock_style_segment' },
                             ],
                             default: 'text',
                             label: 'design',
@@ -1867,6 +1874,65 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             default: 500,
                             label: 'flip_duration',
                             hidden: 'data.digitalClockStyle != "flip"',
+                        },
+                        {
+                            name: 'digitalClockSegmentOffColor',
+                            type: 'color',
+                            default: 'rgba(128, 128, 128, 0.2)',
+                            label: 'segment_off_color',
+                            tooltip: 'tooltip_segment_off_color',
+                            hidden: 'data.digitalClockStyle != "segment"',
+                        },
+                        {
+                            name: 'digitalClockSegmentShape',
+                            type: 'select',
+                            options: [
+                                { value: 'pointed', label: 'segment_shape_pointed' },
+                                { value: 'rect', label: 'segment_shape_rect' },
+                            ],
+                            default: 'pointed',
+                            label: 'segment_shape',
+                            hidden: 'data.digitalClockStyle != "segment"',
+                        },
+                        {
+                            name: 'digitalClockSegmentThickness',
+                            type: 'slider',
+                            min: 4,
+                            max: 20,
+                            step: 0.5,
+                            default: 10,
+                            label: 'segment_thickness',
+                            hidden: 'data.digitalClockStyle != "segment"',
+                        },
+                        {
+                            name: 'digitalClockSegmentGap',
+                            type: 'slider',
+                            min: 0,
+                            max: 6,
+                            step: 0.5,
+                            default: 1.5,
+                            label: 'segment_gap',
+                            hidden: 'data.digitalClockStyle != "segment"',
+                        },
+                        {
+                            name: 'digitalClockSegmentRounding',
+                            type: 'slider',
+                            min: 0,
+                            max: 100,
+                            step: 5,
+                            default: 0,
+                            label: 'segment_rounding',
+                            hidden: 'data.digitalClockStyle != "segment"',
+                        },
+                        {
+                            name: 'digitalClockSegmentSlant',
+                            type: 'slider',
+                            min: 0,
+                            max: 20,
+                            step: 1,
+                            default: 0,
+                            label: 'segment_slant',
+                            hidden: 'data.digitalClockStyle != "segment"',
                         },
                     ],
                 },
@@ -4947,11 +5013,17 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 dateSize={Number(data.digitalClockDateSize) || 30}
                 scale={Number(data.digitalClockScale) || 90}
                 // without an own color the text clock follows the text color of the current state
-                color={data.digitalClockColor || (variant === 'text' ? valueData.textColor : undefined)}
+                color={data.digitalClockColor || (variant === 'flip' ? undefined : valueData.textColor)}
                 flipColor={data.digitalClockFlipColor || 'rgb(43, 43, 43)'}
                 flipRadius={Number(data.digitalClockFlipRadius ?? 10)}
                 flipGrouping={data.digitalClockFlipGrouping || 'pair'}
                 flipDuration={Number(data.digitalClockFlipDuration ?? 500)}
+                segmentOffColor={data.digitalClockSegmentOffColor || 'rgba(128, 128, 128, 0.2)'}
+                segmentShape={data.digitalClockSegmentShape === 'rect' ? 'rect' : 'pointed'}
+                segmentThickness={Number(data.digitalClockSegmentThickness) || 10}
+                segmentGap={Number(data.digitalClockSegmentGap ?? 1.5)}
+                segmentRounding={Number(data.digitalClockSegmentRounding ?? 0)}
+                segmentSlant={Number(data.digitalClockSegmentSlant ?? 0)}
             />
         );
     }
