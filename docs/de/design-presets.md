@@ -4,7 +4,7 @@
 
 Mit Presets speicherst du das Aussehen eines Widgets einmal und verwendest es bei anderen Widgets wieder — in derselben Ansicht, in anderen Ansichten oder in anderen Projekten. Presets lassen sich außerdem als Datei exportieren und mit anderen Nutzern teilen.
 
-Presets gibt es für **alle inventwo-Widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar und Terminkalender. Ein Preset gehört immer zu **einem Widget-Typ** und lässt sich nur auf Widgets dieses Typs anwenden (ein Slider-Preset also nicht auf einen Switch).
+Presets gibt es für **alle inventwo-Widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Eingabe, Marquee, Value List, Table, Calendar und Terminkalender. Ein Preset gehört immer zu **einem Widget-Typ** und lässt sich nur auf Widgets dieses Typs anwenden (ein Slider-Preset also nicht auf einen Switch).
 
 Ein Preset enthält nur das **Design** eines Widgets, nie seine Funktion oder seinen Inhalt. Datenpunkte (Objekt-IDs), Werte, Texte, Icons, Bilder, Ansichten und Aktionen werden nie übertragen. Was je Widget-Typ zum Design gehört, steht unter [Was wird je Widget übertragen?](#was-wird-je-widget-übertragen).
 
@@ -47,6 +47,7 @@ Einige mitgelieferte Presets sind **Vorlagen**: Neben dem Design bringen sie ein
 | Radial Slider | **Half Gauge** | Halbkreis-Anzeige, nur lesen |
 | Radial Slider | **Progress Ring** | Fortschrittsring 0–100 %, nur lesen |
 | Radial Slider | **Dimmer Ring** | Dimmer 0–100 % |
+| Eingabe | **Number Field**, **Time Field**, **Date Field** | Eingabeart Zahl, Uhrzeit oder Datum, zentrierter Wert und passende Größe |
 | Marquee | **Vertical Ticker** | Lauftext von unten nach oben |
 | Terminkalender | **Agenda** | Listenansicht der Woche |
 
@@ -175,6 +176,15 @@ Grundsätzlich gilt: Datenpunkte, Werte, Texte, Icons, Bilder, Ansichten und Akt
 | Schriftgröße, Text-, Hintergrund-, Hervorhebungs- und Rahmenfarbe, Rahmenbreite, Ecken | Optionen (States-Liste und eigene Werte) |
 | Titelstil (Schriftgröße, Farbe, Innenabstand, Hintergrund aus Bedingung) | Hintergrund-Bedingungen |
 | Schatten der Liste und des Widgets | Wert/Text anzeigen, Nur lesen, Titel |
+
+### Eingabe
+| Wird übernommen | Wird nicht übernommen |
+|---|---|
+| Textausrichtung, Schriftgröße, Farben (Text, Präfix/Suffix, Platzhalter, Hintergrund, Hervorhebung, Rahmen), Rahmenbreite, Ecken, Innenabstand | Datenpunkt, Eingabeart, Grenzen, Formate |
+| Titelstil (Schriftgröße, Farbe, Innenabstand) | Titel, Platzhalter, Präfix, Suffix, Nur lesen |
+| Schatten des Feldes und des Widgets | |
+
+Mitgelieferte Presets: **Input**, **Outlined Input**, **Flat Input**, **Pill Input**, **Light Input** (für helle Ansichten).
 
 ### Marquee
 | Wird übernommen | Wird nicht übernommen |

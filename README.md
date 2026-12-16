@@ -274,6 +274,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- New widget **Input**: one input field for text, numbers, time, date or date and time; with maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and read-only mode; fully styleable, supports themes and design presets
 - Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
 - Design presets: new built-in presets "Digital Clock", "Flip Clock" and "Segment Clock" for the Universal widget
 

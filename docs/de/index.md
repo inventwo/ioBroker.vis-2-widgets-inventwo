@@ -75,6 +75,13 @@ Das inventwo-Widget-Set fügt VIS 2 hochgradig anpassbare Kacheln, Steuerelement
 
 ---
 
+### Eingabe
+**Ein Eingabefeld für Text, Zahlen, Uhrzeit, Datum oder Datum und Uhrzeit.** Ein Widget, die Eingabeart wird gewählt; mit Präfix und Suffix, Grenzen, Formaten und Schreibschutz.
+
+→ [Eingabe-Widget](widgets/input-widget.md)
+
+---
+
 ### Marquee
 **Laufschrift aus einem Datenpunkt oder manuell eingegebenem Text.** Nützlich für Nachrichten-Ticker, Status­meldungen oder lange Texte, die nicht in einen festen Bereich passen.
 
@@ -158,4 +165,5 @@ Die Adapter-Einstellungen enthalten einen Assistenten, der die alten Widgets des
 - **Ein Datum auswählen oder anzeigen?** → [Calendar Widget](widgets/calendar-widget.md)
 - **Termine anzeigen?** → [Terminkalender Widget](widgets/event-calendar-widget.md)
 - **Modus oder Szene auswählen?** → [Dropdown Widget](widgets/dropdown-widget.md)
+- **Text, Zahl, Uhrzeit oder Datum eingeben?** → [Eingabe-Widget](widgets/input-widget.md)
 - **Ein Look für alle Widgets, hell und dunkel?** → [Themes](themes.md)

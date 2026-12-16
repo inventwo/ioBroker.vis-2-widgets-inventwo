@@ -157,6 +157,7 @@
           "InventwoWidgetCheckbox",
           "InventwoWidgetTable",
           "InventwoWidgetDropdown",
+          "InventwoWidgetInput",
           "InventwoWidgetMarquee",
           "InventwoWidgetValueList",
           "InventwoWidgetCalendar",

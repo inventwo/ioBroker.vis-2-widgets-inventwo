@@ -75,6 +75,13 @@ The inventwo widget set adds highly customizable tiles, controls, and display el
 
 ---
 
+### Input
+**An input field for text, numbers, time, date or date and time.** One widget, one input type to choose; with prefix and suffix, limits, formats and read-only mode.
+
+→ [Input Widget](widgets/input-widget.md)
+
+---
+
 ### Marquee
 **Scrolling text from a datapoint or manually entered text.** Useful for news tickers, status messages, or long labels that don't fit in a fixed space.
 
@@ -158,4 +165,5 @@ The adapter settings contain an assistant that converts the old widgets of the v
 - **Picking or displaying a date?** → [Calendar Widget](widgets/calendar-widget.md)
 - **Showing events or appointments?** → [Event Calendar Widget](widgets/event-calendar-widget.md)
 - **Selecting a mode or scene?** → [Dropdown Widget](widgets/dropdown-widget.md)
+- **Entering text, a number, a time or a date?** → [Input Widget](widgets/input-widget.md)
 - **One look for all widgets, light and dark?** → [Themes](themes.md)

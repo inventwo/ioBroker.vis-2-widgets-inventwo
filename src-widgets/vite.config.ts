@@ -28,6 +28,7 @@ const config = {
                 './InventwoWidgetCheckbox': './src/InventwoWidgetCheckbox',
                 './InventwoWidgetTable': './src/InventwoWidgetTable',
                 './InventwoWidgetDropdown': './src/InventwoWidgetDropdown',
+                './InventwoWidgetInput': './src/InventwoWidgetInput',
                 './InventwoWidgetMarquee': './src/InventwoWidgetMarquee',
                 './InventwoWidgetValueList': './src/InventwoWidgetValueList',
                 './InventwoWidgetCalendar': './src/InventwoWidgetCalendar',

@@ -184,6 +184,18 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(dropdown, 'fontSize', 'fontSize');
     add(dropdown, 'shadow', 'shadowColor', 'widgetShadowColor');
 
+    const input: ThemeMapping = {};
+    add(input, 'text', 'textColor');
+    add(input, 'textMuted', 'affixColor', 'placeholderColor', 'titleColor');
+    add(input, 'icon', 'buttonColor');
+    add(input, 'surfaceVariant', 'backgroundColor');
+    add(input, 'accent', 'highlightColor');
+    add(input, 'border', 'borderColor');
+    add(input, 'borderWidth', 'borderWidth');
+    add(input, 'radiusSmall', 'borderRadius');
+    add(input, 'fontSize', 'fontSize');
+    add(input, 'shadow', 'shadowColor', 'widgetShadowColor');
+
     const marquee: ThemeMapping = {};
     add(marquee, 'surface', 'backgroundColor');
     add(marquee, 'border', 'borderColor');
@@ -271,6 +283,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
         tplInventwoWidgetSwitch: sw,
         tplInventwoWidgetCheckbox: checkbox,
         tplInventwoWidgetDropdown: dropdown,
+        tplInventwoWidgetInput: input,
         tplInventwoWidgetMarquee: marquee,
         tplInventwoWidgetValueList: valueList,
         tplInventwoWidgetTable: table,

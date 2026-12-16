@@ -4,7 +4,7 @@
 
 Presets let you save the look of a widget once and reuse it on other widgets — in the same view, in other views, or in other projects. Presets can also be exported as a file and shared with other users.
 
-Presets are available for **all inventwo widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar and Event Calendar. A preset always belongs to **one widget type** and can only be applied to widgets of that type (a Slider preset cannot be applied to a Switch).
+Presets are available for **all inventwo widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Input, Marquee, Value List, Table, Calendar and Event Calendar. A preset always belongs to **one widget type** and can only be applied to widgets of that type (a Slider preset cannot be applied to a Switch).
 
 A preset only contains the **design** of a widget, never its function or content. Datapoints (Object IDs), values, texts, icons, images, views and actions are never transferred. Which attributes count as design for each widget type is listed in [What Is Transferred per Widget](#what-is-transferred-per-widget).
 
@@ -47,6 +47,7 @@ Some built-in presets are **templates**: besides the design they bring a matchin
 | Radial Slider | **Half Gauge** | Half-circle gauge, read only |
 | Radial Slider | **Progress Ring** | Progress ring 0–100 %, read only |
 | Radial Slider | **Dimmer Ring** | Dimmer 0–100 % |
+| Input | **Number Field**, **Time Field**, **Date Field** | Input type number, time or date, centered value and a matching size |
 | Marquee | **Vertical Ticker** | Text scrolling from bottom to top |
 | Event Calendar | **Agenda** | List view of the week |
 
@@ -175,6 +176,15 @@ In general: datapoints, values, texts, icons, images, views and actions are **ne
 | Font size, text, background, highlight and border colors, border width, corners | Options (state list and custom options) |
 | Title style (font size, color, padding, background from condition) | Background conditions |
 | Shadow of the list and of the widget | Show value/text, read-only, title |
+
+### Input
+| Transferred | Not transferred |
+|---|---|
+| Text align, font size, colors (text, prefix/suffix, placeholder, background, highlight, border), border width, corners, inner spacing | Datapoint, input type, limits, formats |
+| Title style (font size, color, padding) | Title, placeholder, prefix, suffix, read-only |
+| Shadow of the field and of the widget | |
+
+Built-in presets: **Input**, **Outlined Input**, **Flat Input**, **Pill Input**, **Light Input** (for bright views).
 
 ### Marquee
 | Transferred | Not transferred |

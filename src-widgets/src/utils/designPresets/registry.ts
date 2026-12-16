@@ -6,6 +6,7 @@ import InventwoWidgetRadialSlider, { RADIAL_SLIDER_DESIGN_SPEC } from '../../Inv
 import InventwoWidgetSwitch, { SWITCH_DESIGN_SPEC } from '../../InventwoWidgetSwitch';
 import InventwoWidgetCheckbox, { CHECKBOX_DESIGN_SPEC } from '../../InventwoWidgetCheckbox';
 import InventwoWidgetDropdown, { DROPDOWN_DESIGN_SPEC } from '../../InventwoWidgetDropdown';
+import InventwoWidgetInput, { INPUT_DESIGN_SPEC } from '../../InventwoWidgetInput';
 import InventwoWidgetMarquee, { MARQUEE_DESIGN_SPEC } from '../../InventwoWidgetMarquee';
 import InventwoWidgetValueList, { VALUE_LIST_DESIGN_SPEC } from '../../InventwoWidgetValueList';
 import InventwoWidgetTable, { TABLE_DESIGN_SPEC } from '../../InventwoWidgetTable';
@@ -52,6 +53,11 @@ export const PRESET_WIDGET_TYPES: PresetWidgetType[] = [
         id: 'tplInventwoWidgetDropdown',
         getWidgetInfo: () => InventwoWidgetDropdown.getWidgetInfo(),
         spec: DROPDOWN_DESIGN_SPEC,
+    },
+    {
+        id: 'tplInventwoWidgetInput',
+        getWidgetInfo: () => InventwoWidgetInput.getWidgetInfo(),
+        spec: INPUT_DESIGN_SPEC,
     },
     {
         id: 'tplInventwoWidgetMarquee',
