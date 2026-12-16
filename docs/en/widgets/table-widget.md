@@ -134,6 +134,26 @@ The first matching condition wins. All other row colors (odd/even alternating) a
 
 ---
 
+### Cell color conditions
+
+Cell conditions color single cells depending on the value of a column. The cell can check its own value (e.g. number above 80 → red) or the value of another column (e.g. status column "error" → value column red).
+
+| Setting | Description |
+|---------|-------------|
+| **Number of cell conditions** | Number of rules to add. |
+| **Column key or index (value to check)** | The JSON key name or a (0-based) column index whose value is checked. |
+| **Comparison operator** | How to compare: **Equal**, **Not equal**, **Greater**, **Less**, **Greater equal**, **Less equal**. Numbers are compared numerically. |
+| **Value** | The value to compare against. |
+| **Target column (key or index)** | Column whose cell is colored. Empty = the checked column itself. |
+| **Cell text color** | Text color of the colored cell. |
+| **Cell background color** | Background color of the colored cell (gradients are possible too). |
+
+Unlike the row conditions, **all** matching rules are applied; for the same property the later rule wins. Cell colors override the colors of the row conditions.
+
+When migrating from vis-1, the thresholds of the number columns (text with `comparator`, `value`, `color`, `background`) are taken over as cell conditions. Thresholds from a datapoint cannot be taken over.
+
+---
+
 ### inventwo — Table
 
 | Setting | What it does |

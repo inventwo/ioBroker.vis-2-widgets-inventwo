@@ -134,6 +134,26 @@ Die erste zutreffende Bedingung gewinnt. Alle anderen Zeilenfarben (ungerade/ger
 
 ---
 
+### Zellfarbbedingungen
+
+Mit Zellbedingungen färbst du einzelne Zellen ein – abhängig vom Wert einer Spalte. Die Zelle kann ihren eigenen Wert prüfen (z. B. Zahl über 80 → rot) oder den Wert einer anderen Spalte (z. B. Status-Spalte „Fehler“ → Wert-Spalte rot).
+
+| Einstellung | Beschreibung |
+|-------------|--------------|
+| **Anzahl der Zellbedingungen** | Anzahl der Regeln, die hinzugefügt werden sollen. |
+| **Spaltenschlüssel oder Index (zu prüfender Wert)** | Der JSON-Schlüsselname oder ein (0-basierter) Spaltenindex, dessen Wert geprüft wird. |
+| **Vergleichsoperator** | **Gleich**, **Nicht gleich**, **Größer**, **Untere**, **Größer gleich**, **Untere gleich**. Zahlen werden numerisch verglichen. |
+| **Wert** | Der Wert, gegen den verglichen wird. |
+| **Zielspalte (Schlüssel oder Index)** | Spalte, deren Zelle eingefärbt wird. Leer = die geprüfte Spalte selbst. |
+| **Textfarbe der Zelle** | Textfarbe der eingefärbten Zelle. |
+| **Hintergrundfarbe der Zelle** | Hintergrundfarbe der eingefärbten Zelle (auch Farbverläufe möglich). |
+
+Anders als bei den Zeilenbedingungen werden **alle** zutreffenden Regeln angewendet; bei gleicher Eigenschaft gewinnt die spätere Regel. Zellfarben überschreiben die Farben der Zeilenbedingungen.
+
+Beim Umstellen aus vis-1 werden die Schwellwerte der Zahlenspalten (Text mit `comparator`, `value`, `color`, `background`) als Zellbedingungen übernommen. Schwellwerte aus einem Datenpunkt lassen sich nicht übernehmen.
+
+---
+
 ### inventwo - Table
 
 | Einstellung | Beschreibung |

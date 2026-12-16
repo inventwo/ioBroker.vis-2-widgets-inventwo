@@ -277,6 +277,8 @@ It shows a preview first, can write the result into a new project or back up the
 - New widget **Input**: one input field for text, numbers, time, date or date and time; with maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and read-only mode; fully styleable, supports themes and design presets
 - Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
 - Design presets: new built-in presets "Digital Clock", "Flip Clock" and "Segment Clock" for the Universal widget
+- Table: new cell color conditions - color single cells (text and background) depending on the value of the same or another column; all matching rules apply
+- Migration: the thresholds of the vis-1 JSON table (number columns) are now taken over as cell conditions of the Table widget
 
 ### 3.4.2 (2026-12-12)
 - Fixed: Universal widget crashed on load when "click through" was enabled and the widget element was not available yet

@@ -91,6 +91,13 @@ interface TableRxData {
     [key: `rowConditionColor${number}`]: string;
     [key: `rowConditionValueColor${number}`]: string;
     [key: `rowConditionColumnValueColor${number}`]: string;
+    countCellConditions: number;
+    [key: `cellConditionKey${number}`]: string;
+    [key: `cellConditionOperator${number}`]: '===' | '!=' | '>' | '<' | '>=' | '<=';
+    [key: `cellConditionValue${number}`]: string;
+    [key: `cellConditionTarget${number}`]: string;
+    [key: `cellConditionColor${number}`]: string;
+    [key: `cellConditionBackground${number}`]: string;
 }
 
 interface TableWidgetState extends VisRxWidgetState {
@@ -653,6 +660,66 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                     ],
                 },
                 {
+                    name: 'attr_group_cell_color_conditions',
+                    label: 'attr_group_cell_color_conditions',
+                    fields: [
+                        {
+                            name: 'countCellConditions',
+                            type: 'number',
+                            default: 0,
+                            label: 'count_cell_color_conditions',
+                        },
+                    ],
+                },
+                {
+                    name: 'countCellConditions',
+                    indexFrom: 1,
+                    indexTo: 'countCellConditions',
+                    label: 'attr_group_cell_color_condition',
+                    fields: [
+                        {
+                            name: 'cellConditionKey',
+                            type: 'text',
+                            label: 'cell_color_condition_key',
+                        },
+                        {
+                            name: 'cellConditionOperator',
+                            type: 'select',
+                            options: [
+                                { value: '===', label: 'equal' },
+                                { value: '!=', label: 'not_equal' },
+                                { value: '>', label: 'greater' },
+                                { value: '<', label: 'lower' },
+                                { value: '>=', label: 'greater_equal' },
+                                { value: '<=', label: 'lower_equal' },
+                            ],
+                            default: '===',
+                            label: 'comparison_operator',
+                        },
+                        {
+                            name: 'cellConditionValue',
+                            type: 'text',
+                            label: 'row_color_condition_value',
+                        },
+                        {
+                            name: 'cellConditionTarget',
+                            type: 'text',
+                            label: 'cell_color_condition_target',
+                            tooltip: 'tooltip_cell_color_condition_target',
+                        },
+                        {
+                            name: 'cellConditionColor',
+                            type: 'color',
+                            label: 'cell_color_condition_color',
+                        },
+                        {
+                            name: 'cellConditionBackground',
+                            type: 'color',
+                            label: 'cell_color_condition_background',
+                        },
+                    ],
+                },
+                {
                     name: 'attr_content_css_table',
                     label: 'attr_content_css_table',
                     fields: [
@@ -1097,6 +1164,76 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
         });
     };
 
+    /** A numeric value is an index into the row keys (0-based), everything else is the key itself */
+    static resolveRowKey(row: Record<string, any>, keyOrIndex: string): string | undefined {
+        const key = String(keyOrIndex);
+        const asNumber = Number(key);
+        return !isNaN(asNumber) && key.trim() !== '' ? Object.keys(row)[asNumber] : key;
+    }
+
+    /** Compares numerically if both sides are numbers (and the operator is not an equality), else as strings */
+    static matchesCondition(rawValue: unknown, operator: string, condValue: unknown): boolean {
+        const numA = Number(rawValue);
+        const numB = Number(condValue);
+        const canCompareNumeric = !isNaN(numA) && !isNaN(numB) && operator !== '===' && operator !== '!=';
+        const a = canCompareNumeric ? numA : String(rawValue);
+        const b = canCompareNumeric ? numB : String(condValue);
+        switch (operator) {
+            case '===':
+                return a === b;
+            case '!=':
+                return a !== b;
+            case '>':
+                return a > b;
+            case '<':
+                return a < b;
+            case '>=':
+                return a >= b;
+            case '<=':
+                return a <= b;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Cell rules: every matching rule applies (a later rule overrides the same property of an earlier one).
+     * Returns the colors per column key of the row.
+     */
+    getCellConditionColors = (row: Record<string, any>): Record<string, { color?: string; background?: string }> => {
+        const result: Record<string, { color?: string; background?: string }> = {};
+        const count = this.state.rxData.countCellConditions ?? 0;
+        for (let i = 1; i <= count; i++) {
+            const keyOrIndex = this.state.rxData[`cellConditionKey${i}`];
+            const color = this.state.rxData[`cellConditionColor${i}`];
+            const background = this.state.rxData[`cellConditionBackground${i}`];
+            if (keyOrIndex === undefined || keyOrIndex === '' || (!color && !background)) {
+                continue;
+            }
+            const testKey = InventwoWidgetTable.resolveRowKey(row, keyOrIndex);
+            if (testKey === undefined) {
+                continue;
+            }
+            const operator = this.state.rxData[`cellConditionOperator${i}`] ?? '===';
+            const condValue = this.state.rxData[`cellConditionValue${i}`];
+            if (!InventwoWidgetTable.matchesCondition(row[testKey], operator, condValue)) {
+                continue;
+            }
+            const target = this.state.rxData[`cellConditionTarget${i}`];
+            const targetKey =
+                target === undefined || target === '' ? testKey : InventwoWidgetTable.resolveRowKey(row, target);
+            if (targetKey === undefined) {
+                continue;
+            }
+            result[targetKey] = {
+                ...result[targetKey],
+                ...(color ? { color } : {}),
+                ...(background ? { background } : {}),
+            };
+        }
+        return result;
+    };
+
     getConditionColors = (
         row: Record<string, any>,
     ): { rowColor?: string; valueColor?: string; columnValueColor?: string; conditionColumnKey?: string } => {
@@ -1110,29 +1247,9 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                 continue;
             }
             const condValue = this.state.rxData[`rowConditionValue${i}`];
-            const asNumber = Number(keyOrIndex);
-            const resolvedKey = !isNaN(asNumber) && keyOrIndex.trim() !== '' ? Object.keys(row)[asNumber] : keyOrIndex;
+            const resolvedKey = InventwoWidgetTable.resolveRowKey(row, keyOrIndex);
             const operator = this.state.rxData[`rowConditionOperator${i}`] ?? '===';
-            const rawValue = row[resolvedKey];
-            const numA = Number(rawValue);
-            const numB = Number(condValue);
-            const canCompareNumeric = !isNaN(numA) && !isNaN(numB) && operator !== '===' && operator !== '!=';
-            const a = canCompareNumeric ? numA : String(rawValue);
-            const b = canCompareNumeric ? numB : String(condValue);
-            const matches =
-                operator === '==='
-                    ? a === b
-                    : operator === '!='
-                      ? a !== b
-                      : operator === '>'
-                        ? a > b
-                        : operator === '<'
-                          ? a < b
-                          : operator === '>='
-                            ? a >= b
-                            : operator === '<='
-                              ? a <= b
-                              : false;
+            const matches = InventwoWidgetTable.matchesCondition(row[resolvedKey as string], operator, condValue);
             if (resolvedKey !== undefined && matches) {
                 return {
                     rowColor: rowColor || undefined,
@@ -1516,17 +1633,36 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                 const r = pageData[index];
                 const columns = [];
                 const { rowColor, valueColor, columnValueColor, conditionColumnKey } = this.getConditionColors(r);
+                const cellColors = this.getCellConditionColors(r);
 
                 const isSumRow = this.state.rxData.showSumRow && index === pageData.length - 2;
                 const SumAwareTableCell = isSumRow ? StyledSumRowTableCell : StyledTableCell;
 
                 if (countColumns === 0) {
+                    const rowKeys = Object.keys(r);
                     Object.values(r).forEach((v, indexCol: number) => {
                         if (typeof v === 'object' && v !== null) {
                             v = JSON.stringify(v);
                         }
                         v = <span dangerouslySetInnerHTML={{ __html: v as string }}></span>;
-                        columns.push(<SumAwareTableCell key={`${index}_${indexCol}`}>{v}</SumAwareTableCell>);
+                        const cellColor = cellColors[rowKeys[indexCol]];
+                        columns.push(
+                            <SumAwareTableCell
+                                key={`${index}_${indexCol}`}
+                                sx={
+                                    cellColor
+                                        ? {
+                                              ...(cellColor.color ? { color: `${cellColor.color} !important` } : {}),
+                                              ...(cellColor.background
+                                                  ? { background: `${cellColor.background} !important` }
+                                                  : {}),
+                                          }
+                                        : undefined
+                                }
+                            >
+                                {v}
+                            </SumAwareTableCell>,
+                        );
                     });
                 } else {
                     for (let i = 1; i <= countColumns; i++) {
@@ -1651,6 +1787,13 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                             ...(valueColor ? { color: `${valueColor} !important` } : {}),
                             ...(isConditionColumn ? { color: `${columnValueColor} !important` } : {}),
                         };
+                        const cellColor = cellColors[resolvedColumnKey];
+                        if (cellColor?.color) {
+                            styles.color = `${cellColor.color} !important`;
+                        }
+                        if (cellColor?.background) {
+                            styles.background = `${cellColor.background} !important`;
+                        }
                         if (this.state.rxData[`columnWidth${i}`]) {
                             styles.width = this.valWithUnit(this.state.rxData[`columnWidth${i}`]);
                             styles.overflow = 'hidden';

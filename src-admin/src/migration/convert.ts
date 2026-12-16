@@ -119,12 +119,16 @@ const WIDGET_GROUPS: Record<string, { groups: string[]; indexed?: [string, strin
             'common',
             'attr_group_sorting',
             'attr_group_row_color_conditions',
+            'attr_group_cell_color_conditions',
             'attr_content_css_table',
             'attr_group_css_border_radius',
             'attr_group_css_border',
             'attr_group_css_outer_shadow',
         ],
-        indexed: [['countColumns', 'countColumns']],
+        indexed: [
+            ['countColumns', 'countColumns'],
+            ['countCellConditions', 'countCellConditions'],
+        ],
     },
     tplInventwoWidgetSlider: {
         groups: ['common', 'attr_group_css_slider_track', 'attr_group_css_slider_slider_thumb'],
@@ -961,11 +965,54 @@ function convertMarquee(widget: VisWidget): ConvertedEntry {
     };
 }
 
+/** vis-1 threshold comparator → vis-2 comparison operator of the cell conditions */
+const THRESHOLD_COMPARATOR_MAP: Record<string, string> = {
+    '>': '>',
+    '<': '<',
+    '>=': '>=',
+    '<=': '<=',
+    '==': '===',
+    '===': '===',
+    '!=': '!=',
+};
+
+/**
+ * vis-1 thresholds of a number column (JSON text `[{comparator, value, color, background}]`) → vis-2 cell conditions
+ * (countCellConditions, cellConditionKey1, ...). The cell tests its own value, so there is no target column.
+ * Returns false, if the JSON text cannot be read.
+ */
+function appendCellConditions(data: NewData, columnKey: string, jsonText: string): boolean {
+    let thresholds: unknown;
+    try {
+        thresholds = JSON.parse(jsonText);
+    } catch {
+        return false;
+    }
+    if (!Array.isArray(thresholds)) {
+        return false;
+    }
+    thresholds.forEach(entry => {
+        const operator = THRESHOLD_COMPARATOR_MAP[String(entry?.comparator ?? '').trim()];
+        if (!operator || !isSet(entry?.value) || (!isSet(entry.color) && !isSet(entry.background))) {
+            return;
+        }
+        const n = (Number(data.countCellConditions) || 0) + 1;
+        data.countCellConditions = n;
+        data[`cellConditionKey${n}`] = columnKey;
+        data[`cellConditionOperator${n}`] = operator;
+        data[`cellConditionValue${n}`] = String(entry.value);
+        setIf(data, `cellConditionColor${n}`, entry.color);
+        setIf(data, `cellConditionBackground${n}`, entry.background);
+    });
+    return true;
+}
+
 /** vis-1 iCol* → vis-2 columnKey1, columnTitle1, ... (indexed like in the vis-2 editor) */
 function appendTableColumns(old: OldData, data: NewData, colCount: number): MigrationNote[] {
     const notes: MigrationNote[] = [];
     let mappedCols = 0;
-    let thresholds = false;
+    let thresholdsFromDp = false;
+    let thresholdsInvalid = false;
     for (let i = 1; i <= colCount; i++) {
         const key = old[`iColAttr${i}`];
         if (isSet(key)) {
@@ -998,8 +1045,18 @@ function appendTableColumns(old: OldData, data: NewData, colCount: number): Migr
             data[`columnDatetimeFormat${i}`] = 'custom';
             data[`columnDatetimeFormatCustom${i}`] = old[`iTblCellDatetimeFormat${i}`];
         }
-        if (isSet(old[`iTblCellThresholds-oid${i}`]) || isSet(old[`iTblCellThresholdsText${i}`])) {
-            thresholds = true;
+        // vis-1 evaluates thresholds only for number columns
+        if (format === 'number') {
+            if (isSet(old[`iTblCellThresholds-oid${i}`])) {
+                thresholdsFromDp = true;
+            }
+            if (isSet(old[`iTblCellThresholdsText${i}`])) {
+                // Without key the column is addressed by its position (0-based index of the row keys)
+                const columnKey = isSet(key) ? String(key) : String(i - 1);
+                if (!appendCellConditions(data, columnKey, String(old[`iTblCellThresholdsText${i}`]))) {
+                    thresholdsInvalid = true;
+                }
+            }
         }
     }
     if (mappedCols === 0) {
@@ -1007,8 +1064,11 @@ function appendTableColumns(old: OldData, data: NewData, colCount: number): Migr
     } else if (mappedCols < colCount) {
         notes.push({ key: 'migration_note_table_some_columns', args: [mappedCols, colCount] });
     }
-    if (thresholds) {
-        notes.push({ key: 'migration_note_table_thresholds' });
+    if (thresholdsFromDp) {
+        notes.push({ key: 'migration_note_table_thresholds_dp' });
+    }
+    if (thresholdsInvalid) {
+        notes.push({ key: 'migration_note_table_thresholds_invalid' });
     }
     notes.push({ key: 'migration_note_table_style' });
     return notes;
@@ -1051,11 +1111,13 @@ function convertJsonTable(widget: VisWidget): ConvertedEntry {
     if (isSet(old.iTblRowEvenTextColor) && !isSet(widget.style?.color)) {
         css.color = old.iTblRowEvenTextColor;
     }
+    // Before wrapWidget: the number of cell conditions decides which indexed groups get checked
+    const notes = appendTableColumns(old, data, colCount);
     return {
         widget: wrapWidget('tplInventwoWidgetTable', data, widget, css),
         mapping: 'table',
         quality: 'partial',
-        notes: appendTableColumns(old, data, colCount),
+        notes,
     };
 }
 
