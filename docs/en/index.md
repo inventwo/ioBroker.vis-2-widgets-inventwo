@@ -138,9 +138,9 @@ Ready-made forms for every widget — cards, tiles, segmented buttons, clocks, c
 
 ## Themes
 
-Couple widgets to a theme — a shared set of colors, corners, border, shadow and font — and restyle the whole dashboard in one place. Twelve themes are built in, and the theme manager lets you create your own.
+Couple widgets to a theme — a shared set of colors, corners, border, shadow and font — and restyle the whole dashboard in one place. Thirteen themes are built in, and the theme manager lets you create your own.
 
-![The same dashboard in all twelve built-in themes](../../img/themes_overview.png)
+![The same dashboard in the built-in themes](../../img/themes_overview.png)
 
  Every theme value is a datapoint, so scripts can switch between a light and a dark theme or change the accent color. The values are also available as CSS variables, e.g. `var(--iw-background)` as view background (see [View background that follows the theme](themes.md#view-background-that-follows-the-theme)).
 

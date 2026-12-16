@@ -138,9 +138,9 @@ Fertige Formen für jedes Widget — Karten, Kacheln, Segment-Buttons, Uhren, Fa
 
 ## Themes
 
-Kopple Widgets an ein Theme — einen gemeinsamen Satz aus Farben, Ecken, Rahmen, Schatten und Schrift — und gestalte das ganze Dashboard an einer Stelle um. Zwölf Themes sind mitgeliefert, im Theme-Manager legst du eigene an.
+Kopple Widgets an ein Theme — einen gemeinsamen Satz aus Farben, Ecken, Rahmen, Schatten und Schrift — und gestalte das ganze Dashboard an einer Stelle um. Dreizehn Themes sind mitgeliefert, im Theme-Manager legst du eigene an.
 
-![Dasselbe Dashboard in allen zwölf mitgelieferten Themes](../../img/themes_overview.png)
+![Dasselbe Dashboard in den mitgelieferten Themes](../../img/themes_overview.png)
 
  Jeder Theme-Wert ist ein Datenpunkt, sodass Skripte zwischen einem hellen und einem dunklen Theme wechseln oder die Akzentfarbe ändern können. Die Werte stehen außerdem als CSS-Variablen bereit, z. B. `var(--iw-background)` als View-Hintergrund (siehe [View-Hintergrund mit dem Theme wechseln](themes.md#view-hintergrund-mit-dem-theme-wechseln)).
 

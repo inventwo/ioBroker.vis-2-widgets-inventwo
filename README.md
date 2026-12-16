@@ -7,9 +7,9 @@
 [![Downloads](https://img.shields.io/npm/dm/iobroker.vis-2-widgets-inventwo.svg)](https://www.npmjs.com/package/iobroker.vis-2-widgets-inventwo)
 [![Paypal Donation](https://img.shields.io/badge/paypal-donate%20|%20spenden-green.svg)](https://www.paypal.com/donate/?hosted_button_id=7W6M3TFZ4W9LW)
 
-**Build dashboards that look exactly the way you want.** A set of 12 widgets for **ioBroker vis 2.0** with one idea: every widget can be styled down to the last detail - colors and gradients, shapes, shadows, borders, fonts, sizes - without a single line of CSS.
+**Build dashboards that look exactly the way you want.** A set of widgets for **ioBroker vis 2.0** with one idea: every widget can be styled down to the last detail - colors and gradients, shapes, shadows, borders, fonts, sizes - without a single line of CSS.
 
-**New: [Themes](#themes) and [Presets](#presets).** Restyle the whole dashboard with one click - twelve built-in themes, your own themes, and a Theme Customizer widget that lets you change theme and colors right on the wall tablet. Presets give every widget a ready-made form, from cards and tiles to clocks, gauges and rings.
+**New: [Themes](#themes) and [Presets](#presets).** Restyle the whole dashboard with one click - thirteen built-in themes, your own themes, and a Theme Customizer widget that lets you change theme and colors right on the wall tablet. Presets give every widget a ready-made form, from cards and tiles to clocks, gauges and rings.
 
 ![Dark dashboard built with inventwo widgets](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/showcase_dark.png)
 
@@ -19,7 +19,8 @@
 
 ## Why these widgets?
 
-- 🌗 **Themes with a live customizer** - couple widgets to a theme and switch the look of the whole dashboard at once: twelve built-in themes, your own themes in a theme manager, and a [Theme Customizer](#theme-customizer) widget for changes at runtime.
+- 🌗 **Themes with a live customizer** - couple widgets to a theme and switch the look of the whole dashboard at once: thirteen built-in themes, your own themes in a theme manager, and a [Theme Customizer](#theme-customizer) widget for changes at runtime.
+- ✨ **Life on the dashboard** - the [Effects](#effects) widget adds snow, rain, confetti, aurora and more, and Universal tiles get animated borders and click animations.
 - 🧱 **Presets** - ready-made forms for every widget (cards, tiles, segmented buttons, clocks, color wheel, gauges, rings, agenda …) to insert from a gallery, plus your own presets to reuse anywhere.
 - 🎨 **Total design freedom** - gradients, glow, glass, neumorphism, hexagons, stars or your own polygon. Every color field accepts any CSS color, including `linear-gradient(...)`.
 - 🧩 **One widget, many jobs** - the [Universal widget](#universal) is a switch, button, navigation tile, status display, dialog opener, color picker, clock and more, with its own look for every state.
@@ -55,13 +56,13 @@ A device table with number and time formats and conditional row colors, gauges w
 
 ## Themes
 
-![The same dashboard in all twelve built-in themes](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/themes_overview.png)
+![The same dashboard in the built-in themes](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/themes_overview.png)
 
-*One dashboard, twelve looks - nothing changed but the theme.*
+*One dashboard, many looks - nothing changed but the theme.*
 
 A theme is a shared set of **colors, corners, border, shadow and font**. Couple a widget to a theme in the attribute group **inventwo - Theme** and it takes its look from there; change the theme and every coupled widget follows immediately - in the editor and on every display.
 
-- **Twelve built-in themes:** Graphite, Linen, Ocean, Glass, Retro 98, Neo Brutal, Synthwave, Terminal, Soft Pastel, Night Vision, High Contrast and Forest
+- **Thirteen built-in themes:** Graphite, Linen, Ocean, Glass, Retro 98, Neo Brutal, Synthwave, Terminal, Soft Pastel, Night Vision, High Contrast, Forest and Frost (with falling snow)
 - **Own values always win** - override a single color on one widget, the rest still follows the theme; decoupling keeps the current look
 - **Theme manager** in the editor: create, duplicate, rename, edit with live preview, export and import themes, reset built-in themes to the original
 - **Every theme value is a datapoint** under `vis-2-widgets-inventwo.0.themes` - switch to a dark theme at sunset with a script, or change the accent color from anywhere
@@ -84,7 +85,7 @@ The **[Theme Customizer](#theme-customizer)** widget brings all of this to the d
 Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, feedback - while the theme provides the colors. Open **Presets** in the widget palette to browse them with preview pictures and insert a new widget with one click.
 
 - **Built-in presets for every widget type**, e.g. Card, Tile, Segmented Buttons, Neumorphic, Hexagon, Slider, Thermostat, Needle Gauge, Table and Month Calendar
-- **Ready-made templates** that also set up the widget for you: Analog Clock, Minimal Clock, Color Wheel, White Tone, Plus/Minus Buttons, Popup Tile, Shutter, Half Gauge, Progress Ring, Dimmer Ring, Vertical Ticker and Agenda - just pick the datapoint
+- **Ready-made templates** that also set up the widget for you: Analog Clock, Minimal Clock, Color Wheel, White Tone, Plus/Minus Buttons, Popup Tile, Shutter, Half Gauge, Progress Ring, Dimmer Ring, Vertical Ticker, Agenda, Digital Clock, Flip Clock and Segment Clock - just pick the datapoint
 - **Your own presets:** save the design of any widget, apply it to many widgets at once, copy and paste designs, export and import them as a file; they are stored on the server and available in all projects
 - Datapoints, texts, actions and passwords are never part of a preset
 
@@ -102,11 +103,13 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 | [**Switch**](#switch) | Toggle switch with custom values and labels |
 | [**Checkbox**](#checkbox) | Checkbox with custom values and labels |
 | [**Dropdown**](#dropdown) | Selection list filled from the states of a datapoint, with conditional background |
+| [**Input**](#input) | Input field for text, numbers, time, date or date and time |
 | [**Table**](#table) | JSON data as a table: formats, sorting, filters, pagination, row colors |
 | [**Calendar**](#calendar) | Month calendar as date picker or date display |
 | [**Event Calendar**](#event-calendar) | Google-Calendar-style view for appointments (month, week, day, year, lists) |
 | [**Marquee**](#marquee) | Scrolling text ticker in any direction |
 | [**Value List**](#value-list) | Bullet list from a text or datapoint |
+| [**Effects**](#effects) | Snow, rain, confetti, aurora and more - in a tile, in front of or behind the view |
 | [**Theme Customizer**](#theme-customizer) | Change theme, colors, corners, border, shadow and font at runtime |
 
 > Every widget page in the [documentation](docs/README.md) lists all settings in detail.
@@ -117,7 +120,7 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 
 *The flagship widget.* One tile that reacts to your data and looks different in every state.
 
-![Preview Universal Widget](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/preview_universal_widget.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_universal.png" alt="Universal widget" width="360">
 
 **What happens on click (type)**
 - **Switch** toggles a datapoint between two values; **Button** sends a value - optionally only while pressed ("hold") or with automatic reset after a time
@@ -137,6 +140,8 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 
 **Design**
 - Shapes: rectangle, triangle, diamond, pentagon, hexagon, heptagon, octagon, star or a **custom polygon**, with rotation and corner radius
+- **Animated border** (rotating gradient, spark, marching ants, pulse) and **click animations**
+- Digital clock with a **7-segment display** design
 - Rounded or chamfered corners, borders, several outer and inner shadows, gradient backgrounds, spacing and alignment
 
 ![Preview Shapes](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/preview_shapes.png)
@@ -148,7 +153,7 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 
 ## Slider
 
-![Preview Slider](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/preview_sliders.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_slider.png" alt="Slider" width="260">
 
 Horizontal or vertical, with min/max, step, scale (automatic or custom marks) and value label. Works as an input or as a **read-only bar display**.
 
@@ -159,7 +164,7 @@ Horizontal or vertical, with min/max, step, scale (automatic or custom marks) an
 
 ## Radial Slider
 
-![Preview Radial Slider](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/src-widgets/public/img/vis-widget-inventwo-radial-slider.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_radial_slider.png" alt="Radial Slider" width="190">
 
 A circular slider that doubles as a **gauge** for temperatures, power, humidity and more.
 
@@ -172,7 +177,7 @@ A circular slider that doubles as a **gauge** for temperatures, power, humidity 
 
 ## Switch
 
-![Preview Switches](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/preview_switches.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_switch.png" alt="Switch" width="200">
 
 Toggle switch for boolean or any two-state datapoint: own values for on/off, texts per state, label position, and fully styled track and thumb (colors, size, radius, shadows, gradients).
 
@@ -180,7 +185,7 @@ Toggle switch for boolean or any two-state datapoint: own values for on/off, tex
 
 ## Checkbox
 
-![Preview Checkbox](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/preview_checkbox.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_checkbox.png" alt="Checkbox" width="200">
 
 Checkbox with own true/false values, texts per state, label position, and custom box size and colors.
 
@@ -188,7 +193,7 @@ Checkbox with own true/false values, texts per state, label position, and custom
 
 ## Dropdown
 
-![Preview Dropdown](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/src-widgets/public/img/vis-widget-inventwo-dropdown.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_dropdown.png" alt="Dropdown" width="220">
 
 Selection list that takes its options from the states list of the datapoint, or from your own list of values. Optional title, read-only mode, **background color by condition**, and full control over font, colors, border, radius and shadows.
 
@@ -196,24 +201,37 @@ Selection list that takes its options from the states list of the datapoint, or 
 
 ## Table
 
-![Preview Table](https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/preview_table.png)
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_table.png" alt="Table" width="340">
 
 Turns a JSON datapoint into a table.
 
 - Columns with title, width, alignment, prefix/suffix and **formats**: text, number, boolean, date/time, image, link, IP address; calculated columns via formula
 - **Sorting** (also multi-column), **column filters**, pagination, sticky header, sum row
 - **Row colors by condition** - highlight errors, warnings, thresholds
+- **Cell color conditions** - color single cells (text and background) depending on the value of the same or another column
 - Header and row styling, borders, rounded corners, shadows
 
 📖 [Table documentation](docs/en/widgets/table-widget.md)
 
+## Input
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_input.png" alt="Input" width="230">
+
+One input field for **text, numbers, time, date or date and time**. Maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and a read-only mode; fully styleable, with themes and presets.
+
+📖 [Input documentation](docs/en/widgets/input-widget.md)
+
 ## Calendar
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_calendar.png" alt="Calendar" width="250">
 
 A month calendar as **date picker**, read-only date display or "today" highlighter. Timestamp or ISO date, past/future lock, week numbers, adjustable day size and full color styling per part (header, weekdays, days, selected day, today).
 
 📖 [Calendar documentation](docs/en/widgets/calendar-widget.md)
 
 ## Event Calendar
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_event_calendar.png" alt="Event Calendar" width="400">
 
 Google-Calendar-style view of appointments, fed from a JSON datapoint (for example from the **ical** adapter).
 
@@ -225,15 +243,27 @@ Google-Calendar-style view of appointments, fed from a JSON datapoint (for examp
 
 ## Marquee
 
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_marquee.png" alt="Marquee" width="260">
+
 Scrolling ticker for long texts and notifications: from a datapoint or fixed text, direction left/right/up/down, speed, gap, pause on hover, background.
 
 📖 [Marquee documentation](docs/en/widgets/marquee-widget.md)
 
 ## Value List
 
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_value_list.png" alt="Value List" width="220">
+
 Bullet list from a single text value with any separator. Bullet types (disc, circle, square, dash, arrow, numbers, custom character), bullet color, spacing and padding.
 
 📖 [Value List documentation](docs/en/widgets/value-list-widget.md)
+
+## Effects
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_effects.png" alt="Effects" width="240">
+
+Animated effects for your dashboard: snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, embers, hearts, warp, scanlines and the backgrounds aurora, flowing gradient, sunset, waves, synthwave grid, fog and lava lamp. Place them inside a tile, in front of the screen or behind the view, with own colors, shapes, emojis, size and movement. Save your own effects and let a theme show one automatically.
+
+📖 [Effects documentation](docs/en/widgets/effects-widget.md)
 
 ## Theme Customizer
 
@@ -274,6 +304,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Docs: README, adapter description and documentation updated (Input and Effects widgets, thirteen built-in themes)
 - New widget **Input**: one input field for text, numbers, time, date or date and time; with maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and read-only mode; fully styleable, supports themes and design presets
 - Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
 - Design presets: new built-in presets "Digital Clock", "Flip Clock" and "Segment Clock" for the Universal widget
