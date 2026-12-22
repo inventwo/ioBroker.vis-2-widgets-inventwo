@@ -55,8 +55,6 @@
     "custom_inventwo_migration_note_table_no_columns": "Nessuna chiave di colonna trovata: imposta le chiavi JSON delle colonne nell'editor vis-2.",
     "custom_inventwo_migration_note_table_some_columns": "Solo %s di %s colonne hanno una chiave: controlla le altre.",
     "custom_inventwo_migration_note_table_style": "Tabella: controlla l'aspetto (la spaziatura delle righe e i colori del testo separati per riga non vengono presi in considerazione).",
-    "custom_inventwo_migration_note_table_thresholds_dp": "Le soglie di un punto dati non possono essere acquisite: utilizzare le condizioni della cella del widget della tabella.",
-    "custom_inventwo_migration_note_table_thresholds_invalid": "Il testo di soglia di una colonna non è un JSON valido e non è stato preso in carico: utilizza le condizioni della cella del widget della tabella.",
     "custom_inventwo_migration_note_valuelist_bullet": "Lo stile elenco \"%s\" non esiste in vis-2 – viene utilizzato un punto.",
     "custom_inventwo_migration_nothing": "Non sono presenti vecchi widget inventtwo vis-1 in questo progetto.",
     "custom_inventwo_migration_preview_text": "L'analisi non cambia nulla. Mostra cosa farebbe la migrazione.",

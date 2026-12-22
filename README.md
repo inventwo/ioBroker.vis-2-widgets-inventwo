@@ -222,8 +222,7 @@ Turns a JSON datapoint into a table.
 
 - Columns with title, width, alignment, prefix/suffix and **formats**: text, number, boolean, date/time, image, link, IP address; calculated columns via formula
 - **Sorting** (also multi-column), **column filters**, pagination, sticky header, sum row
-- **Row colors by condition** - highlight errors, warnings, thresholds
-- **Cell color conditions** - color single cells (text and background) depending on the value of the same or another column
+- **Colors by condition** - highlight errors, warnings, thresholds: whole rows or single cells, compared with a fixed value or another column
 - Header and row styling, borders, rounded corners, shadows
 
 📖 [Table documentation](docs/en/widgets/table-widget.md)
@@ -322,7 +321,7 @@ It shows a preview first, can write the result into a new project or back up the
 - New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
 - New widget **Input**: input field for text, numbers, time and date with limits, formats, prefix/suffix and read-only mode
 - Universal: new "7-segment display" design for the digital clock and built-in presets "Digital Clock", "Flip Clock" and "Segment Clock"
-- Table: new cell color conditions based on the value of the same or another column; the vis-1 migration takes over the thresholds of the JSON table
+- Table: row color conditions can also color a single cell (of the same or another column) and compare with another column instead of a fixed value; the vis-1 migration takes over the thresholds of the JSON table; value colors now also work without configured columns
 - Table: fixed row conditions, only the first matching condition of a row was applied, so a second column stayed uncolored
 - Slider and Radial Slider: values outside of min/max are drawn at the nearer end, the shown number stays the datapoint value
 - All operable widgets (Universal, Switch, Checkbox, Slider, Radial Slider, Dropdown, Input, Calendar, Thermostat, Theme Customizer) can be locked at runtime with "Read only" (also with a binding) or a "Lock datapoint", optionally inverted (#374)

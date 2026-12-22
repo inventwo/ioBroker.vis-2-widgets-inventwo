@@ -118,39 +118,26 @@ Beispiel: `WDL, YYYY (KW/52)` → `Freitag, 2025 (27/52)`
 
 ### Zeilenfarbkonditionen
 
-Du kannst die Hintergrundfarbe einer Zeile automatisch je nach dem Wert einer bestimmten Zelle ändern. Das ist ideal, um kritische oder auffällige Zeilen hervorzuheben.
+Färbe Zeilen oder einzelne Zellen abhängig vom Wert einer Spalte ein. Eine Bedingung kann die ganze Zeile, eine Zelle oder beides färben.
 
 | Einstellung | Beschreibung |
 |-------------|--------------|
 | **Anzahl der Bedingungen** | Anzahl der Farbregeln, die hinzugefügt werden sollen. |
-| **Spaltenschlüssel oder Index** | Der JSON-Schlüsselname oder ein (0-basierter) Spaltenindex zur Auswertung. |
-| **Vergleichsoperator** | Art des Vergleichs: **Gleich**, **Nicht gleich**, **Größer**, **Untere**, **Größer gleich**, **Untere gleich**. |
-| **Wert** | Der Wert, gegen den verglichen wird. |
-| **Zeilenfarbe** | Hintergrundfarbe, die auf die gesamte übereinstimmende Zeile angewendet wird. |
-| **Wertfarbe (ganze Zeile)** | Textfarbe, die auf alle Zellen der übereinstimmenden Zeile angewendet wird. |
-| **Wertfarbe (nur Spalte)** | Textfarbe, die nur auf die Zelle in der Bedingungsspalte angewendet wird. |
-
-**Alle** zutreffenden Bedingungen werden angewendet, so können z. B. zwei Spalten derselben Zeile gleichzeitig eingefärbt werden. Setzen mehrere Bedingungen dieselbe Eigenschaft (Zeilenfarbe, Wertfarbe der Zeile oder Wertfarbe derselben Spalte), gewinnt die erste. Alle anderen Zeilenfarben (ungerade/gerade im Wechsel) werden von einer zutreffenden Bedingung überschrieben.
-
----
-
-### Zellfarbbedingungen
-
-Mit Zellbedingungen färbst du einzelne Zellen ein – abhängig vom Wert einer Spalte. Die Zelle kann ihren eigenen Wert prüfen (z. B. Zahl über 80 → rot) oder den Wert einer anderen Spalte (z. B. Status-Spalte „Fehler“ → Wert-Spalte rot).
-
-| Einstellung | Beschreibung |
-|-------------|--------------|
-| **Anzahl der Zellbedingungen** | Anzahl der Regeln, die hinzugefügt werden sollen. |
 | **Spaltenschlüssel oder Index (zu prüfender Wert)** | Der JSON-Schlüsselname oder ein (0-basierter) Spaltenindex, dessen Wert geprüft wird. |
 | **Vergleichsoperator** | **Gleich**, **Nicht gleich**, **Größer**, **Untere**, **Größer gleich**, **Untere gleich**. Zahlen werden numerisch verglichen. |
 | **Wert** | Der Wert, gegen den verglichen wird. |
-| **Zielspalte (Schlüssel oder Index)** | Spalte, deren Zelle eingefärbt wird. Leer = die geprüfte Spalte selbst. |
-| **Textfarbe der Zelle** | Textfarbe der eingefärbten Zelle. |
-| **Hintergrundfarbe der Zelle** | Hintergrundfarbe der eingefärbten Zelle (auch Farbverläufe möglich). |
+| **Vergleichsspalte (Schlüssel oder Index)** | Optional: vergleicht mit dem Wert dieser Spalte derselben Zeile statt mit **Wert**. Fehlt die Spalte in einer Zeile, greift die Bedingung dort nicht. |
+| **Zeilenfarbe** | Hintergrundfarbe der gesamten Zeile. |
+| **Wertfarbe (ganze Zeile)** | Textfarbe aller Zellen der Zeile. |
+| **Zielspalte (Schlüssel oder Index)** | Spalte, deren Zelle mit den beiden folgenden Farben eingefärbt wird. Leer = die geprüfte Spalte selbst. |
+| **Textfarbe der Zelle** | Textfarbe dieser Zelle. |
+| **Hintergrundfarbe der Zelle** | Hintergrundfarbe dieser Zelle (auch Farbverläufe möglich). |
 
-Auch hier werden **alle** zutreffenden Regeln angewendet; anders als bei den Zeilenbedingungen gewinnt bei gleicher Eigenschaft aber die spätere Regel. Zellfarben überschreiben die Farben der Zeilenbedingungen.
+**Alle** zutreffenden Bedingungen werden angewendet, so können z. B. zwei Spalten derselben Zeile gleichzeitig eingefärbt werden. Setzen mehrere Bedingungen dieselbe Eigenschaft, gewinnt die erste. Die Farbe einer Zelle überschreibt die Wertfarbe der Zeile, die Zeilenfarbe überschreibt den Wechsel zwischen ungeraden und geraden Zeilen.
 
-Beim Umstellen aus vis-1 werden die Schwellwerte der Zahlenspalten (Text mit `comparator`, `value`, `color`, `background`) als Zellbedingungen übernommen. Schwellwerte aus einem Datenpunkt lassen sich nicht übernehmen.
+Beispiel: `stable` mit **Nicht gleich** und Vergleichsspalte `npm` färbt `stable` überall dort, wo die beiden Versionen voneinander abweichen. **Größer** und **Untere** vergleichen Versionsnummern wie `1.14.0` als Text und sind dafür nicht zuverlässig.
+
+Beim Umstellen aus vis-1 werden die Schwellwerte der Zahlenspalten (Text mit `comparator`, `value`, `color`, `background`) als Bedingungen übernommen. Schwellwerte aus einem Datenpunkt lassen sich nicht übernehmen.
 
 ---
 

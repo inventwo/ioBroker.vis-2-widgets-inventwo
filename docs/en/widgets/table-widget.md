@@ -118,39 +118,26 @@ Example: `WDL, YYYY (KW/52)` → `Friday, 2025 (27/52)`
 
 ### Row color conditions
 
-You can automatically change a row's background color based on the value of a specific cell. This is great for highlighting critical or noteworthy rows.
+Color rows or single cells depending on the value of a column. A condition can color the whole row, one cell, or both.
 
 | Setting | What it does |
 |---------|-------------|
 | **Number of conditions** | How many color rules to add. |
-| **Column key or index** | The JSON key name, or a column index (0-based) to evaluate. |
-| **Comparison operator** | How to compare: **Equal**, **Not equal**, **Greater**, **Less**, **Greater equal**, **Less equal**. |
-| **Value** | The value to compare against. |
-| **Row color** | Background color applied to the entire matching row. |
-| **Value color (whole row)** | Text color applied to all cells in the matching row. |
-| **Value color (column only)** | Text color applied only to the cell in the condition column. |
-
-**All** matching conditions are applied, so for example two columns of the same row can be colored at once. If several conditions set the same property (row color, row value color, or value color of the same column), the first one wins. All other row colors (odd/even alternating) are overridden by a matching condition.
-
----
-
-### Cell color conditions
-
-Cell conditions color single cells depending on the value of a column. The cell can check its own value (e.g. number above 80 → red) or the value of another column (e.g. status column "error" → value column red).
-
-| Setting | Description |
-|---------|-------------|
-| **Number of cell conditions** | Number of rules to add. |
 | **Column key or index (value to check)** | The JSON key name or a (0-based) column index whose value is checked. |
-| **Comparison operator** | How to compare: **Equal**, **Not equal**, **Greater**, **Less**, **Greater equal**, **Less equal**. Numbers are compared numerically. |
+| **Comparison operator** | **Equal**, **Not equal**, **Greater**, **Less**, **Greater equal**, **Less equal**. Numbers are compared numerically. |
 | **Value** | The value to compare against. |
-| **Target column (key or index)** | Column whose cell is colored. Empty = the checked column itself. |
-| **Cell text color** | Text color of the colored cell. |
-| **Cell background color** | Background color of the colored cell (gradients are possible too). |
+| **Compare column (key or index)** | Optional: compares with the value of this column in the same row instead of **Value**. If a row lacks the column, the condition does not apply there. |
+| **Row color** | Background color of the entire row. |
+| **Value color (whole row)** | Text color of all cells in the row. |
+| **Target column (key or index)** | Column whose cell gets the following two colors. Empty = the checked column itself. |
+| **Cell text color** | Text color of that cell. |
+| **Cell background color** | Background color of that cell (gradients are possible too). |
 
-Here too **all** matching rules are applied; unlike the row conditions, for the same property the later rule wins. Cell colors override the colors of the row conditions.
+**All** matching conditions are applied, so for example two columns of the same row can be colored at once. If several conditions set the same property, the first one wins. A cell color overrides the row value color, the row color overrides the odd/even alternation.
 
-When migrating from vis-1, the thresholds of the number columns (text with `comparator`, `value`, `color`, `background`) are taken over as cell conditions. Thresholds from a datapoint cannot be taken over.
+Example: `stable` with **Not equal** and compare column `npm` colors `stable` wherever the two versions differ. **Greater** and **Less** compare version numbers such as `1.14.0` as text and are not reliable for them.
+
+When migrating from vis-1, the thresholds of the number columns (text with `comparator`, `value`, `color`, `background`) are taken over as conditions. Thresholds from a datapoint cannot be taken over.
 
 ---
 

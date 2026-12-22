@@ -55,8 +55,6 @@
     "custom_inventwo_migration_note_table_no_columns": "未找到列键 – 在 vi​​s-2 编辑器中设置列的 JSON 键。",
     "custom_inventwo_migration_note_table_some_columns": "%s 列中只有 %s 有键 - 检查其他列。",
     "custom_inventwo_migration_note_table_style": "表：检查外观（行间距和每行单独的文本颜色不被接管）。",
-    "custom_inventwo_migration_note_table_thresholds_dp": "数据点的阈值无法被接管 - 使用表格小部件的单元格条件。",
-    "custom_inventwo_migration_note_table_thresholds_invalid": "列的阈值文本不是有效的 JSON，并且未被接管 - 使用表格小部件的单元格条件。",
     "custom_inventwo_migration_note_valuelist_bullet": "vis-2 中不存在列表样式“%s”——使用了点。",
     "custom_inventwo_migration_nothing": "该项目中没有旧的 inventtwo vis-1 小部件。",
     "custom_inventwo_migration_preview_text": "分析没有任何改变。它显示了迁移会做什么。",

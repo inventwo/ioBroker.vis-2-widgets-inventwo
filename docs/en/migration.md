@@ -77,7 +77,7 @@ To get them back, select the original project under **Original vis-1 project (op
 | Switch (rocker) | Switch Widget | check size and colors |
 | Value list | Value List Widget | complete (some list styles do not exist) |
 | Marquee | Marquee Widget | set the speed again |
-| JSON table | Table Widget | columns, formats, colors and thresholds (as cell conditions) are taken over; check the look |
+| JSON table | Table Widget | columns, formats, colors and thresholds (as row color conditions) are taken over; check the look |
 | Slider (simple) | Slider Widget | check labels and value display |
 
 Colors (including the hover colors for background, border and shadows; for the radio button list the hover background color), texts, images, corner radius, shadows, borders, alignment, spacing and opacity of the Universal and Multi widgets are taken over. The text size and the text shadow are moved to the CSS settings of the widget (`font-size`, `text-shadow`).

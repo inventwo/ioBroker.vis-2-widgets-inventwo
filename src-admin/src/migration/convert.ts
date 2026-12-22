@@ -119,7 +119,6 @@ const WIDGET_GROUPS: Record<string, { groups: string[]; indexed?: [string, strin
             'common',
             'attr_group_sorting',
             'attr_group_row_color_conditions',
-            'attr_group_cell_color_conditions',
             'attr_content_css_table',
             'attr_group_css_border_radius',
             'attr_group_css_border',
@@ -127,7 +126,7 @@ const WIDGET_GROUPS: Record<string, { groups: string[]; indexed?: [string, strin
         ],
         indexed: [
             ['countColumns', 'countColumns'],
-            ['countCellConditions', 'countCellConditions'],
+            ['countRowConditions', 'countRowConditions'],
         ],
     },
     tplInventwoWidgetSlider: {
@@ -965,7 +964,7 @@ function convertMarquee(widget: VisWidget): ConvertedEntry {
     };
 }
 
-/** vis-1 threshold comparator → vis-2 comparison operator of the cell conditions */
+/** vis-1 threshold comparator → vis-2 comparison operator of the row conditions */
 const THRESHOLD_COMPARATOR_MAP: Record<string, string> = {
     '>': '>',
     '<': '<',
@@ -977,11 +976,12 @@ const THRESHOLD_COMPARATOR_MAP: Record<string, string> = {
 };
 
 /**
- * vis-1 thresholds of a number column (JSON text `[{comparator, value, color, background}]`) → vis-2 cell conditions
- * (countCellConditions, cellConditionKey1, ...). The cell tests its own value, so there is no target column.
+ * vis-1 thresholds of a number column (JSON text `[{comparator, value, color, background}]`) → vis-2 row conditions
+ * (countRowConditions, rowConditionKey1, ...). The cell tests its own value, so there is no target column.
+ * In vis-1 a later threshold overrides an earlier one, in vis-2 the first match wins, so the order is reversed.
  * Returns false, if the JSON text cannot be read.
  */
-function appendCellConditions(data: NewData, columnKey: string, jsonText: string): boolean {
+function appendThresholdConditions(data: NewData, columnKey: string, jsonText: string): boolean {
     let thresholds: unknown;
     try {
         thresholds = JSON.parse(jsonText);
@@ -991,18 +991,18 @@ function appendCellConditions(data: NewData, columnKey: string, jsonText: string
     if (!Array.isArray(thresholds)) {
         return false;
     }
-    thresholds.forEach(entry => {
+    [...thresholds].reverse().forEach(entry => {
         const operator = THRESHOLD_COMPARATOR_MAP[String(entry?.comparator ?? '').trim()];
         if (!operator || !isSet(entry?.value) || (!isSet(entry.color) && !isSet(entry.background))) {
             return;
         }
-        const n = (Number(data.countCellConditions) || 0) + 1;
-        data.countCellConditions = n;
-        data[`cellConditionKey${n}`] = columnKey;
-        data[`cellConditionOperator${n}`] = operator;
-        data[`cellConditionValue${n}`] = String(entry.value);
-        setIf(data, `cellConditionColor${n}`, entry.color);
-        setIf(data, `cellConditionBackground${n}`, entry.background);
+        const n = (Number(data.countRowConditions) || 0) + 1;
+        data.countRowConditions = n;
+        data[`rowConditionKey${n}`] = columnKey;
+        data[`rowConditionOperator${n}`] = operator;
+        data[`rowConditionValue${n}`] = String(entry.value);
+        setIf(data, `rowConditionColumnValueColor${n}`, entry.color);
+        setIf(data, `rowConditionColumnBackground${n}`, entry.background);
     });
     return true;
 }
@@ -1053,7 +1053,7 @@ function appendTableColumns(old: OldData, data: NewData, colCount: number): Migr
             if (isSet(old[`iTblCellThresholdsText${i}`])) {
                 // Without key the column is addressed by its position (0-based index of the row keys)
                 const columnKey = isSet(key) ? String(key) : String(i - 1);
-                if (!appendCellConditions(data, columnKey, String(old[`iTblCellThresholdsText${i}`]))) {
+                if (!appendThresholdConditions(data, columnKey, String(old[`iTblCellThresholdsText${i}`]))) {
                     thresholdsInvalid = true;
                 }
             }
@@ -1111,7 +1111,7 @@ function convertJsonTable(widget: VisWidget): ConvertedEntry {
     if (isSet(old.iTblRowEvenTextColor) && !isSet(widget.style?.color)) {
         css.color = old.iTblRowEvenTextColor;
     }
-    // Before wrapWidget: the number of cell conditions decides which indexed groups get checked
+    // Before wrapWidget: the number of row conditions decides which indexed groups get checked
     const notes = appendTableColumns(old, data, colCount);
     return {
         widget: wrapWidget('tplInventwoWidgetTable', data, widget, css),

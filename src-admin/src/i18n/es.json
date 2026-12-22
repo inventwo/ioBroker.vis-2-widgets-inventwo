@@ -55,8 +55,6 @@
     "custom_inventwo_migration_note_table_no_columns": "No se encontraron claves de columna: configure las claves JSON de las columnas en el editor vis-2.",
     "custom_inventwo_migration_note_table_some_columns": "Sólo %s de %s columnas tienen una clave; verifique las demás.",
     "custom_inventwo_migration_note_table_style": "Tabla: compruebe el aspecto (el espaciado entre filas y los colores de texto separados por fila no se tienen en cuenta).",
-    "custom_inventwo_migration_note_table_thresholds_dp": "Los umbrales de un punto de datos no se pueden asumir; utilice las condiciones de celda del widget de tabla.",
-    "custom_inventwo_migration_note_table_thresholds_invalid": "El texto del umbral de una columna no es JSON válido y no se tomó el control; utilice las condiciones de celda del widget de tabla.",
     "custom_inventwo_migration_note_valuelist_bullet": "El estilo de lista \"%s\" no existe en vis-2; se utiliza un punto.",
     "custom_inventwo_migration_nothing": "No hay widgets antiguos de inventwo vis-1 en este proyecto.",
     "custom_inventwo_migration_preview_text": "El análisis no cambia nada. Muestra lo que haría la migración.",

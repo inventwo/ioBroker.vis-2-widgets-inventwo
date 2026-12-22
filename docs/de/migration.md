@@ -77,7 +77,7 @@ Um sie zurückzuholen, unter **Ursprüngliches vis-1-Projekt (optional)** das ur
 | Switch (Wippe) | Switch Widget | Größe und Farben prüfen |
 | Value List | Value List Widget | vollständig (einige Listenstile gibt es nicht) |
 | Marquee | Marquee Widget | Geschwindigkeit neu einstellen |
-| JSON-Tabelle | Table Widget | Spalten, Formate, Farben und Schwellwerte (als Zellbedingungen) werden übernommen; Aussehen prüfen |
+| JSON-Tabelle | Table Widget | Spalten, Formate, Farben und Schwellwerte (als Zeilenbedingungen) werden übernommen; Aussehen prüfen |
 | Slider (simple) | Slider Widget | Beschriftungen und Wertanzeige prüfen |
 
 Farben (auch die Hover-Farben für Hintergrund, Rahmen und Schatten; bei der Radiobutton-Liste die Hover-Hintergrundfarbe), Texte, Bilder, Eckenradius, Schatten, Rahmen, Ausrichtung, Abstände und Transparenz der Universal- und Multi-Widgets werden übernommen. Textgröße und Textschatten wandern in die CSS-Einstellungen des Widgets (`font-size`, `text-shadow`).

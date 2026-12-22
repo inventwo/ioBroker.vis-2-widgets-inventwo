@@ -88,16 +88,12 @@ interface TableRxData {
     [key: `rowConditionKey${number}`]: string;
     [key: `rowConditionOperator${number}`]: '===' | '!=' | '>' | '<' | '>=' | '<=';
     [key: `rowConditionValue${number}`]: string;
+    [key: `rowConditionCompareColumn${number}`]: string;
     [key: `rowConditionColor${number}`]: string;
     [key: `rowConditionValueColor${number}`]: string;
+    [key: `rowConditionTarget${number}`]: string;
     [key: `rowConditionColumnValueColor${number}`]: string;
-    countCellConditions: number;
-    [key: `cellConditionKey${number}`]: string;
-    [key: `cellConditionOperator${number}`]: '===' | '!=' | '>' | '<' | '>=' | '<=';
-    [key: `cellConditionValue${number}`]: string;
-    [key: `cellConditionTarget${number}`]: string;
-    [key: `cellConditionColor${number}`]: string;
-    [key: `cellConditionBackground${number}`]: string;
+    [key: `rowConditionColumnBackground${number}`]: string;
 }
 
 interface TableWidgetState extends VisRxWidgetState {
@@ -643,6 +639,12 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                             label: 'row_color_condition_value',
                         },
                         {
+                            name: 'rowConditionCompareColumn',
+                            type: 'text',
+                            label: 'color_condition_compare_column',
+                            tooltip: 'tooltip_color_condition_compare_column',
+                        },
+                        {
                             name: 'rowConditionColor',
                             type: 'color',
                             label: 'row_color_condition_color',
@@ -653,69 +655,20 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                             label: 'row_color_condition_value_color',
                         },
                         {
+                            name: 'rowConditionTarget',
+                            type: 'text',
+                            label: 'row_color_condition_target',
+                            tooltip: 'tooltip_row_color_condition_target',
+                        },
+                        {
                             name: 'rowConditionColumnValueColor',
                             type: 'color',
                             label: 'row_color_condition_column_value_color',
                         },
-                    ],
-                },
-                {
-                    name: 'attr_group_cell_color_conditions',
-                    label: 'attr_group_cell_color_conditions',
-                    fields: [
                         {
-                            name: 'countCellConditions',
-                            type: 'number',
-                            default: 0,
-                            label: 'count_cell_color_conditions',
-                        },
-                    ],
-                },
-                {
-                    name: 'countCellConditions',
-                    indexFrom: 1,
-                    indexTo: 'countCellConditions',
-                    label: 'attr_group_cell_color_condition',
-                    fields: [
-                        {
-                            name: 'cellConditionKey',
-                            type: 'text',
-                            label: 'cell_color_condition_key',
-                        },
-                        {
-                            name: 'cellConditionOperator',
-                            type: 'select',
-                            options: [
-                                { value: '===', label: 'equal' },
-                                { value: '!=', label: 'not_equal' },
-                                { value: '>', label: 'greater' },
-                                { value: '<', label: 'lower' },
-                                { value: '>=', label: 'greater_equal' },
-                                { value: '<=', label: 'lower_equal' },
-                            ],
-                            default: '===',
-                            label: 'comparison_operator',
-                        },
-                        {
-                            name: 'cellConditionValue',
-                            type: 'text',
-                            label: 'row_color_condition_value',
-                        },
-                        {
-                            name: 'cellConditionTarget',
-                            type: 'text',
-                            label: 'cell_color_condition_target',
-                            tooltip: 'tooltip_cell_color_condition_target',
-                        },
-                        {
-                            name: 'cellConditionColor',
+                            name: 'rowConditionColumnBackground',
                             type: 'color',
-                            label: 'cell_color_condition_color',
-                        },
-                        {
-                            name: 'cellConditionBackground',
-                            type: 'color',
-                            label: 'cell_color_condition_background',
+                            label: 'row_color_condition_column_background',
                         },
                     ],
                 },
@@ -1197,72 +1150,76 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
     }
 
     /**
-     * Cell rules: every matching rule applies (a later rule overrides the same property of an earlier one).
-     * Returns the colors per column key of the row.
+     * The value a condition compares against: the value of the compare column if one is set, else the fixed value.
+     * Returns undefined if the row has no such compare column, then the rule does not apply.
      */
-    getCellConditionColors = (row: Record<string, any>): Record<string, { color?: string; background?: string }> => {
-        const result: Record<string, { color?: string; background?: string }> = {};
-        const count = this.state.rxData.countCellConditions ?? 0;
-        for (let i = 1; i <= count; i++) {
-            const keyOrIndex = this.state.rxData[`cellConditionKey${i}`];
-            const color = this.state.rxData[`cellConditionColor${i}`];
-            const background = this.state.rxData[`cellConditionBackground${i}`];
-            if (keyOrIndex === undefined || keyOrIndex === '' || (!color && !background)) {
-                continue;
-            }
-            const testKey = InventwoWidgetTable.resolveRowKey(row, keyOrIndex);
-            if (testKey === undefined) {
-                continue;
-            }
-            const operator = this.state.rxData[`cellConditionOperator${i}`] ?? '===';
-            const condValue = this.state.rxData[`cellConditionValue${i}`];
-            if (!InventwoWidgetTable.matchesCondition(row[testKey], operator, condValue)) {
-                continue;
-            }
-            const target = this.state.rxData[`cellConditionTarget${i}`];
-            const targetKey =
-                target === undefined || target === '' ? testKey : InventwoWidgetTable.resolveRowKey(row, target);
-            if (targetKey === undefined) {
-                continue;
-            }
-            result[targetKey] = {
-                ...result[targetKey],
-                ...(color ? { color } : {}),
-                ...(background ? { background } : {}),
-            };
+    static getCompareValue(
+        row: Record<string, any>,
+        compareColumn: string | undefined,
+        fixedValue: unknown,
+    ): { value: unknown } | undefined {
+        if (compareColumn === undefined || compareColumn === '') {
+            return { value: fixedValue ?? '' };
         }
-        return result;
-    };
+        const key = InventwoWidgetTable.resolveRowKey(row, compareColumn);
+        return key !== undefined && key in row ? { value: row[key] } : undefined;
+    }
 
     /**
-     * Row rules: every matching rule applies. For the same property (row color, row value color, value color of
-     * one column) the first matching rule wins, so rules on one column can be ordered as thresholds.
+     * Every matching condition applies. For the same property (row color, row value color, text color or background
+     * of one cell) the first matching condition wins, so conditions on one column can be ordered as thresholds.
+     * A condition colors the row and/or one cell: the target column, by default the checked column itself.
      */
     getConditionColors = (
         row: Record<string, any>,
-    ): { rowColor?: string; valueColor?: string; columnValueColors: Record<string, string> } => {
-        const result: { rowColor?: string; valueColor?: string; columnValueColors: Record<string, string> } = {
-            columnValueColors: {},
-        };
+    ): {
+        rowColor?: string;
+        valueColor?: string;
+        cellColors: Record<string, { color?: string; background?: string }>;
+    } => {
+        const result: {
+            rowColor?: string;
+            valueColor?: string;
+            cellColors: Record<string, { color?: string; background?: string }>;
+        } = { cellColors: {} };
         const count = this.state.rxData.countRowConditions ?? 0;
         for (let i = 1; i <= count; i++) {
             const keyOrIndex = this.state.rxData[`rowConditionKey${i}`];
             const rowColor = this.state.rxData[`rowConditionColor${i}`];
             const valueColor = this.state.rxData[`rowConditionValueColor${i}`];
-            const columnValueColor = this.state.rxData[`rowConditionColumnValueColor${i}`];
-            if (keyOrIndex === undefined || keyOrIndex === '' || (!rowColor && !valueColor && !columnValueColor)) {
+            const cellColor = this.state.rxData[`rowConditionColumnValueColor${i}`];
+            const cellBackground = this.state.rxData[`rowConditionColumnBackground${i}`];
+            if (
+                keyOrIndex === undefined ||
+                keyOrIndex === '' ||
+                (!rowColor && !valueColor && !cellColor && !cellBackground)
+            ) {
                 continue;
             }
-            const condValue = this.state.rxData[`rowConditionValue${i}`];
-            const resolvedKey = InventwoWidgetTable.resolveRowKey(row, keyOrIndex);
+            const testKey = InventwoWidgetTable.resolveRowKey(row, keyOrIndex);
+            const compare = InventwoWidgetTable.getCompareValue(
+                row,
+                this.state.rxData[`rowConditionCompareColumn${i}`],
+                this.state.rxData[`rowConditionValue${i}`],
+            );
             const operator = this.state.rxData[`rowConditionOperator${i}`] ?? '===';
-            const matches = InventwoWidgetTable.matchesCondition(row[resolvedKey as string], operator, condValue);
-            if (resolvedKey !== undefined && matches) {
-                result.rowColor ||= rowColor || undefined;
-                result.valueColor ||= valueColor || undefined;
-                if (columnValueColor) {
-                    result.columnValueColors[resolvedKey] ||= columnValueColor;
-                }
+            if (
+                testKey === undefined ||
+                !compare ||
+                !InventwoWidgetTable.matchesCondition(row[testKey], operator, compare.value)
+            ) {
+                continue;
+            }
+            result.rowColor ||= rowColor || undefined;
+            result.valueColor ||= valueColor || undefined;
+
+            const target = this.state.rxData[`rowConditionTarget${i}`];
+            const targetKey =
+                target === undefined || target === '' ? testKey : InventwoWidgetTable.resolveRowKey(row, target);
+            if (targetKey !== undefined && (cellColor || cellBackground)) {
+                const cell = (result.cellColors[targetKey] ||= {});
+                cell.color ||= cellColor || undefined;
+                cell.background ||= cellBackground || undefined;
             }
         }
         return result;
@@ -1638,8 +1595,7 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
             for (let index = 0; index < pageData.length; index++) {
                 const r = pageData[index];
                 const columns = [];
-                const { rowColor, valueColor, columnValueColors } = this.getConditionColors(r);
-                const cellColors = this.getCellConditionColors(r);
+                const { rowColor, valueColor, cellColors } = this.getConditionColors(r);
 
                 const isSumRow = this.state.rxData.showSumRow && index === pageData.length - 2;
                 const SumAwareTableCell = isSumRow ? StyledSumRowTableCell : StyledTableCell;
@@ -1655,16 +1611,13 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                         columns.push(
                             <SumAwareTableCell
                                 key={`${index}_${indexCol}`}
-                                sx={
-                                    cellColor
-                                        ? {
-                                              ...(cellColor.color ? { color: `${cellColor.color} !important` } : {}),
-                                              ...(cellColor.background
-                                                  ? { background: `${cellColor.background} !important` }
-                                                  : {}),
-                                          }
-                                        : undefined
-                                }
+                                sx={{
+                                    ...(valueColor ? { color: `${valueColor} !important` } : {}),
+                                    ...(cellColor?.color ? { color: `${cellColor.color} !important` } : {}),
+                                    ...(cellColor?.background
+                                        ? { background: `${cellColor.background} !important` }
+                                        : {}),
+                                }}
                             >
                                 {v}
                             </SumAwareTableCell>,
@@ -1787,11 +1740,9 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                         }
 
                         const resolvedColumnKey = columnKey ? String(columnKey) : String(sourceKeys[i - 1] ?? '');
-                        const columnValueColor = columnValueColors[resolvedColumnKey];
                         const styles: SxProps = {
                             textAlign: this.state.rxData[`columnContentAlign${i}`],
                             ...(valueColor ? { color: `${valueColor} !important` } : {}),
-                            ...(columnValueColor ? { color: `${columnValueColor} !important` } : {}),
                         };
                         const cellColor = cellColors[resolvedColumnKey];
                         if (cellColor?.color) {

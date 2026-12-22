@@ -55,8 +55,6 @@
     "custom_inventwo_migration_note_table_no_columns": "Ключи столбцов не найдены — установите ключи JSON столбцов в редакторе vis-2.",
     "custom_inventwo_migration_note_table_some_columns": "Только %s из %s столбцов имеют ключ – проверьте остальные.",
     "custom_inventwo_migration_note_table_style": "Таблица: проверьте внешний вид (интервал между строками и отдельные цвета текста в каждой строке не учитываются).",
-    "custom_inventwo_migration_note_table_thresholds_dp": "Пороговые значения из точки данных нельзя перехватить — используйте условия ячейки виджета таблицы.",
-    "custom_inventwo_migration_note_table_thresholds_invalid": "Пороговый текст столбца не является допустимым JSON и не был принят — используйте условия ячейки виджета таблицы.",
     "custom_inventwo_migration_note_valuelist_bullet": "Стиль списка «%s» не существует в vis-2 — используется точка.",
     "custom_inventwo_migration_nothing": "В этом проекте нет старых виджетов inventwo vis-1.",
     "custom_inventwo_migration_preview_text": "Анализ ничего не меняет. Это показывает, что будет делать миграция.",

@@ -55,8 +55,6 @@
     "custom_inventwo_migration_note_table_no_columns": "Geen kolomsleutels gevonden – stel de JSON-sleutels van de kolommen in de vis-2-editor in.",
     "custom_inventwo_migration_note_table_some_columns": "Slechts %s van %s kolommen hebben een sleutel – controleer de andere.",
     "custom_inventwo_migration_note_table_style": "Tabel: controleer het uiterlijk (rijafstand en aparte tekstkleuren per rij worden niet overgenomen).",
-    "custom_inventwo_migration_note_table_thresholds_dp": "Drempels van een datapunt kunnen niet worden overgenomen – gebruik de celvoorwaarden van de tabelwidget.",
-    "custom_inventwo_migration_note_table_thresholds_invalid": "De drempeltekst van een kolom is geen geldige JSON en is niet overgenomen – gebruik de celvoorwaarden van de tabelwidget.",
     "custom_inventwo_migration_note_valuelist_bullet": "De lijststijl \"%s\" bestaat niet in vis-2 – er wordt een punt gebruikt.",
     "custom_inventwo_migration_nothing": "Er zijn geen oude inventwo vis-1-widgets in dit project.",
     "custom_inventwo_migration_preview_text": "De analyse verandert niets. Het laat zien wat de migratie zou doen.",
