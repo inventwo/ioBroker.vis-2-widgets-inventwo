@@ -321,8 +321,7 @@ It shows a preview first, can write the result into a new project or back up the
 - New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
 - New widget **Input**: input field for text, numbers, time and date with limits, formats, prefix/suffix and read-only mode
 - Universal: new "7-segment display" design for the digital clock and built-in presets "Digital Clock", "Flip Clock" and "Segment Clock"
-- Table: row color conditions can also color a single cell (of the same or another column) and compare with another column instead of a fixed value; the vis-1 migration takes over the thresholds of the JSON table; value colors now also work without configured columns
-- Table: fixed row conditions, only the first matching condition of a row was applied, so a second column stayed uncolored
+- Table: row conditions can also color single cells and compare two columns; all matching conditions of a row are now applied, not only the first; the vis-1 migration takes over the thresholds of the JSON table
 - Slider and Radial Slider: values outside of min/max are drawn at the nearer end, the shown number stays the datapoint value
 - All operable widgets (Universal, Switch, Checkbox, Slider, Radial Slider, Dropdown, Input, Calendar, Thermostat, Theme Customizer) can be locked at runtime with "Read only" (also with a binding) or a "Lock datapoint", optionally inverted (#374)
 - Radial Slider and Thermostat: on touch devices, swiping across the widget scrolls the page; drag the thumb or tap the track to set the value (#374)
