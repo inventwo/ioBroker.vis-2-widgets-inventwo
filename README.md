@@ -319,16 +319,13 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- New widget **Thermostat**: complete heating tile with arc, slider or plus/minus control, actual temperature, humidity, auto/manual button, window/door indicator, heating indicator and any number of preset buttons; every element is optional; supports themes, design presets (three built-in presets) and "From widget"
-- Slider and Radial Slider: a datapoint value outside of min/max is drawn at the nearer end of the slider or arc; the shown number stays the datapoint value
-- Radial Slider: the arc drawing is shared with the Thermostat widget
-- Radial Slider: new "Lock datapoint" (optionally inverted) to block operation at runtime; "Read only" now also works with bindings (#374)
-- Radial Slider and Thermostat: on touch devices the dial is dragged at the thumb and a tap on the track sets the value, so swiping across the widget scrolls the page instead of changing it (#374)
-- New widget **Input**: one input field for text, numbers, time, date or date and time; with maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and read-only mode; fully styleable, supports themes and design presets
-- Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
-- Design presets: new built-in presets "Digital Clock", "Flip Clock" and "Segment Clock" for the Universal widget
-- Table: new cell color conditions - color single cells (text and background) depending on the value of the same or another column; all matching rules apply
-- Migration: the thresholds of the vis-1 JSON table (number columns) are now taken over as cell conditions of the Table widget
+- New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
+- New widget **Input**: input field for text, numbers, time and date with limits, formats, prefix/suffix and read-only mode
+- Universal: new "7-segment display" design for the digital clock and built-in presets "Digital Clock", "Flip Clock" and "Segment Clock"
+- Table: new cell color conditions based on the value of the same or another column; the vis-1 migration takes over the thresholds of the JSON table
+- Slider and Radial Slider: values outside of min/max are drawn at the nearer end, the shown number stays the datapoint value
+- Radial Slider: new "Lock datapoint"; "Read only" now also works with bindings (#374)
+- Radial Slider and Thermostat: on touch devices, swiping across the widget scrolls the page; drag the thumb or tap the track to set the value (#374)
 
 ### 3.4.2 (2026-12-12)
 - Fixed: Universal widget crashed on load when "click through" was enabled and the widget element was not available yet
