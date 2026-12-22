@@ -323,6 +323,7 @@ It shows a preview first, can write the result into a new project or back up the
 - New widget **Input**: input field for text, numbers, time and date with limits, formats, prefix/suffix and read-only mode
 - Universal: new "7-segment display" design for the digital clock and built-in presets "Digital Clock", "Flip Clock" and "Segment Clock"
 - Table: new cell color conditions based on the value of the same or another column; the vis-1 migration takes over the thresholds of the JSON table
+- Table: fixed row conditions, only the first matching condition of a row was applied, so a second column stayed uncolored
 - Slider and Radial Slider: values outside of min/max are drawn at the nearer end, the shown number stays the datapoint value
 - All operable widgets (Universal, Switch, Checkbox, Slider, Radial Slider, Dropdown, Input, Calendar, Thermostat, Theme Customizer) can be locked at runtime with "Read only" (also with a binding) or a "Lock datapoint", optionally inverted (#374)
 - Radial Slider and Thermostat: on touch devices, swiping across the widget scrolls the page; drag the thumb or tap the track to set the value (#374)

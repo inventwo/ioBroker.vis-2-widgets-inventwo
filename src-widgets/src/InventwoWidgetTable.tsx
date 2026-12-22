@@ -1234,9 +1234,16 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
         return result;
     };
 
+    /**
+     * Row rules: every matching rule applies. For the same property (row color, row value color, value color of
+     * one column) the first matching rule wins, so rules on one column can be ordered as thresholds.
+     */
     getConditionColors = (
         row: Record<string, any>,
-    ): { rowColor?: string; valueColor?: string; columnValueColor?: string; conditionColumnKey?: string } => {
+    ): { rowColor?: string; valueColor?: string; columnValueColors: Record<string, string> } => {
+        const result: { rowColor?: string; valueColor?: string; columnValueColors: Record<string, string> } = {
+            columnValueColors: {},
+        };
         const count = this.state.rxData.countRowConditions ?? 0;
         for (let i = 1; i <= count; i++) {
             const keyOrIndex = this.state.rxData[`rowConditionKey${i}`];
@@ -1251,15 +1258,14 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
             const operator = this.state.rxData[`rowConditionOperator${i}`] ?? '===';
             const matches = InventwoWidgetTable.matchesCondition(row[resolvedKey as string], operator, condValue);
             if (resolvedKey !== undefined && matches) {
-                return {
-                    rowColor: rowColor || undefined,
-                    valueColor: valueColor || undefined,
-                    columnValueColor: columnValueColor || undefined,
-                    conditionColumnKey: resolvedKey,
-                };
+                result.rowColor ||= rowColor || undefined;
+                result.valueColor ||= valueColor || undefined;
+                if (columnValueColor) {
+                    result.columnValueColors[resolvedKey] ||= columnValueColor;
+                }
             }
         }
-        return {};
+        return result;
     };
 
     openFilterMenu = (
@@ -1632,7 +1638,7 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
             for (let index = 0; index < pageData.length; index++) {
                 const r = pageData[index];
                 const columns = [];
-                const { rowColor, valueColor, columnValueColor, conditionColumnKey } = this.getConditionColors(r);
+                const { rowColor, valueColor, columnValueColors } = this.getConditionColors(r);
                 const cellColors = this.getCellConditionColors(r);
 
                 const isSumRow = this.state.rxData.showSumRow && index === pageData.length - 2;
@@ -1781,11 +1787,11 @@ export default class InventwoWidgetTable extends InventwoGeneric<TableRxData, Ta
                         }
 
                         const resolvedColumnKey = columnKey ? String(columnKey) : String(sourceKeys[i - 1] ?? '');
-                        const isConditionColumn = !!columnValueColor && conditionColumnKey === resolvedColumnKey;
+                        const columnValueColor = columnValueColors[resolvedColumnKey];
                         const styles: SxProps = {
                             textAlign: this.state.rxData[`columnContentAlign${i}`],
                             ...(valueColor ? { color: `${valueColor} !important` } : {}),
-                            ...(isConditionColumn ? { color: `${columnValueColor} !important` } : {}),
+                            ...(columnValueColor ? { color: `${columnValueColor} !important` } : {}),
                         };
                         const cellColor = cellColors[resolvedColumnKey];
                         if (cellColor?.color) {

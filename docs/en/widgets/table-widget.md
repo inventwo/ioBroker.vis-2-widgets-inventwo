@@ -130,7 +130,7 @@ You can automatically change a row's background color based on the value of a sp
 | **Value color (whole row)** | Text color applied to all cells in the matching row. |
 | **Value color (column only)** | Text color applied only to the cell in the condition column. |
 
-The first matching condition wins. All other row colors (odd/even alternating) are overridden by a matching condition.
+**All** matching conditions are applied, so for example two columns of the same row can be colored at once. If several conditions set the same property (row color, row value color, or value color of the same column), the first one wins. All other row colors (odd/even alternating) are overridden by a matching condition.
 
 ---
 
@@ -148,7 +148,7 @@ Cell conditions color single cells depending on the value of a column. The cell 
 | **Cell text color** | Text color of the colored cell. |
 | **Cell background color** | Background color of the colored cell (gradients are possible too). |
 
-Unlike the row conditions, **all** matching rules are applied; for the same property the later rule wins. Cell colors override the colors of the row conditions.
+Here too **all** matching rules are applied; unlike the row conditions, for the same property the later rule wins. Cell colors override the colors of the row conditions.
 
 When migrating from vis-1, the thresholds of the number columns (text with `comparator`, `value`, `color`, `background`) are taken over as cell conditions. Thresholds from a datapoint cannot be taken over.
 

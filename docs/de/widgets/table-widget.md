@@ -130,7 +130,7 @@ Du kannst die Hintergrundfarbe einer Zeile automatisch je nach dem Wert einer be
 | **Wertfarbe (ganze Zeile)** | Textfarbe, die auf alle Zellen der übereinstimmenden Zeile angewendet wird. |
 | **Wertfarbe (nur Spalte)** | Textfarbe, die nur auf die Zelle in der Bedingungsspalte angewendet wird. |
 
-Die erste zutreffende Bedingung gewinnt. Alle anderen Zeilenfarben (ungerade/gerade im Wechsel) werden von einer zutreffenden Bedingung überschrieben.
+**Alle** zutreffenden Bedingungen werden angewendet, so können z. B. zwei Spalten derselben Zeile gleichzeitig eingefärbt werden. Setzen mehrere Bedingungen dieselbe Eigenschaft (Zeilenfarbe, Wertfarbe der Zeile oder Wertfarbe derselben Spalte), gewinnt die erste. Alle anderen Zeilenfarben (ungerade/gerade im Wechsel) werden von einer zutreffenden Bedingung überschrieben.
 
 ---
 
@@ -148,7 +148,7 @@ Mit Zellbedingungen färbst du einzelne Zellen ein – abhängig vom Wert einer 
 | **Textfarbe der Zelle** | Textfarbe der eingefärbten Zelle. |
 | **Hintergrundfarbe der Zelle** | Hintergrundfarbe der eingefärbten Zelle (auch Farbverläufe möglich). |
 
-Anders als bei den Zeilenbedingungen werden **alle** zutreffenden Regeln angewendet; bei gleicher Eigenschaft gewinnt die spätere Regel. Zellfarben überschreiben die Farben der Zeilenbedingungen.
+Auch hier werden **alle** zutreffenden Regeln angewendet; anders als bei den Zeilenbedingungen gewinnt bei gleicher Eigenschaft aber die spätere Regel. Zellfarben überschreiben die Farben der Zeilenbedingungen.
 
 Beim Umstellen aus vis-1 werden die Schwellwerte der Zahlenspalten (Text mit `comparator`, `value`, `color`, `background`) als Zellbedingungen übernommen. Schwellwerte aus einem Datenpunkt lassen sich nicht übernehmen.
 
