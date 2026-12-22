@@ -437,6 +437,33 @@ export default class InventwoGeneric<
         return stops;
     }
 
+    /**
+     * Boolean meaning of a setting or datapoint value. Bindings and many datapoints deliver text, so "false", "0" and
+     * "off" count as false.
+     */
+    isTrue(value: unknown): boolean {
+        if (typeof value === 'string') {
+            return !['', 'false', '0', 'off', 'null', 'undefined'].includes(value.trim().toLowerCase());
+        }
+        return !!value;
+    }
+
+    /**
+     * True if the widget must not be operated: the setting `readOnly` is on, or the datapoint `lockOid` locks it
+     * (with `lockInvert` the datapoint locks while it is false). A datapoint without a value does not lock.
+     */
+    isLocked(): boolean {
+        const { readOnly, lockOid, lockInvert } = this.state.rxData;
+        if (this.isTrue(readOnly)) {
+            return true;
+        }
+        if (!this.validOid(lockOid)) {
+            return false;
+        }
+        const value = this.getValue(lockOid);
+        return this.validFieldValue(value) && this.isTrue(value) !== this.isTrue(lockInvert);
+    }
+
     validOid(oid: string | null | undefined): boolean {
         return oid !== undefined && oid !== null && oid !== 'nothing_selected' && oid !== '';
     }

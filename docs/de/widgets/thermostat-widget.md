@@ -60,6 +60,8 @@ Der Bogen nutzt den Platz, den Kopfzeile und Preset-Reihe übrig lassen.
 
 Während du den Bogen ziehst oder auf Plus/Minus klickst, siehst du den gewählten Wert sofort. Er bleibt stehen, bis der Datenpunkt ihn bestätigt (höchstens 4 Sekunden), damit die Anzeige nicht zurückspringt.
 
+Auf Touch-Geräten ziehst du den Daumen oder tippst auf den Bogen; ein Wisch über Bogen oder Mitte scrollt die Seite und ändert nichts.
+
 Im Edit-Modus wird nichts geschrieben.
 
 ---

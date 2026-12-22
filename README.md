@@ -322,7 +322,8 @@ It shows a preview first, can write the result into a new project or back up the
 - New widget **Thermostat**: complete heating tile with arc, slider or plus/minus control, actual temperature, humidity, auto/manual button, window/door indicator, heating indicator and any number of preset buttons; every element is optional; supports themes, design presets (three built-in presets) and "From widget"
 - Slider and Radial Slider: a datapoint value outside of min/max is drawn at the nearer end of the slider or arc; the shown number stays the datapoint value
 - Radial Slider: the arc drawing is shared with the Thermostat widget
-- Docs: README, adapter description and documentation updated (Input and Effects widgets, thirteen built-in themes)
+- Radial Slider: new "Lock datapoint" (optionally inverted) to block operation at runtime; "Read only" now also works with bindings (#374)
+- Radial Slider and Thermostat: on touch devices the dial is dragged at the thumb and a tap on the track sets the value, so swiping across the widget scrolls the page instead of changing it (#374)
 - New widget **Input**: one input field for text, numbers, time, date or date and time; with maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and read-only mode; fully styleable, supports themes and design presets
 - Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
 - Design presets: new built-in presets "Digital Clock", "Flip Clock" and "Segment Clock" for the Universal widget

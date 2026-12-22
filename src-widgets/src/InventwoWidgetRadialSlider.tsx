@@ -16,6 +16,7 @@ import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
 import { createColorZoneGroups } from './utils/colorZoneFields';
 import RadialArc, { valueFromPointer } from './utils/RadialArc';
+import { ArcDrag, type ArcGeometry } from './utils/ArcDrag';
 
 interface RadialSliderRxData {
     oid: null | string;
@@ -54,6 +55,8 @@ interface RadialSliderRxData {
     showLabel: boolean;
     label: string;
     readOnly: boolean;
+    lockOid: string | null;
+    lockInvert: boolean;
     startAngle: number;
     endAngle: number;
     trackWidth: number;
@@ -77,7 +80,6 @@ interface RadialSliderRxData {
 
 interface RadialSliderState extends VisRxWidgetState {
     sliderValue: number | null;
-    isDragging: boolean;
 }
 
 /**
@@ -116,16 +118,21 @@ export const RADIAL_SLIDER_DESIGN_SPEC: DesignSpec = {
 const getRadialSliderWidgetInfo = (): RxWidgetInfo => InventwoWidgetRadialSlider.getWidgetInfo();
 
 export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSliderRxData, RadialSliderState> {
-    private containerRef: React.RefObject<HTMLDivElement | null>;
+    /** Value under the pointer while dragging */
+    private dragValue: number | null = null;
+    private readonly arcDrag = new ArcDrag({
+        enabled: () => !this.props.editMode && !this.isLocked(),
+        arc: () => this.getArcGeometry(),
+        move: (dx, dy) => this.handleDragMove(dx, dy),
+        end: commit => this.handleDragEnd(commit),
+    });
 
     constructor(props: VisRxWidgetProps) {
         super(props);
         this.state = {
             ...this.state,
             sliderValue: 0,
-            isDragging: false,
         };
-        this.containerRef = React.createRef();
     }
 
     componentDidMount(): void {
@@ -293,6 +300,19 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
                             type: 'checkbox',
                             label: 'read_only',
                             default: false,
+                        },
+                        {
+                            name: 'lockOid',
+                            type: 'id',
+                            label: 'lock_oid',
+                            tooltip: 'lock_oid_tooltip',
+                        },
+                        {
+                            name: 'lockInvert',
+                            type: 'checkbox',
+                            label: 'lock_invert',
+                            default: false,
+                            hidden: '!data.lockOid || data.lockOid == "nothing_selected"',
                         },
                     ],
                 },
@@ -670,7 +690,8 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
     }
 
     onStateUpdated(id: string | null, state: ioBroker.State): void {
-        if (id === this.state.rxData.oid && state && state.val !== this.state.sliderValue) {
+        // while dragging the value under the pointer is shown
+        if (id === this.state.rxData.oid && state && this.dragValue === null && state.val !== this.state.sliderValue) {
             this.setState({ sliderValue: state.val as number });
         }
     }
@@ -698,80 +719,48 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
         return `${this.formatNumber(value)}${this.state.rxData.valueUnit ?? ''}`;
     }
 
-    private handleMouseDown = (e: React.MouseEvent | React.TouchEvent): void => {
-        if (this.props.editMode || this.state.rxData.readOnly) {
-            return;
-        }
-        this.setState({ isDragging: true });
-        this.handleMove(e);
-        document.addEventListener('mousemove', this.handleMouseMove as any);
-        document.addEventListener('mouseup', this.handleMouseUp);
-        document.addEventListener('touchmove', this.handleTouchMove as any);
-        document.addEventListener('touchend', this.handleMouseUp);
-    };
+    private getArcGeometry(): ArcGeometry {
+        const trackStyle = this.getStyle('radialTrackFromWidget', this.groupAttrs.attr_group_css_radial_track);
+        const thumbStyle = this.getStyle('radialThumbFromWidget', this.groupAttrs.attr_group_css_radial_thumb);
+        return {
+            size: Math.min(
+                parseInt(this.state.rxStyle!.width as string) || 200,
+                parseInt(this.state.rxStyle!.height as string) || 200,
+            ),
+            startAngle: this.state.rxData.startAngle,
+            endAngle: this.state.rxData.endAngle,
+            trackWidth: Number(trackStyle.trackWidth) || 0,
+            thumbSize: Number(thumbStyle.thumbSize ?? 16),
+            fraction:
+                (Number(this.state.sliderValue ?? this.state.rxData.minValue) - Number(this.state.rxData.minValue)) /
+                (Number(this.state.rxData.maxValue) - Number(this.state.rxData.minValue)),
+        };
+    }
 
-    private handleMouseMove = (e: MouseEvent): void => {
-        if (this.state.isDragging) {
-            this.handleMove(e);
-        }
-    };
-
-    private handleTouchMove = (e: TouchEvent): void => {
-        if (this.state.isDragging) {
-            this.handleMove(e);
-        }
-    };
-
-    private handleMouseUp = (): void => {
-        if (this.state.isDragging) {
-            this.setState({ isDragging: false });
-            this.onChange(null, this.state.sliderValue);
-            document.removeEventListener('mousemove', this.handleMouseMove as any);
-            document.removeEventListener('mouseup', this.handleMouseUp);
-            document.removeEventListener('touchmove', this.handleTouchMove as any);
-            document.removeEventListener('touchend', this.handleMouseUp);
-        }
-    };
-
-    private handleMove(e: React.MouseEvent | React.TouchEvent | MouseEvent | TouchEvent): void {
-        if (!this.containerRef.current) {
-            return;
-        }
-
-        const rect = this.containerRef.current.getBoundingClientRect();
-        // Use the same size calculation as in render for consistency
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        let clientX: number;
-        let clientY: number;
-
-        if ('touches' in e) {
-            // Check if there are any touches (user may have lifted finger)
-            if (e.touches.length === 0) {
-                return;
-            }
-            clientX = e.touches[0].clientX - rect.left;
-            clientY = e.touches[0].clientY - rect.top;
-        } else {
-            clientX = e.clientX - rect.left;
-            clientY = e.clientY - rect.top;
-        }
-
-        const startAngle = this.state.rxData.startAngle;
-        const endAngle = this.state.rxData.endAngle;
+    private handleDragMove(dx: number, dy: number): void {
         const newValue = valueFromPointer(
-            clientX - centerX,
-            clientY - centerY,
-            startAngle,
-            endAngle,
+            dx,
+            dy,
+            this.state.rxData.startAngle,
+            this.state.rxData.endAngle,
             this.state.rxData.minValue,
             this.state.rxData.maxValue,
             this.state.rxData.step,
         );
 
-        if (newValue !== this.state.sliderValue) {
-            this.setState({ sliderValue: newValue });
+        this.dragValue = newValue;
+        this.setState({ sliderValue: newValue });
+    }
+
+    private handleDragEnd(commit: boolean): void {
+        const value = this.dragValue;
+        this.dragValue = null;
+        // the lock datapoint may have changed during the drag
+        if (commit && value !== null && !this.isLocked()) {
+            this.onChange(null, value);
+        } else {
+            // show the datapoint value again
+            this.setState({ sliderValue: this.getValue(this.state.rxData.oid) ?? null });
         }
     }
 
@@ -781,10 +770,7 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
         const trackStyle = this.getStyle('radialTrackFromWidget', this.groupAttrs.attr_group_css_radial_track);
         const thumbStyle = this.getStyle('radialThumbFromWidget', this.groupAttrs.attr_group_css_radial_thumb);
 
-        const size = Math.min(
-            parseInt(this.state.rxStyle!.width as string) || 200,
-            parseInt(this.state.rxStyle!.height as string) || 200,
-        );
+        const { size } = this.getArcGeometry();
 
         const minValue = this.state.rxData.minValue;
         const maxValue = this.state.rxData.maxValue;
@@ -830,16 +816,14 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            cursor: this.props.editMode || this.state.rxData.readOnly ? 'default' : 'pointer',
+            cursor: this.props.editMode || this.isLocked() ? 'default' : 'pointer',
             userSelect: 'none',
         };
 
         return (
             <Box
-                ref={this.containerRef}
+                ref={this.arcDrag.ref}
                 sx={containerStyle}
-                onMouseDown={this.handleMouseDown}
-                onTouchStart={this.handleMouseDown}
             >
                 <RadialArc
                     size={size}

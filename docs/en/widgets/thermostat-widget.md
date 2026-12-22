@@ -60,6 +60,8 @@ The arc takes the space that is left by the header and the preset row.
 
 While you drag the arc or click plus/minus, the chosen value is shown at once. It stays until the datapoint confirms it (at most 4 seconds), so the display does not jump back.
 
+On touch devices, drag the thumb or tap the arc; swiping across the arc or its center scrolls the page and changes nothing.
+
 In edit mode nothing is written.
 
 ---

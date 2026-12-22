@@ -11,6 +11,7 @@ import type {
 import React from 'react';
 import InventwoGeneric from './InventwoGeneric';
 import RadialArc, { valueFromPointer } from './utils/RadialArc';
+import { ArcDrag, type ArcGeometry } from './utils/ArcDrag';
 import { createDocsLinkField } from './utils/docLinkField';
 import { createColorZoneGroups } from './utils/colorZoneFields';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
@@ -158,7 +159,6 @@ interface ThermostatRxData {
 interface ThermostatState extends VisRxWidgetState {
     /** Value chosen by the user that is not confirmed by the datapoint yet */
     pendingValue: number | null;
-    isDragging: boolean;
     /** Size of the area available for the control */
     areaWidth: number;
     areaHeight: number;
@@ -200,7 +200,15 @@ const PENDING_TIMEOUT_MS = 4000;
 
 export default class InventwoWidgetThermostat extends InventwoGeneric<ThermostatRxData, ThermostatState> {
     private areaRef: React.RefObject<HTMLDivElement | null> = React.createRef();
-    private arcRef: React.RefObject<HTMLDivElement | null> = React.createRef();
+    /** Value shown before the running arc drag, restored if it is aborted */
+    private valueBeforeDrag: number | null = null;
+    private dragValue: number | null = null;
+    private readonly arcDrag = new ArcDrag({
+        enabled: () => this.canWrite(),
+        arc: () => this.getArcGeometry(),
+        move: (dx, dy) => this.handleArcMove(dx, dy),
+        end: commit => this.handleArcEnd(commit),
+    });
     private resizeObserver: ResizeObserver | null = null;
     private stepTimer: ReturnType<typeof setTimeout> | null = null;
     private pendingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -210,7 +218,6 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
         this.state = {
             ...this.state,
             pendingValue: null,
-            isDragging: false,
             areaWidth: 0,
             areaHeight: 0,
         };
@@ -590,49 +597,41 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
 
     // ------------------------------------------------------------ interaction
 
-    private onArcPointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
-        if (!this.canWrite()) {
-            return;
-        }
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        this.setState({ isDragging: true });
-        this.handleArcMove(e);
-    };
+    private getArcGeometry(): ArcGeometry {
+        const trackStyle = this.getStyle('radialTrackFromWidget', this.groupAttrs.attr_group_css_radial_track);
+        const thumbStyle = this.getStyle('radialThumbFromWidget', this.groupAttrs.attr_group_css_radial_thumb);
+        return {
+            size: Math.max(40, Math.min(this.state.areaWidth, this.state.areaHeight)),
+            startAngle: this.state.rxData.startAngle,
+            endAngle: this.state.rxData.endAngle,
+            trackWidth: Number(trackStyle.trackWidth) || 0,
+            thumbSize: Number(thumbStyle.thumbSize ?? 0),
+            fraction: (this.getDisplayValue() - this.getRange().min) / (this.getRange().max - this.getRange().min),
+        };
+    }
 
-    private onArcPointerMove = (e: React.PointerEvent<HTMLDivElement>): void => {
-        if (this.state.isDragging) {
-            this.handleArcMove(e);
-        }
-    };
-
-    private onArcPointerUp = (e: React.PointerEvent<HTMLDivElement>): void => {
-        if (!this.state.isDragging) {
-            return;
-        }
-        e.currentTarget.releasePointerCapture?.(e.pointerId);
-        this.setState({ isDragging: false });
-        if (this.state.pendingValue !== null) {
-            this.commitValue(this.state.pendingValue);
-        }
-    };
-
-    private handleArcMove(e: React.PointerEvent<HTMLDivElement>): void {
-        const rect = this.arcRef.current?.getBoundingClientRect();
-        if (!rect) {
-            return;
-        }
+    private handleArcMove(dx: number, dy: number): void {
         const { min, max, step } = this.getRange();
-        const value = valueFromPointer(
-            e.clientX - rect.left - rect.width / 2,
-            e.clientY - rect.top - rect.height / 2,
-            this.state.rxData.startAngle,
-            this.state.rxData.endAngle,
-            min,
-            max,
-            step,
+        const value = this.clampToRange(
+            valueFromPointer(dx, dy, this.state.rxData.startAngle, this.state.rxData.endAngle, min, max, step),
         );
-        if (value !== this.state.pendingValue) {
-            this.setState({ pendingValue: this.clampToRange(value) });
+        if (this.dragValue === null) {
+            this.valueBeforeDrag = this.state.pendingValue;
+        }
+        this.dragValue = value;
+        this.setState({ pendingValue: value });
+    }
+
+    private handleArcEnd(commit: boolean): void {
+        const value = this.dragValue;
+        this.dragValue = null;
+        if (value === null) {
+            return;
+        }
+        if (commit && this.canWrite()) {
+            this.commitValue(value);
+        } else {
+            this.setState({ pendingValue: this.valueBeforeDrag });
         }
     }
 
@@ -1044,22 +1043,17 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
         const trackStyle = this.getStyle('radialTrackFromWidget', this.groupAttrs.attr_group_css_radial_track);
         const thumbStyle = this.getStyle('radialThumbFromWidget', this.groupAttrs.attr_group_css_radial_thumb);
         const { min, max } = this.getRange();
-        const size = Math.max(40, Math.min(this.state.areaWidth, this.state.areaHeight));
+        const { size } = this.getArcGeometry();
         const interactive = this.canWrite();
 
         return (
             <Box
-                ref={this.arcRef}
-                onPointerDown={this.onArcPointerDown}
-                onPointerMove={this.onArcPointerMove}
-                onPointerUp={this.onArcPointerUp}
-                onPointerCancel={this.onArcPointerUp}
+                ref={this.arcDrag.ref}
                 sx={{
                     width: size,
                     height: size,
                     position: 'relative',
                     flex: '0 0 auto',
-                    touchAction: 'none',
                     userSelect: 'none',
                     cursor: interactive ? 'pointer' : 'default',
                 }}

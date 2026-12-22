@@ -42,6 +42,8 @@ Das Radial Slider Widget ist ein kreisförmiger Bogenschieberegler für numerisc
 | **Letzte Änderung anzeigen** | Zeigt unter Wert/Bezeichnung an, wann sich der Wert des Datenpunkts zuletzt geändert hat. |
 | **Format letzte Änderung** | *(Nur bei Letzte Änderung anzeigen)* Formatmuster, z. B. `DD.MM. hh:mm`. Es gelten dieselben Tokens wie im Table Widget (`YYYY`, `MM`, `DD`, `hh`, `mm`, `ss`, `WD`, …). |
 | **Schreibgeschützt** | Bei Aktivierung zeigt der Regler den aktuellen Wert an, kann aber nicht gezogen werden. Nützlich für reine Anzeige-Regler. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der den Regler sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Der Regler ist gesperrt, solange der Datenpunkt `false` ist. |
 
 ---
 
@@ -117,6 +119,14 @@ Macht aus dem Regler eine klassische Anzeige: Skalenstriche an der Innenseite de
 | **Zeigerfarbe / Zeigerstärke** | Aussehen des Zeigers. |
 | **Zeigerlänge (%)** | Länge des Zeigers relativ zum Bogenradius. |
 | **Größe der Zeigerachse** | Durchmesser der runden Achse in der Mitte. 0 blendet sie aus. |
+
+---
+
+## Bedienung
+
+Mit der Maus klickst oder ziehst du irgendwo auf der Schiene. Auf Touch-Geräten ziehst du den Daumen oder tippst auf die Schiene; ein Wisch, der auf der Schiene beginnt, scrollt die Seite und ändert nichts. Mitte, Ecken und die Lücke zwischen End- und Startwinkel reagieren gar nicht. Ein Wisch, der genau auf dem Daumen beginnt, zieht ihn mit.
+
+Um einen Regler vollständig zu schützen, verwende **Schreibgeschützt** oder einen **Sperr-Datenpunkt**, z. B. einen Schalter unter `0_userdata.0`, den ein Button auf derselben View umschaltet.
 
 ---
 

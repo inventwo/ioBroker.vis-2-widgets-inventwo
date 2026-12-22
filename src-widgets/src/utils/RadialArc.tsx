@@ -225,6 +225,11 @@ export interface RadialArcProps {
     needleCapSize?: number;
 }
 
+/** Radius of the track inside a square with the side length `size` */
+export function arcRadius(size: number, trackWidth: number, thumbSize: number): number {
+    return Math.max(10, (size - trackWidth - thumbSize) / 2);
+}
+
 /** The circular track with active part, color zones, scale, thumb and needle (no value texts) */
 export default function RadialArc(props: RadialArcProps): React.JSX.Element {
     const { size, startAngle, endAngle, minValue, maxValue } = props;
@@ -234,7 +239,7 @@ export default function RadialArc(props: RadialArcProps): React.JSX.Element {
     const centerY = size / 2;
     const thumbSize = Number(props.thumbSize ?? 16);
     const trackWidth = Number(props.trackWidth) || 0;
-    const radius = Math.max(10, (size - trackWidth - thumbSize) / 2);
+    const radius = arcRadius(size, trackWidth, thumbSize);
 
     let totalAngle = endAngle - startAngle;
     if (totalAngle < 0) {

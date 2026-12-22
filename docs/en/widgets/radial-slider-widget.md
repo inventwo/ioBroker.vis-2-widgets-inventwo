@@ -42,6 +42,8 @@ The Radial Slider Widget is a circular arc dial for numeric datapoints. It works
 | **Show last change** | Shows when the value of the datapoint last changed, below the value/label. |
 | **Last change format** | *(Only with Show last change)* Format pattern, e.g. `DD.MM. hh:mm`. Uses the same tokens as the Table widget (`YYYY`, `MM`, `DD`, `hh`, `mm`, `ss`, `WD`, …). |
 | **Read only** | When enabled, the dial displays the current value but cannot be dragged. Useful for read-only gauges. |
+| **Lock datapoint** | Optional datapoint that locks the dial while it is `true` (or any value other than `false`, `0`, `off` or empty). The dial still shows the value. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* The dial is locked while the datapoint is `false`. |
 
 ---
 
@@ -117,6 +119,14 @@ Turns the dial into a classic gauge: tick marks on the inner side of the arc and
 | **Needle color / width** | Appearance of the needle. |
 | **Needle length (%)** | Length of the needle relative to the arc radius. |
 | **Needle hub size** | Diameter of the round hub in the center. 0 hides it. |
+
+---
+
+## Operating the Dial
+
+With a mouse, click or drag anywhere on the track. On touch devices, drag the thumb or tap the track; a swipe that starts on the track scrolls the page and changes nothing. The center, the corners and the gap between end and start angle do not react at all. A swipe that starts exactly on the thumb does drag it.
+
+To protect a dial completely, use **Read only** or a **Lock datapoint**, e.g. a `0_userdata.0` switch that a button on the same view toggles.
 
 ---
 
