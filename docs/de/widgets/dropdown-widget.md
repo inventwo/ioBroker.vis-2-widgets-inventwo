@@ -31,6 +31,8 @@ Das Dropdown Widget zeigt eine auswählbare Optionsliste an und schreibt den gew
 | **Wert im Label anzeigen** | Bei Aktivierung zeigt jede Option den numerischen Schlüssel neben dem Text an, z. B. `1 - Niedrig`. Bei Deaktivierung wird nur der Textlabel angezeigt. Standard: aktiviert. |
 | **Text anzeigen** | Bei Aktivierung wird der Textteil der States-Liste angezeigt. Kombiniere mit **Wert im Label anzeigen**, um genau zu steuern, was erscheint. Standard: aktiviert. |
 | **Schreibgeschützt** | Bei Aktivierung wird der aktuelle Wert als Klartext in einem gestalteten Feld angezeigt — kein Dropdown-Pfeil, keine Interaktion. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 | **Titel** | Optionale Beschriftung, die über dem Dropdown angezeigt wird, z. B. `Lüftergeschwindigkeit` oder `Modus`. |
 
 **Anzeigeoptionen-Kombinationen:**

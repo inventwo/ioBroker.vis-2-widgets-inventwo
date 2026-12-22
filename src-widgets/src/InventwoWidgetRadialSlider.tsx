@@ -17,6 +17,7 @@ import type { DesignSpec } from './utils/designPresets/designFields';
 import { createColorZoneGroups } from './utils/colorZoneFields';
 import RadialArc, { valueFromPointer } from './utils/RadialArc';
 import { ArcDrag, type ArcGeometry } from './utils/ArcDrag';
+import { createLockFields } from './utils/lockFields';
 
 interface RadialSliderRxData {
     oid: null | string;
@@ -295,25 +296,7 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
                             default: 'DD.MM. hh:mm',
                             hidden: '!data.showLastChange',
                         },
-                        {
-                            name: 'readOnly',
-                            type: 'checkbox',
-                            label: 'read_only',
-                            default: false,
-                        },
-                        {
-                            name: 'lockOid',
-                            type: 'id',
-                            label: 'lock_oid',
-                            tooltip: 'lock_oid_tooltip',
-                        },
-                        {
-                            name: 'lockInvert',
-                            type: 'checkbox',
-                            label: 'lock_invert',
-                            default: false,
-                            hidden: '!data.lockOid || data.lockOid == "nothing_selected"',
-                        },
+                        ...(createLockFields() as any),
                     ],
                 },
                 {

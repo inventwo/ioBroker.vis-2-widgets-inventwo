@@ -22,6 +22,7 @@ import { createDocsLinkField } from './utils/docLinkField';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
+import { createLockFields } from './utils/lockFields';
 
 const SUPPORTED_LOCALES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
@@ -123,6 +124,8 @@ interface CalendarRxData {
 
     weekNumberFromWidget: string;
     weekNumberTextColor: string;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 interface CalendarState extends VisRxWidgetState {
@@ -192,12 +195,7 @@ export default class InventwoWidgetCalendar extends InventwoGeneric<CalendarRxDa
                             default: 'timestamp',
                             label: 'oid_format',
                         },
-                        {
-                            name: 'readOnly',
-                            type: 'checkbox',
-                            label: 'read_only',
-                            default: false,
-                        },
+                        ...(createLockFields() as any),
                         {
                             name: 'showToday',
                             type: 'checkbox',
@@ -582,7 +580,7 @@ export default class InventwoWidgetCalendar extends InventwoGeneric<CalendarRxDa
 
         this.setState({ selectedValue: value });
 
-        if (this.props.editMode || this.state.rxData.readOnly || !value) {
+        if (this.props.editMode || this.isLocked() || !value) {
             return;
         }
         this.props.context.setValue(oid as string, this.oidValueFromDate(value));
@@ -732,7 +730,13 @@ export default class InventwoWidgetCalendar extends InventwoGeneric<CalendarRxDa
                 adapterLocale={locale}
             >
                 <DateCalendar
-                    sx={calendarSx}
+                    // on the calendar itself: locking must not remount it, the shown month would be lost
+                    sx={
+                        [
+                            calendarSx,
+                            { pointerEvents: this.isLocked() || this.props.editMode ? 'none' : undefined },
+                        ] as any
+                    }
                     value={this.state.selectedValue}
                     onChange={value => this.onDateChange(value)}
                     disablePast={rxData.disablePast}
@@ -744,10 +748,6 @@ export default class InventwoWidgetCalendar extends InventwoGeneric<CalendarRxDa
             </LocalizationProvider>
         );
 
-        return rxData.readOnly || this.props.editMode ? (
-            <div style={{ pointerEvents: 'none', width: '100%', height: '100%' }}>{calendar}</div>
-        ) : (
-            calendar
-        );
+        return calendar;
     }
 }

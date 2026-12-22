@@ -33,6 +33,8 @@ The Slider Widget lets users set a numeric value by dragging a handle along a tr
 | **Orientation** | **Horizontal** (left/right, default) or **Vertical** (up/down). |
 | **Show min max** | Shows the minimum and maximum values as labels at both ends of the slider. |
 | **Read only** | When enabled, the slider displays the current value but cannot be dragged. Useful for read-only gauges. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 
 #### Value Label
 

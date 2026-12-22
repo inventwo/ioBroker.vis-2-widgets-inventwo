@@ -173,6 +173,19 @@ Verfügbar für alle Typen außer **Read only** und nicht für eine **Taste** mi
 
 ---
 
+## Kachel sperren
+
+**Einsatz:** Eine Kachel zur Laufzeit sperren, etwa als Kindersicherung oder an einem Wandpanel.
+
+**Einstellungen (in der Common-Gruppe, für alle Typen außer Read only):**
+- **Schreibgeschützt** — Die Kachel zeigt ihre Zustände, reagiert aber auf keinen Klick. Funktioniert auch mit einem Binding.
+- **Sperr-Datenpunkt** — Sperrt die Kachel, solange der Datenpunkt `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Ein Datenpunkt ohne Wert sperrt nicht.
+- **Sperre invertieren** — Sperrt die Kachel, solange der Datenpunkt `false` ist.
+
+Eine gesperrte Kachel schreibt nichts, navigiert nicht, öffnet keinen Dialog, sendet keine HTTP-Anfrage und ihr Farbwähler ist inaktiv. Eine **Taste** mit **Wert halten**, die während des Drückens gesperrt wird, stellt den Wert beim Loslassen trotzdem wieder her, und ein Dialog, der beim Schließen zurücksetzt, schreibt weiterhin **Wert false**.
+
+---
+
 ## Single Button vs. Separated Buttons
 
 Die **Modus**-Einstellung ändert, wie Zustände angezeigt werden:

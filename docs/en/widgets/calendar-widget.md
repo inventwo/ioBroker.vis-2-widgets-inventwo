@@ -27,6 +27,8 @@ Looking to show events/appointments (e.g. from an iCal calendar) instead? Use th
 | **Object ID** | The datapoint this calendar reads the selected date from. Written to as well, unless **Read only** is enabled. |
 | **Datapoint value format** | How the datapoint value is read/written: **Timestamp** (number, milliseconds since epoch) or **ISO date** (string, `YYYY-MM-DD`). |
 | **Read only** | When enabled, the calendar only displays the date from the datapoint — clicking a day does not write anything. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 | **Highlight today** | Marks today's date with a distinct border/background, using the colors from **inventwo - Calendar today**. |
 | **Disable past dates** | Days before today cannot be selected. |
 | **Disable future dates** | Days after today cannot be selected. |

@@ -43,6 +43,9 @@ Accent color and corner radius are shown by default; every other value is switch
 |---|---|
 | **Title** | Optional title above the sections. |
 | **Apply changes to** | Where the selected theme is stored. **All devices** (default): in the datapoint `vis-2-widgets-inventwo.0.themes.active`. **This device only**: in the browser of this device; it overrides the global theme there. **User chooses**: the widget shows a switch **This device only**, so the user decides. Switching it on keeps the current theme on this device; switching it off follows the global theme again. |
+| **Read only** | Shows the value but blocks every operation. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 
 ### Sections
 

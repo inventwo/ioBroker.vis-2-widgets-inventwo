@@ -30,6 +30,9 @@ Das Switch Widget zeigt einen klassischen Umschalter an, der einen Datenpunkt ei
 | **Text falsch** | Beschriftung, die neben dem Schalter angezeigt wird, wenn er ausgeschaltet ist. Leer lassen für keine Beschriftung. |
 | **Text wahr** | Beschriftung, die neben dem Schalter angezeigt wird, wenn er eingeschaltet ist. Leer lassen für keine Beschriftung. |
 | **Textposition** | Wo die Beschriftung relativ zum Schalter erscheint: **End** (rechts), **Start** (links), **Top** oder **Bottom**. Standard: **End**. |
+| **Schreibgeschützt** | Zeigt den Wert an, sperrt aber jede Bedienung. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 
 ---
 

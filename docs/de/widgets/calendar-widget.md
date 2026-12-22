@@ -27,6 +27,8 @@ Du möchtest stattdessen Termine anzeigen (z. B. aus einem iCal-Kalender)? Nutze
 | **Objekt-ID** | Der Datenpunkt, aus dem das ausgewählte Datum gelesen wird. Wird auch beschrieben, sofern **Schreibgeschützt** nicht aktiviert ist. |
 | **Format des Datenpunktwerts** | Wie der Datenpunktwert gelesen/geschrieben wird: **Zeitstempel** (Zahl, Millisekunden seit Epoch) oder **ISO-Datum** (String, `JJJJ-MM-TT`). |
 | **Schreibgeschützt** | Bei Aktivierung zeigt der Kalender nur das Datum aus dem Datenpunkt an — ein Klick auf einen Tag schreibt nichts. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 | **Heute hervorheben** | Markiert den heutigen Tag mit einem eigenen Rahmen/Hintergrund, gemäß den Farben aus **inventwo - Kalender-Heute**. |
 | **Vergangene Tage sperren** | Tage vor heute können nicht ausgewählt werden. |
 | **Zukünftige Tage sperren** | Tage nach heute können nicht ausgewählt werden. |

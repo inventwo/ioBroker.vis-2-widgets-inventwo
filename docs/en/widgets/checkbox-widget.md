@@ -29,6 +29,9 @@ The Checkbox Widget displays a standard checkbox that toggles a datapoint betwee
 | **Text false** | Label shown when the checkbox is unchecked. Leave empty for no label. |
 | **Text true** | Label shown when the checkbox is checked. Leave empty for no label. |
 | **Text position** | Where the label appears: **End** (right, default), **Start** (left), **Top**, or **Bottom**. |
+| **Read only** | Shows the value but blocks every operation. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 
 ---
 

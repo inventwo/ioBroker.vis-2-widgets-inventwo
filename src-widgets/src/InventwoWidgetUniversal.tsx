@@ -59,6 +59,7 @@ import type {
     UniversalWidgetTransparencyStyles,
     UniversalWidgetValueData,
 } from './types/UniversalWidgetValueData';
+import { createLockFields } from './utils/lockFields';
 
 /** Color fields of the "Hover" group – all optional, without default values */
 const HOVER_COLOR_FIELDS: (keyof UniversalWidgetHoverStyles)[] = [
@@ -384,6 +385,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                             label: 'oid',
                             // hidden: '(data.type == "nav" || data.type == "viewInDialog") && data.compareBy != "value"',
                         },
+                        ...(createLockFields('data.type == "readonly"') as any),
                         {
                             name: 'url',
                             type: 'text',
@@ -3035,6 +3037,9 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 this.setState({ colorPicker });
 
                 colorPicker.on('input:change', (color: iro.Color) => {
+                    if (this.isLocked()) {
+                        return;
+                    }
                     const colorModel = this.state.rxData.colorPickerColorModel;
 
                     switch (colorModel) {
@@ -3947,7 +3952,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
     }
 
     private onClick(index: number | null, e?: React.PointerEvent<HTMLDivElement>, authorized = false): void {
-        if (this.isClickDisabled(index)) {
+        if (this.isLocked() || this.isClickDisabled(index)) {
             return;
         }
         // Password/PIN protection for all types but "nav" (which asks itself, see below):
@@ -4058,7 +4063,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         if (!this.isInteractionAllowed(e)) {
             return;
         }
-        if (this.isClickDisabled(index)) {
+        if (this.isLocked() || this.isClickDisabled(index)) {
             return;
         }
 
@@ -4142,7 +4147,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
         }
 
         // A cancelled pointer (e.g. browser started scrolling/zooming) must not trigger a click
-        if (cancelled) {
+        if (cancelled || this.isLocked()) {
             return;
         }
 
@@ -5070,6 +5075,8 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                         valueData.contentBlinkInterval > 0
                             ? `blink ${valueData.contentBlinkInterval / 1000}s infinite`
                             : '',
+                    pointerEvents:
+                        this.state.rxData.contentType === 'colorPicker' && this.isLocked() ? 'none' : undefined,
                 }}
                 ref={this.refContentContainer}
             >
@@ -5548,7 +5555,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                         clipPath: `url(#${clipId})`,
                         opacity: valueData.styles.contentOpacity,
                         cursor:
-                            this.state.rxData.type === 'readonly' || this.isClickDisabled(i)
+                            this.state.rxData.type === 'readonly' || this.isLocked() || this.isClickDisabled(i)
                                 ? 'not-allowed'
                                 : 'pointer',
                         touchAction:
@@ -5700,7 +5707,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 <Card
                     style={{
                         cursor:
-                            this.state.rxData.type === 'readonly' || this.isClickDisabled(i)
+                            this.state.rxData.type === 'readonly' || this.isLocked() || this.isClickDisabled(i)
                                 ? 'not-allowed'
                                 : 'pointer',
                         background: 'transparent',

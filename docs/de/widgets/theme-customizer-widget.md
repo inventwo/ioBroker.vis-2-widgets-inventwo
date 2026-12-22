@@ -43,6 +43,9 @@ Akzentfarbe und Eckenradius sind standardmäßig sichtbar; alle anderen Werte sc
 |---|---|
 | **Titel** | Optionaler Titel über den Bereichen. |
 | **Änderungen gelten für** | Wo das gewählte Theme gespeichert wird. **Alle Geräte** (Standard): im Datenpunkt `vis-2-widgets-inventwo.0.themes.active`. **Nur dieses Gerät**: im Browser dieses Geräts; es überschreibt dort das globale Theme. **Auswahl durch Nutzer**: Das Widget zeigt einen Schalter **Nur dieses Gerät**, der Nutzer entscheidet selbst. Einschalten behält das aktuelle Theme auf diesem Gerät; Ausschalten folgt wieder dem globalen Theme. |
+| **Schreibgeschützt** | Zeigt den Wert an, sperrt aber jede Bedienung. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 
 ### Bereiche
 

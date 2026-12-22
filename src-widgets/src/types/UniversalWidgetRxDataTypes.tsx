@@ -41,6 +41,9 @@ export interface UniversalCompleteRxData
 export interface UniversalRxData {
     oid: null | string;
     type: 'switch' | 'button' | 'nav' | 'readonly' | 'viewInDialog' | 'increaseDecreaseValue' | 'http';
+    readOnly: boolean;
+    lockOid: string | null;
+    lockInvert: boolean;
     mode: 'singleButton' | 'separatedButtons';
     url: string;
     httpType: 'send' | 'open' | 'openNewTab';

@@ -173,6 +173,19 @@ Available for all types except **Read only**, and not for a **Button** with **Ho
 
 ---
 
+## Locking the tile
+
+**Use for:** Blocking a tile at runtime, for example a child lock or a wall panel.
+
+**Settings (in the Common group, for all types except Read only):**
+- **Read only** — The tile shows its states but reacts to no click. Also works with a binding.
+- **Lock datapoint** — Blocks the tile while the datapoint is `true` (or any value other than `false`, `0`, `off` or empty). A datapoint without a value does not lock.
+- **Invert lock** — Blocks the tile while the datapoint is `false`.
+
+A locked tile writes nothing, does not navigate, opens no dialog, sends no HTTP request and its color picker is inactive. A **Hold value** button that is locked while it is pressed still restores the value on release, and a dialog with **Reset on close** still writes **Value false** when it is closed.
+
+---
+
 ## Single Button vs. Separated Buttons
 
 The **Mode** setting changes how states are displayed:

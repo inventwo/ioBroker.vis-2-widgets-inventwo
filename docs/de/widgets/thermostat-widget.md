@@ -52,6 +52,8 @@ Der Bogen nutzt den Platz, den Kopfzeile und Preset-Reihe übrig lassen.
 | **Startwinkel / Endwinkel** | *(Bogen)* Form des Bogens. Standard 225 / 135 ergibt den klassischen 270°-Regler. |
 | **Verzögerung vor dem Schreiben (ms)** | *(Plus/Minus)* Nach dem letzten Klick wird der Wert einmal nach dieser Zeit geschrieben, schnelle Klicks erzeugen so nur einen Schreibvorgang. Standard: 800. |
 | **Schreibgeschützt** | Zeigt alles, ändert aber nichts: kein Ziehen, keine Tasten, keine Presets, kein Moduswechsel. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 | **Wert anzeigen** | Zeigt den Soll-Wert. |
 | **Nachkommastellen / Dezimaltrenner / Einheit** | Format der angezeigten Werte. Ohne Angabe werden so viele Nachkommastellen wie beim Schritt verwendet. Standardeinheit: `°`. |
 | **Beschriftung anzeigen / Text unter dem Wert** | Freier Text, z. B. der Raumname. Bindings werden unterstützt. |

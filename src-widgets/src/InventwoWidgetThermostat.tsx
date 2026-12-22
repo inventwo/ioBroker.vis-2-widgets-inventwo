@@ -36,6 +36,7 @@ import {
 } from './utils/thermostat/thermostatSlotFields';
 import ThermostatTile from './utils/thermostat/ThermostatTile';
 import type { ThermostatTileStyle } from './utils/thermostat/ThermostatTile';
+import { createLockFields } from './utils/lockFields';
 
 type ControlType = 'radial' | 'slider' | 'plusMinus' | 'radialPlusMinus' | 'display';
 
@@ -154,6 +155,8 @@ interface ThermostatRxData {
     valveIconColor: string;
     valveGlowColor: string;
     valveGlowBlur: number;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 interface ThermostatState extends VisRxWidgetState {
@@ -374,7 +377,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                             tooltip: 'thermostat_step_delay_tooltip',
                             hidden: `!(${BUTTONS_VISIBLE})`,
                         },
-                        { name: 'readOnly', type: 'checkbox', label: 'read_only', default: false },
+                        ...(createLockFields() as any),
                         { name: '', type: 'delimiter' },
                         { name: 'showValue', type: 'checkbox', label: 'show_value', default: true },
                         {
@@ -517,7 +520,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
     }
 
     private canWrite(): boolean {
-        return !this.props.editMode && !this.state.rxData.readOnly && this.validOid(this.state.rxData.oid);
+        return !this.props.editMode && !this.isLocked() && this.validOid(this.state.rxData.oid);
     }
 
     /**
@@ -525,6 +528,11 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
      * limited to the range; a preset value is written as configured, even outside of the range.
      */
     private commitValue(value: number, limitToRange = true): void {
+        // locked while the +/- delay was running: show the datapoint value again
+        if (this.isLocked()) {
+            this.setState({ pendingValue: null });
+            return;
+        }
         const newValue = limitToRange ? this.clampToRange(value) : value;
         if (this.canWrite()) {
             this.onChange(null, newValue);
@@ -661,7 +669,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
 
     private onModeClick = (): void => {
         const { rxData } = this.state;
-        if (this.props.editMode || rxData.readOnly || !rxData.modeClickable || !this.validOid(rxData.modeOid)) {
+        if (this.props.editMode || this.isLocked() || !rxData.modeClickable || !this.validOid(rxData.modeOid)) {
             return;
         }
         const target = this.isModeAuto() ? rxData.modeManualValue : rxData.modeAutoValue;
@@ -693,7 +701,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
     private onPresetClick(index: number): void {
         const { rxData } = this.state;
         const configured = rxData[`presetValue${index}`];
-        if (this.props.editMode || rxData.readOnly || configured === undefined || configured === '') {
+        if (this.props.editMode || this.isLocked() || configured === undefined || configured === '') {
             return;
         }
         const oid = rxData[`presetOid${index}`];
@@ -798,7 +806,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                             icon={modeIcon}
                             text={modeIcon ? undefined : modeText}
                             active={modeAuto}
-                            inert={!rxData.modeClickable || !!this.props.editMode || !!rxData.readOnly}
+                            inert={!rxData.modeClickable || !!this.props.editMode || this.isLocked()}
                             onClick={this.onModeClick}
                         />
                     )}
@@ -826,7 +834,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                     icon={icon}
                     text={text}
                     active={this.isPresetActive(i)}
-                    inert={!!this.props.editMode || !!rxData.readOnly}
+                    inert={!!this.props.editMode || this.isLocked()}
                     onClick={() => this.onPresetClick(i)}
                 />,
             );
@@ -872,7 +880,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                     justifyContent: 'center',
                     cursor: disabled ? 'default' : 'pointer',
                     pointerEvents: this.props.editMode ? 'none' : 'auto',
-                    opacity: this.state.rxData.readOnly ? 0.5 : 1,
+                    opacity: this.isLocked() ? 0.5 : 1,
                     '&:active': disabled ? undefined : { transform: 'scale(0.94)' },
                 }}
             >
@@ -1147,10 +1155,10 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                             this.setState({ pendingValue: this.clampToRange(v) });
                         }
                     }}
-                    onChangeCommitted={(_e, v) => this.canWrite() && this.commitValue(v)}
+                    onChangeCommitted={(_e, v) => this.commitValue(v)}
                     sx={{
                         width: '88%',
-                        pointerEvents: this.state.rxData.readOnly ? 'none' : 'auto',
+                        pointerEvents: this.isLocked() ? 'none' : 'auto',
                         '&.Mui-disabled': { color: 'inherit' },
                         '& .MuiSlider-rail': {
                             background: trackStyle.trackColor,

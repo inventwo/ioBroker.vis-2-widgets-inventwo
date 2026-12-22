@@ -324,7 +324,7 @@ It shows a preview first, can write the result into a new project or back up the
 - Universal: new "7-segment display" design for the digital clock and built-in presets "Digital Clock", "Flip Clock" and "Segment Clock"
 - Table: new cell color conditions based on the value of the same or another column; the vis-1 migration takes over the thresholds of the JSON table
 - Slider and Radial Slider: values outside of min/max are drawn at the nearer end, the shown number stays the datapoint value
-- Radial Slider: new "Lock datapoint"; "Read only" now also works with bindings (#374)
+- All operable widgets (Universal, Switch, Checkbox, Slider, Radial Slider, Dropdown, Input, Calendar, Thermostat, Theme Customizer) can be locked at runtime with "Read only" (also with a binding) or a "Lock datapoint", optionally inverted (#374)
 - Radial Slider and Thermostat: on touch devices, swiping across the widget scrolls the page; drag the thumb or tap the track to set the value (#374)
 
 ### 3.4.2 (2026-12-12)

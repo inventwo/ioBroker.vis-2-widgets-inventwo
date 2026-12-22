@@ -15,6 +15,7 @@ import { createDesignPresetField } from './utils/designPresets/DesignPresetField
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
 import { createColorZoneGroups } from './utils/colorZoneFields';
+import { createLockFields } from './utils/lockFields';
 
 interface SliderRxData {
     oid: null | string;
@@ -51,6 +52,8 @@ interface SliderRxData {
     thumbShadowY: number;
     thumbShadowBlur: number;
     thumbShadowSize: number;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 interface SliderState extends VisRxWidgetState {
@@ -198,12 +201,7 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
                             label: 'show_min_max',
                             default: true,
                         },
-                        {
-                            name: 'readOnly',
-                            type: 'checkbox',
-                            label: 'read_only',
-                            default: false,
-                        },
+                        ...(createLockFields() as any),
                         {
                             name: 'valueLabelDisplay',
                             type: 'select',
@@ -700,6 +698,8 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
         const thumbHidden = thumbSize === 0;
 
         const sliderAttributes: SxProps = {
+            // on the slider itself: a wrapper element would change the layout
+            pointerEvents: this.isLocked() ? 'none' : undefined,
             height: orientation === 'horizontal' ? trackStyle.trackWidth : '100%',
             width: orientation !== 'horizontal' ? trackStyle.trackWidth : '100%',
             '& .MuiSlider-thumb': thumbHidden
@@ -741,8 +741,15 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
             <Slider
                 disabled={this.props.editMode}
                 sx={sliderAttributes}
-                onChange={(_e, val) => this.setState({ sliderValue: val })}
-                onChangeCommitted={(e, val) => this.setState({ sliderValue: val }, () => this.onChange(e, val))}
+                onChange={(_e, val) => !this.isLocked() && this.setState({ sliderValue: val })}
+                onChangeCommitted={(e, val) => {
+                    if (this.isLocked()) {
+                        // locked during the drag: show the datapoint value again
+                        this.setState({ sliderValue: this.getValue(this.state.rxData.oid) });
+                        return;
+                    }
+                    this.setState({ sliderValue: val }, () => this.onChange(e, val));
+                }}
                 min={minValue}
                 max={maxValue}
                 step={Number(this.state.rxData.step)}
@@ -755,12 +762,6 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
                 orientation={orientation}
                 marks={marks}
             />
-        );
-
-        const sliderWithPointer = this.state.rxData.readOnly ? (
-            <div style={{ pointerEvents: 'none', width: '100%', height: '100%' }}>{slider}</div>
-        ) : (
-            slider
         );
 
         const sliderTitle = this.state.rxData.sliderTitle;
@@ -799,12 +800,12 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
                 >
                     <div style={titleStyle}>{sliderTitle}</div>
                     <div style={{ flex: 1, minHeight: 0, minWidth: 0, paddingTop: sliderTopPadding || undefined }}>
-                        {sliderWithPointer}
+                        {slider}
                     </div>
                 </div>
             );
         }
 
-        return sliderWithPointer;
+        return slider;
     }
 }

@@ -27,6 +27,7 @@ import { createDocsLinkField } from './utils/docLinkField';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
+import { createLockFields } from './utils/lockFields';
 
 type InputType = 'text' | 'number' | 'time' | 'date' | 'datetime';
 
@@ -82,6 +83,8 @@ interface InputRxData {
     widgetShadowBlur: number;
     widgetShadowSpread: number;
     widgetShadowColor: string;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 interface InputState extends VisRxWidgetState {
@@ -348,12 +351,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                             default: 'text',
                             label: 'input_type',
                         },
-                        {
-                            name: 'readOnly',
-                            type: 'checkbox',
-                            label: 'read_only',
-                            default: false,
-                        },
+                        ...(createLockFields() as any),
                         {
                             name: 'title',
                             type: 'text',
@@ -882,10 +880,18 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         );
     }
 
+    componentDidUpdate(prevProps: VisRxWidgetProps, prevState: InputState): void {
+        super.componentDidUpdate?.(prevProps, prevState as any);
+        // locked while typing or picking: drop the input, so it does not come back after unlocking
+        if ((this.state.draft !== null || this.state.pickerOpen) && this.isLocked()) {
+            this.setState({ draft: null, pickerOpen: false });
+        }
+    }
+
     /** Writes a value to the datapoint (not in edit mode, not for a read-only widget) */
     private write(value: string | number): void {
         const oid = this.state.rxData.oid;
-        if (this.props.editMode || this.state.rxData.readOnly || !this.validOid(oid) || !oid) {
+        if (this.props.editMode || this.isLocked() || !this.validOid(oid) || !oid) {
             return;
         }
         this.props.context.setValue(oid, value);
@@ -1140,7 +1146,8 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         this.loadOidType(oid);
 
         const style = this.getStyle('inputFromWidget', this.groupAttrs.attr_group_css_input);
-        const editable = !data.readOnly && !this.props.editMode;
+        const locked = this.isLocked();
+        const editable = !locked && !this.props.editMode;
         const borderWidth = style.borderWidth ?? 1;
         const radius = style.borderRadius ?? 4;
         const fontSize = style.fontSize ?? 16;
@@ -1210,7 +1217,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
             );
         } else {
             const maxLength = toNumber(data.maxLength);
-            const text = this.state.draft !== null ? this.state.draft : this.getPlainText(raw, type);
+            const text = editable && this.state.draft !== null ? this.state.draft : this.getPlainText(raw, type);
             content = (
                 <input
                     ref={this.inputRef}
@@ -1274,7 +1281,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
 
         // plus and minus buttons of a number field
         // shown in the editor too (pressing does nothing there, write() skips the edit mode); hidden when read-only
-        const buttons = type === 'number' && !data.readOnly ? data.stepButtons || 'none' : 'none';
+        const buttons = type === 'number' && !locked ? data.stepButtons || 'none' : 'none';
         const numberNow = this.state.draft !== null ? toNumber(this.state.draft) : toNumber(raw);
         const minLimit = toNumber(data.min);
         const maxLimit = toNumber(data.max);

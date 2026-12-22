@@ -25,6 +25,8 @@ The Input Widget is an input field for a datapoint. One widget covers **text**, 
 | **Object ID** | The datapoint this field reads from and writes to. |
 | **Input type** | **Text**, **Number**, **Time**, **Date** or **Date and time**. |
 | **Read only** | Shows the value only; it cannot be changed. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 | **Title** | Optional label above the field. |
 | **Placeholder** | Text shown while the field is empty. |
 | **Prefix** / **Suffix** | Fixed text in front of or behind the value, e.g. `€` or `°C`. It is not written to the datapoint. |

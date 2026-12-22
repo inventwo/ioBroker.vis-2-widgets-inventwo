@@ -52,6 +52,8 @@ The arc takes the space that is left by the header and the preset row.
 | **Start angle / End angle** | *(Arc)* Shape of the arc. Default 225 / 135 is the classic 270° dial. |
 | **Delay before writing (ms)** | *(Plus/minus)* After the last click the value is written once after this time, so fast clicks cause only one write. Default: 800. |
 | **Read only** | Shows everything but changes nothing: no dragging, no buttons, no presets, no mode switch. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 | **Show value** | Shows the setpoint. |
 | **Decimals / Decimal separator / Unit** | Format of the shown values. Without decimals the number of decimals of the step is used. Default unit: `°`. |
 | **Show label / Text below the value** | Free text, for example the room name. Bindings are supported. |

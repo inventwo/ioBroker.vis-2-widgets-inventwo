@@ -33,6 +33,8 @@ Das Slider Widget ermöglicht es Benutzern, einen numerischen Wert durch Ziehen 
 | **Orientierung** | **Horizontal** (links/rechts, Standard) oder **Vertical** (oben/unten). |
 | **Min./Max. anzeigen** | Zeigt Minimum und Maximum als Beschriftung an beiden Enden des Schiebereglers an. |
 | **Schreibgeschützt** | Bei Aktivierung zeigt der Schieberegler den aktuellen Wert an, kann aber nicht gezogen werden. Nützlich für reine Anzeige-Balken. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 
 #### Value Label
 

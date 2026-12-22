@@ -31,6 +31,8 @@ The Dropdown Widget shows a selectable list of options and writes the chosen val
 | **Show value in label** | When enabled, each option shows the numeric key next to the text, e.g. `1 - Low`. When disabled, only the text label is shown. Default: enabled. |
 | **Show text** | When enabled, the text part of the states list is shown. Combine with **Show value in label** to control exactly what appears. Default: enabled. |
 | **Read only** | When enabled, the current value is shown as plain text in a styled box — no dropdown arrow, no interaction. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 | **Title** | Optional label displayed above the dropdown, e.g. `Fan speed` or `Mode`. |
 
 **Label display combinations:**

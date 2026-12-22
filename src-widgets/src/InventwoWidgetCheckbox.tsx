@@ -7,6 +7,7 @@ import { createDocsLinkField } from './utils/docLinkField';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
+import { createLockFields } from './utils/lockFields';
 
 interface CheckboxRxData {
     oid: null | string;
@@ -15,6 +16,9 @@ interface CheckboxRxData {
     textFalse: string;
     textTrue: string;
     textPosition: 'top' | 'bottom' | 'start' | 'end';
+    readOnly: boolean;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 /**
@@ -81,6 +85,7 @@ export default class InventwoWidgetCheckbox extends InventwoGeneric<CheckboxRxDa
                             default: 'end',
                             label: 'text_position',
                         },
+                        ...(createLockFields() as any),
                     ],
                 },
                 {
@@ -160,7 +165,7 @@ export default class InventwoWidgetCheckbox extends InventwoGeneric<CheckboxRxDa
     }
 
     onChange(): void {
-        if (this.props.editMode) {
+        if (this.props.editMode || this.isLocked()) {
             return;
         }
 
@@ -218,7 +223,7 @@ export default class InventwoWidgetCheckbox extends InventwoGeneric<CheckboxRxDa
         };
 
         return (
-            <FormGroup>
+            <FormGroup sx={{ pointerEvents: this.isLocked() ? 'none' : undefined }}>
                 <FormControlLabel
                     sx={attributesLabel}
                     control={

@@ -25,6 +25,8 @@ Das Eingabe-Widget ist ein Eingabefeld für einen Datenpunkt. Ein Widget deckt *
 | **Objekt-ID** | Der Datenpunkt, den das Feld liest und schreibt. |
 | **Eingabeart** | **Text**, **Zahl**, **Uhrzeit**, **Datum** oder **Datum und Uhrzeit**. |
 | **Schreibgeschützt** | Zeigt den Wert nur an; er kann nicht geändert werden. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 | **Titel** | Optionale Beschriftung über dem Feld. |
 | **Platzhalter** | Text, der angezeigt wird, solange das Feld leer ist. |
 | **Präfix** / **Suffix** | Fester Text vor oder hinter dem Wert, z. B. `€` oder `°C`. Wird nicht in den Datenpunkt geschrieben. |

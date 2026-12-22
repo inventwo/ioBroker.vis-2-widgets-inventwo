@@ -29,6 +29,9 @@ Das Checkbox Widget zeigt eine Standard-Checkbox an, die einen Datenpunkt zwisch
 | **Text falsch** | Beschriftung, die angezeigt wird, wenn die Checkbox deaktiviert ist. Leer lassen für keine Beschriftung. |
 | **Text wahr** | Beschriftung, die angezeigt wird, wenn die Checkbox aktiviert ist. Leer lassen für keine Beschriftung. |
 | **Textposition** | Wo die Beschriftung erscheint: **End** (rechts, Standard), **Start** (links), **Top** oder **Bottom**. |
+| **Schreibgeschützt** | Zeigt den Wert an, sperrt aber jede Bedienung. |
+| **Sperr-Datenpunkt** | Optionaler Datenpunkt, der die Bedienung sperrt, solange er `true` ist (bzw. einen anderen Wert als `false`, `0`, `off` oder leer hat). Der Wert wird weiterhin angezeigt. Ein Datenpunkt ohne Wert sperrt nicht. |
+| **Sperre invertieren** | *(Nur mit Sperr-Datenpunkt)* Sperrt die Bedienung, solange der Datenpunkt `false` ist. |
 
 ---
 

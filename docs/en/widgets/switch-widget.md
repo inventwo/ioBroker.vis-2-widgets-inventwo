@@ -30,6 +30,9 @@ The Switch Widget displays a classic toggle switch that turns a datapoint on or 
 | **Text false** | Label shown next to the switch when it is off. Leave empty for no label. |
 | **Text true** | Label shown next to the switch when it is on. Leave empty for no label. |
 | **Text position** | Where the label appears relative to the switch: **End** (right), **Start** (left), **Top**, or **Bottom**. Default is **End**. |
+| **Read only** | Shows the value but blocks every operation. |
+| **Lock datapoint** | Optional datapoint that blocks the operation while it is `true` (or any value other than `false`, `0`, `off` or empty). The value is still shown. A datapoint without a value does not lock. |
+| **Invert lock** | *(Only with a lock datapoint)* Blocks the operation while the datapoint is `false`. |
 
 ---
 

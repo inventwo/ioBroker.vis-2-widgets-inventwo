@@ -20,6 +20,7 @@ import ThemeColorPicker from './utils/themes/ThemeColorPicker';
 import { effectStore } from './utils/effects/effectStore';
 import { getTokenOptions } from './utils/effects/tokenOptions';
 import { createThemeFilterField, parseThemeFilter } from './utils/themes/ThemeFilterField';
+import { createLockFields } from './utils/lockFields';
 
 type CustomizerScope = 'global' | 'device' | 'choice';
 
@@ -33,6 +34,9 @@ interface ThemeCustomizerRxData {
     cardSize: number;
     /** `show<Token>`, `<colorToken>Colors`, `fontFamilyOptions` */
     [key: string]: unknown;
+    readOnly: boolean;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 interface ThemeCustomizerState extends VisRxWidgetState {
@@ -201,6 +205,7 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
                             type: 'help',
                             text: 'vis_2_widgets_inventwo_theme_customizer_scope_help',
                         },
+                        ...(createLockFields() as any),
                     ],
                 },
                 {
@@ -348,7 +353,7 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
 
     /** Runs a store write unless the editor is open; errors are shown inline */
     private async write(action: () => Promise<void>): Promise<void> {
-        if (this.props.editMode) {
+        if (this.props.editMode || this.isLocked()) {
             return;
         }
         try {
@@ -1156,7 +1161,13 @@ export default class InventwoWidgetThemeCustomizer extends InventwoGeneric<
                         {rxData.title}
                     </Box>
                 ) : null}
-                {content}
+                {/* inert: locked controls cannot be used, the widget can still be scrolled */}
+                <Box
+                    inert={this.isLocked()}
+                    sx={{ display: 'contents' }}
+                >
+                    {content}
+                </Box>
                 {this.state.error ? (
                     <Box
                         role="alert"

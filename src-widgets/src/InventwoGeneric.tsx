@@ -164,7 +164,7 @@ export default class InventwoGeneric<
     }
 
     onChange(_e: any, value: any): void {
-        if (this.props.editMode) {
+        if (this.props.editMode || this.isLocked()) {
             return;
         }
         const oid = this.state.rxData.oid;

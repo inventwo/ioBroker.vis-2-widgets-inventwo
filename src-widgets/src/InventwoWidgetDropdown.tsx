@@ -7,6 +7,7 @@ import { createDocsLinkField } from './utils/docLinkField';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
+import { createLockFields } from './utils/lockFields';
 
 interface DropdownRxData {
     oid: null | string;
@@ -47,6 +48,8 @@ interface DropdownRxData {
     widgetShadowBlur: number;
     widgetShadowSpread: number;
     widgetShadowColor: string;
+    lockOid: string | null;
+    lockInvert: boolean;
 }
 
 interface DropdownState extends VisRxWidgetState {
@@ -248,12 +251,7 @@ export default class InventwoWidgetDropdown extends InventwoGeneric<DropdownRxDa
                             label: 'show_text',
                             default: true,
                         },
-                        {
-                            name: 'readOnly',
-                            type: 'checkbox',
-                            label: 'read_only',
-                            default: false,
-                        },
+                        ...(createLockFields() as any),
                         {
                             name: 'title',
                             type: 'text',
@@ -638,7 +636,7 @@ export default class InventwoWidgetDropdown extends InventwoGeneric<DropdownRxDa
     }
 
     onChange(event: SelectChangeEvent<string | number>): void {
-        if (this.props.editMode) {
+        if (this.props.editMode || this.isLocked()) {
             return;
         }
 
@@ -662,7 +660,7 @@ export default class InventwoWidgetDropdown extends InventwoGeneric<DropdownRxDa
         const effectiveBg = this.getEffectiveBackground(style.backgroundColor);
 
         const title = this.state.rxData.title;
-        const readOnly = this.state.rxData.readOnly;
+        const readOnly = this.isLocked();
 
         // Find label for current value
         const currentOption = this.state.options.find(o => String(o.value) === String(value));
