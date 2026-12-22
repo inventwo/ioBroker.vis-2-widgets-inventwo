@@ -39,6 +39,15 @@ Das inventwo-Widget-Set fügt VIS 2 hochgradig anpassbare Kacheln, Steuerelement
 
 ---
 
+### Thermostat
+**Eine komplette Heizungskachel.** Solltemperatur als Bogen, Schieberegler oder Plus-/Minus-Tasten, dazu Ist-Temperatur, Auto/Manuell-Button, Fensterkontakt, Preset-Buttons und Luftfeuchte — jedes Element ist optional.
+
+→ [Thermostat Widget](widgets/thermostat-widget.md)
+
+![Thermostat Widget](../en/img/widget-thermostat.png)
+
+---
+
 ### Switch
 **Ein Umschalter für Ein/Aus oder beliebige Zwei-Zustand-Datenpunkte.** Sieht aus wie ein klassischer Ein/Aus-Schalter. Track und Thumb sind unabhängig voneinander gestaltbar.
 
@@ -160,6 +169,7 @@ Die Adapter-Einstellungen enthalten einen Assistenten, der die alten Widgets des
 
 - **Bedienfeld mit Schaltflächen aufbauen?** → [Universal Widget](widgets/universal-widget.md)
 - **Dimmer oder Temperatur steuern?** → [Slider Widget](widgets/slider-widget.md) oder [Radial Slider Widget](widgets/radial-slider-widget.md)
+- **Eine Heizungskachel bauen?** → [Thermostat Widget](widgets/thermostat-widget.md)
 - **Einfache Ein/Aus-Steuerung?** → [Switch Widget](widgets/switch-widget.md) oder [Checkbox Widget](widgets/checkbox-widget.md)
 - **Tabellendaten anzeigen?** → [Table Widget](widgets/table-widget.md)
 - **Ein Datum auswählen oder anzeigen?** → [Calendar Widget](widgets/calendar-widget.md)

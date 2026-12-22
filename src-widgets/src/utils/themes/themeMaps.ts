@@ -163,6 +163,25 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(radial, 'text', 'valueColor', 'needleColor');
     add(radial, 'textMuted', 'labelColor', 'scaleColor', 'scaleLabelColor');
 
+    const thermostat: ThemeMapping = {};
+    add(thermostat, 'surface', 'frameBackground');
+    add(thermostat, 'border', 'frameBorderColor', 'tileBorderColor');
+    add(thermostat, 'borderWidth', 'frameBorderWidth', 'tileBorderWidth');
+    add(thermostat, 'radius', 'frameRadius');
+    add(thermostat, 'radiusSmall', 'tileRadius');
+    add(thermostat, 'shadow', 'frameShadowColor');
+    add(thermostat, 'shadowX', 'frameShadowX');
+    add(thermostat, 'shadowY', 'frameShadowY');
+    add(thermostat, 'shadowBlur', 'frameShadowBlur');
+    add(thermostat, 'track', 'trackColor');
+    add(thermostat, 'accent', 'trackActiveColor', 'tileActiveBackground');
+    add(thermostat, 'thumb', 'thumbColor');
+    add(thermostat, 'text', 'valueColor', 'stepButtonColor');
+    add(thermostat, 'textMuted', 'labelColor', 'actualColor', 'humidityColor', 'titleColor', 'tileColor');
+    add(thermostat, 'surfaceVariant', 'tileBackground', 'stepButtonBackground');
+    add(thermostat, 'onAccentIcon', 'tileActiveColor');
+    add(thermostat, 'glow', 'tileGlowColor');
+
     const sw: ThemeMapping = {};
     add(sw, 'track', 'trackColor');
     add(sw, 'accent', 'trackColorTrue');
@@ -280,6 +299,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     return {
         tplInventwoWidgetSlider: slider,
         tplInventwoWidgetRadialSlider: radial,
+        tplInventwoWidgetThermostat: thermostat,
         tplInventwoWidgetSwitch: sw,
         tplInventwoWidgetCheckbox: checkbox,
         tplInventwoWidgetDropdown: dropdown,

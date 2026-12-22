@@ -39,6 +39,15 @@ The inventwo widget set adds highly customizable tiles, controls, and display el
 
 ---
 
+### Thermostat
+**A complete heating tile.** Target temperature as dial, slider or plus/minus buttons, plus actual temperature, auto/manual button, window contact, preset buttons and humidity — every element is optional.
+
+→ [Thermostat Widget](widgets/thermostat-widget.md)
+
+![Thermostat Widget](img/widget-thermostat.png)
+
+---
+
 ### Switch
 **A toggle switch for on/off or any two-state datapoint.** Looks like a classic on/off switch. Track and thumb are independently styled.
 
@@ -160,6 +169,7 @@ The adapter settings contain an assistant that converts the old widgets of the v
 
 - **Building a control panel with buttons?** → [Universal Widget](widgets/universal-widget.md)
 - **Controlling a dimmer or temperature?** → [Slider Widget](widgets/slider-widget.md) or [Radial Slider Widget](widgets/radial-slider-widget.md)
+- **Building a heating tile?** → [Thermostat Widget](widgets/thermostat-widget.md)
 - **Simple on/off controls?** → [Switch Widget](widgets/switch-widget.md) or [Checkbox Widget](widgets/checkbox-widget.md)
 - **Displaying tabular data?** → [Table Widget](widgets/table-widget.md)
 - **Picking or displaying a date?** → [Calendar Widget](widgets/calendar-widget.md)

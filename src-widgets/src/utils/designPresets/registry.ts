@@ -3,6 +3,7 @@ import type { RxWidgetInfo } from '@iobroker/types-vis-2';
 import InventwoWidgetUniversal, { UNIVERSAL_DESIGN_SPEC } from '../../InventwoWidgetUniversal';
 import InventwoWidgetSlider, { SLIDER_DESIGN_SPEC } from '../../InventwoWidgetSlider';
 import InventwoWidgetRadialSlider, { RADIAL_SLIDER_DESIGN_SPEC } from '../../InventwoWidgetRadialSlider';
+import InventwoWidgetThermostat, { THERMOSTAT_DESIGN_SPEC } from '../../InventwoWidgetThermostat';
 import InventwoWidgetSwitch, { SWITCH_DESIGN_SPEC } from '../../InventwoWidgetSwitch';
 import InventwoWidgetCheckbox, { CHECKBOX_DESIGN_SPEC } from '../../InventwoWidgetCheckbox';
 import InventwoWidgetDropdown, { DROPDOWN_DESIGN_SPEC } from '../../InventwoWidgetDropdown';
@@ -38,6 +39,11 @@ export const PRESET_WIDGET_TYPES: PresetWidgetType[] = [
         id: 'tplInventwoWidgetRadialSlider',
         getWidgetInfo: () => InventwoWidgetRadialSlider.getWidgetInfo(),
         spec: RADIAL_SLIDER_DESIGN_SPEC,
+    },
+    {
+        id: 'tplInventwoWidgetThermostat',
+        getWidgetInfo: () => InventwoWidgetThermostat.getWidgetInfo(),
+        spec: THERMOSTAT_DESIGN_SPEC,
     },
     {
         id: 'tplInventwoWidgetSwitch',

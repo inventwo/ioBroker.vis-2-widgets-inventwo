@@ -6,7 +6,7 @@ Ein Theme ist ein benannter Satz von Design-Werten — Farben, Eckenradius, Rahm
 
 Jeder Wert eines Themes ist ein **ioBroker-Datenpunkt**. Skripte können deshalb das aktive Theme umschalten (z. B. tagsüber ein helles und nachts ein dunkles Theme) oder einzelne Werte ändern (z. B. eine rote Akzentfarbe, solange die Alarmanlage scharf ist).
 
-Themes gibt es für **alle inventwo-Widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar und Terminkalender.
+Themes gibt es für **alle inventwo-Widgets**: Universal, Slider, Radial Slider, Thermostat, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar und Terminkalender.
 
 Themes und [Presets](design-presets.md) ergänzen sich: Ein Preset kopiert die **Form** eines Widgets **einmalig** (Aufbau, Größen, Abstände, Form), ein Theme bleibt **verbunden** und hält das **Aussehen** der Widgets synchron. Auf ein gekoppeltes Widget angewendet, lässt ein Preset die Theme-Felder aus. Größen und Abstände gehören nicht zu einem Theme; Schriftgrößen schon (zwei Werte, siehe unten).
 
@@ -165,6 +165,7 @@ Fügst du einen Zustand hinzu, trägt vis-2 Standardfarben in ihn ein (Hintergru
 | Universal | Hintergrund, Inhalts- und Textfarbe, Rahmen (Farbe, Breite, Stil), Ecken, äußerer Schatten, Klick-Feedback, Dialog (Hintergrund, Titel, Schließen-Schaltfläche, Ecken), Farben der Analoguhr und der Flip-Clock, Zustände (siehe oben) |
 | Slider | Spur, aktive Spur, Regler, Schattenfarben |
 | Radial Slider | Spur, aktive Spur, Regler, Schattenfarben, Farben von Wert, Zeiger, Beschriftung und Skala |
+| Thermostat | Karte (Hintergrund, Rahmen, Radius, Schatten), Spur, aktive Spur, Regler, Farben von Wert, Beschriftung und Ist-Wert, Buttons und ihr Leuchten |
 | Switch | Spur aus/an, Regler, Schattenfarben |
 | Checkbox | Box-Farbe, aktive Farbe |
 | Dropdown | Text, Hintergrund, Hervorhebung, Rahmen (Farbe, Breite), Ecken, Titelfarbe, Schattenfarben |

@@ -746,9 +746,11 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
                 min={minValue}
                 max={maxValue}
                 step={Number(this.state.rxData.step)}
-                value={this.state.sliderValue || 0}
+                // a value outside of min/max is shown at the nearer end
+                value={Math.max(minValue, Math.min(maxValue, Number(this.state.sliderValue) || 0))}
                 valueLabelDisplay={this.state.rxData.valueLabelDisplay ?? 'auto'}
-                valueLabelFormat={unit ? val => `${val}${unit}` : undefined}
+                // the label shows the datapoint value, also outside of min/max (MUI passes the limited one)
+                valueLabelFormat={() => `${Number(this.state.sliderValue) || 0}${unit}`}
                 track={trackStyle.trackBarType}
                 orientation={orientation}
                 marks={marks}

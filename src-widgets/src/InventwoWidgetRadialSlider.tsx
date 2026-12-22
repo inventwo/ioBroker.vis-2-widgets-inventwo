@@ -15,115 +15,7 @@ import { createDesignPresetField } from './utils/designPresets/DesignPresetField
 import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
 import { createColorZoneGroups } from './utils/colorZoneFields';
-
-function splitOutsideParens(str: string): string[] {
-    const parts: string[] = [];
-    let depth = 0;
-    let current = '';
-    for (const ch of str) {
-        if (ch === '(') {
-            depth++;
-        } else if (ch === ')') {
-            depth--;
-        }
-        if (ch === ',' && depth === 0) {
-            parts.push(current.trim());
-            current = '';
-        } else {
-            current += ch;
-        }
-    }
-    if (current.trim()) {
-        parts.push(current.trim());
-    }
-    return parts;
-}
-
-function cssGradientToSvgDef(
-    colorValue: string,
-    id: string,
-    size: number,
-): { def: React.JSX.Element; strokeRef: string } | null {
-    const trimmed = colorValue?.trim() ?? '';
-    const match = trimmed.match(/^linear-gradient\((.+)\)$/s);
-    if (!match) {
-        return null;
-    }
-
-    const parts = splitOutsideParens(match[1]);
-    let startIdx = 0;
-    let angle = 180;
-
-    const firstPart = parts[0]?.trim();
-    if (firstPart && /^-?\d+(\.\d+)?deg$/i.test(firstPart)) {
-        angle = parseFloat(firstPart);
-        startIdx = 1;
-    }
-
-    const stops: Array<{ color: string; position: number }> = [];
-    for (let i = startIdx; i < parts.length; i++) {
-        const part = parts[i].trim();
-        const stopMatch = part.match(/^(.*?)\s+(-?\d+(?:\.\d+)?)%\s*$/);
-        if (stopMatch) {
-            stops.push({ color: stopMatch[1].trim(), position: parseFloat(stopMatch[2]) / 100 });
-        } else {
-            stops.push({ color: part, position: -1 });
-        }
-    }
-
-    if (stops.length === 0) {
-        return null;
-    }
-    if (stops[0].position === -1) {
-        stops[0].position = 0;
-    }
-    if (stops[stops.length - 1].position === -1) {
-        stops[stops.length - 1].position = 1;
-    }
-    for (let i = 1; i < stops.length - 1; i++) {
-        if (stops[i].position === -1) {
-            let nextSet = i + 1;
-            while (nextSet < stops.length && stops[nextSet].position === -1) {
-                nextSet++;
-            }
-            stops[i].position =
-                stops[i - 1].position +
-                ((stops[nextSet].position - stops[i - 1].position) * (i - (i - 1))) / (nextSet - (i - 1));
-        }
-    }
-
-    const rad = (angle * Math.PI) / 180;
-    const cx = size / 2;
-    const cy = size / 2;
-    const halfLen = (size * Math.SQRT2) / 2;
-
-    const x1 = cx - Math.sin(rad) * halfLen;
-    const y1 = cy + Math.cos(rad) * halfLen;
-    const x2 = cx + Math.sin(rad) * halfLen;
-    const y2 = cy - Math.cos(rad) * halfLen;
-
-    const def = (
-        <linearGradient
-            key={id}
-            id={id}
-            gradientUnits="userSpaceOnUse"
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-        >
-            {stops.map((stop, idx) => (
-                <stop
-                    key={idx}
-                    offset={`${stop.position * 100}%`}
-                    stopColor={stop.color}
-                />
-            ))}
-        </linearGradient>
-    );
-
-    return { def, strokeRef: `url(#${id})` };
-}
+import RadialArc, { valueFromPointer } from './utils/RadialArc';
 
 interface RadialSliderRxData {
     oid: null | string;
@@ -789,30 +681,6 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
         return InventwoWidgetRadialSlider.getWidgetInfo();
     }
 
-    private polarToCartesian(
-        centerX: number,
-        centerY: number,
-        radius: number,
-        angleInDegrees: number,
-    ): { x: number; y: number } {
-        const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
-        return {
-            x: centerX + radius * Math.cos(angleInRadians),
-            y: centerY + radius * Math.sin(angleInRadians),
-        };
-    }
-
-    private describeArc(x: number, y: number, radius: number, startAngle: number, endAngle: number): string {
-        const start = this.polarToCartesian(x, y, radius, endAngle);
-        const end = this.polarToCartesian(x, y, radius, startAngle);
-        let arcSpan = endAngle - startAngle;
-        if (arcSpan < 0) {
-            arcSpan += 360;
-        }
-        const largeArcFlag = arcSpan > 180 ? '1' : '0';
-        return ['M', start.x, start.y, 'A', radius, radius, 0, largeArcFlag, 0, end.x, end.y].join(' ');
-    }
-
     private formatNumber(value: number): string {
         const decimals = this.state.rxData.valueDecimals;
         let text = String(value);
@@ -890,40 +758,17 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
             clientY = e.clientY - rect.top;
         }
 
-        const dx = clientX - centerX;
-        const dy = clientY - centerY;
-        let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-
-        if (angle < 0) {
-            angle += 360;
-        }
-
         const startAngle = this.state.rxData.startAngle;
         const endAngle = this.state.rxData.endAngle;
-        let totalAngle = endAngle - startAngle;
-        if (totalAngle < 0) {
-            totalAngle += 360;
-        }
-
-        let normalizedAngle = angle - startAngle;
-        if (normalizedAngle < 0) {
-            normalizedAngle += 360;
-        }
-
-        // Snap to nearest boundary when outside valid range
-        if (normalizedAngle > totalAngle) {
-            const distanceToStartAngle = Math.min(normalizedAngle, 360 - normalizedAngle);
-            const distanceToEndAngle = Math.abs(normalizedAngle - totalAngle);
-            normalizedAngle = distanceToStartAngle < distanceToEndAngle ? 0 : totalAngle;
-        }
-
-        const percentage = normalizedAngle / totalAngle;
-        const range = this.state.rxData.maxValue - this.state.rxData.minValue;
-        let newValue = this.state.rxData.minValue + percentage * range;
-
-        const step = this.state.rxData.step || 1;
-        newValue = Math.round(newValue / step) * step;
-        newValue = Math.max(this.state.rxData.minValue, Math.min(this.state.rxData.maxValue, newValue));
+        const newValue = valueFromPointer(
+            clientX - centerX,
+            clientY - centerY,
+            startAngle,
+            endAngle,
+            this.state.rxData.minValue,
+            this.state.rxData.maxValue,
+            this.state.rxData.step,
+        );
 
         if (newValue !== this.state.sliderValue) {
             this.setState({ sliderValue: newValue });
@@ -940,28 +785,10 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
             parseInt(this.state.rxStyle!.width as string) || 200,
             parseInt(this.state.rxStyle!.height as string) || 200,
         );
-        const centerX = size / 2;
-        const centerY = size / 2;
-        const thumbSize = Number(thumbStyle.thumbSize ?? 16);
-        const radius = Math.max(10, (size - trackStyle.trackWidth - thumbSize) / 2);
 
         const minValue = this.state.rxData.minValue;
         const maxValue = this.state.rxData.maxValue;
         const currentValue = this.state.sliderValue ?? minValue;
-
-        const startAngle = this.state.rxData.startAngle;
-        const endAngle = this.state.rxData.endAngle;
-        let totalAngle = endAngle - startAngle;
-        if (totalAngle < 0) {
-            totalAngle += 360;
-        }
-
-        const percentage = (currentValue - minValue) / (maxValue - minValue);
-        const currentAngle = startAngle + percentage * totalAngle;
-
-        const trackPath = this.describeArc(centerX, centerY, radius, startAngle, endAngle);
-        const activePath = this.describeArc(centerX, centerY, radius, startAngle, currentAngle);
-        const thumbPosition = this.polarToCartesian(centerX, centerY, radius, currentAngle);
 
         // A matching color zone replaces the active track color (and optionally the value color)
         const zoneColor = this.getColorZoneColor(currentValue);
@@ -970,94 +797,6 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
             zoneColor && this.state.rxData.colorZoneApplyToValue && !/gradient\(/i.test(zoneColor)
                 ? zoneColor
                 : this.state.rxData.valueColor;
-
-        // Zone mode "segments": the active arc is drawn as several partial arcs, one per zone
-        // (hard cut) or as many small slices with mixed colors (smooth transition).
-        // `mix` is a CSS color-mix() value; browsers that don't know it fall back to `color`.
-        const zoneSegments: { from: number; to: number; color: string; mix?: string }[] = [];
-        const zoneStops = this.getColorZoneStops(minValue, maxValue, trackStyle.trackActiveColor);
-        const fraction = Math.max(0, Math.min(1, Number.isFinite(percentage) ? percentage : 0));
-        // mode "track": the zones are always shown along the whole arc, independent of the value
-        const zoneFraction = this.state.rxData.colorZoneMode === 'track' ? 1 : fraction;
-        if (zoneStops && zoneFraction > 0) {
-            if (this.state.rxData.colorZoneTransition === 'smooth') {
-                const sliceCount = Math.max(1, Math.ceil((zoneFraction * totalAngle) / 3));
-                for (let k = 0; k < sliceCount; k++) {
-                    const from = (k / sliceCount) * zoneFraction;
-                    const to = ((k + 1) / sliceCount) * zoneFraction;
-                    const mid = (from + to) / 2;
-                    let idx = 0;
-                    for (let i = 0; i < zoneStops.length; i++) {
-                        if (zoneStops[i].pos <= mid) {
-                            idx = i;
-                        }
-                    }
-                    const stop = zoneStops[idx];
-                    const next = zoneStops[idx + 1];
-                    let mix: string | undefined;
-                    if (next && next.pos > stop.pos) {
-                        const share = ((mid - stop.pos) / (next.pos - stop.pos)) * 100;
-                        mix = `color-mix(in srgb, ${next.color} ${share.toFixed(1)}%, ${stop.color})`;
-                    }
-                    zoneSegments.push({ from, to, color: stop.color, mix });
-                }
-            } else {
-                zoneStops.forEach((stop, i) => {
-                    const to = Math.min(zoneStops[i + 1]?.pos ?? 1, zoneFraction);
-                    if (to > stop.pos) {
-                        zoneSegments.push({ from: stop.pos, to, color: stop.color });
-                    }
-                });
-            }
-        }
-        const firstSegment = zoneSegments[0];
-        const lastSegment = zoneSegments[zoneSegments.length - 1];
-        const arcStartPosition = this.polarToCartesian(centerX, centerY, radius, startAngle);
-        const zoneEndPosition = this.polarToCartesian(centerX, centerY, radius, startAngle + zoneFraction * totalAngle);
-
-        // Scale: ticks (and optional labels) on the inner side of the track
-        const range = Number(maxValue) - Number(minValue);
-        const trackWidth = Number(trackStyle.trackWidth) || 0;
-        const scaleTicks: { value: number; major: boolean }[] = [];
-        if (this.state.rxData.showScale && range > 0) {
-            let interval = Number(this.state.rxData.scaleInterval);
-            if (!(interval > 0)) {
-                interval = range / 10;
-            }
-            // never draw an absurd number of ticks
-            interval = Math.max(interval, range / 200);
-            const minorCount = Math.max(0, Math.min(9, Math.round(Number(this.state.rxData.scaleMinorCount) || 0)));
-            const majorCount = Math.floor(range / interval + 1e-9);
-            for (let i = 0; i <= majorCount; i++) {
-                const value = Number(minValue) + i * interval;
-                scaleTicks.push({ value, major: true });
-                for (let m = 1; m <= minorCount; m++) {
-                    const minorValue = value + (m * interval) / (minorCount + 1);
-                    if (minorValue < Number(maxValue) - 1e-9) {
-                        scaleTicks.push({ value: minorValue, major: false });
-                    }
-                }
-            }
-            if (majorCount * interval < range - 1e-9) {
-                scaleTicks.push({ value: Number(maxValue), major: true });
-            }
-        }
-        const tickLength = Number(this.state.rxData.scaleTickLength) || 8;
-        const tickOuterRadius = radius - trackWidth / 2 - 3;
-        const scaleLabels = this.state.rxData.scaleLabels ?? 'none';
-        const scaleLabelSize = Number(this.state.rxData.scaleLabelSize) || 11;
-        const scaleLabelRadius = tickOuterRadius - tickLength - 4 - scaleLabelSize;
-        const valueToAngle = (value: number): number => startAngle + ((value - Number(minValue)) / range) * totalAngle;
-
-        // Needle from the center to the current value
-        const needleLength = Number(this.state.rxData.needleLength) || 80;
-        const needleTip = this.polarToCartesian(
-            centerX,
-            centerY,
-            (radius * needleLength) / 100,
-            startAngle + fraction * totalAngle,
-        );
-        const needleCapSize = Number(this.state.rxData.needleCapSize ?? 12);
 
         // Additional lines below the label: second value and time of the last change
         const smallTextStyle = {
@@ -1084,11 +823,6 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
             }
         }
 
-        const trackGradient = cssGradientToSvgDef(trackStyle.trackColor, 'radialTrackColorGradient', size);
-        const trackActiveGradient = cssGradientToSvgDef(activeColor, 'radialTrackActiveColorGradient', size);
-        const trackStroke = trackGradient ? trackGradient.strokeRef : trackStyle.trackColor;
-        const trackActiveStroke = trackActiveGradient ? trackActiveGradient.strokeRef : activeColor;
-
         const containerStyle: SxProps = {
             width: '100%',
             height: '100%',
@@ -1107,171 +841,51 @@ export default class InventwoWidgetRadialSlider extends InventwoGeneric<RadialSl
                 onMouseDown={this.handleMouseDown}
                 onTouchStart={this.handleMouseDown}
             >
-                <svg
-                    width={size}
-                    height={size}
-                    style={{ overflow: 'visible' }}
-                >
-                    {(trackGradient || trackActiveGradient) && (
-                        <defs>
-                            {trackGradient?.def}
-                            {trackActiveGradient?.def}
-                        </defs>
-                    )}
-                    {/* Background track */}
-                    <path
-                        d={trackPath}
-                        fill="none"
-                        stroke={trackStroke}
-                        strokeWidth={trackStyle.trackWidth}
-                        strokeLinecap="round"
-                        style={{
-                            filter: `drop-shadow(${trackStyle.trackShadowX}px ${trackStyle.trackShadowY}px ${trackStyle.trackShadowBlur}px ${trackStyle.trackShadowColor})`,
-                        }}
-                    />
-                    {/* Active track */}
-                    {zoneSegments.length === 0 ? (
-                        <path
-                            d={activePath}
-                            fill="none"
-                            stroke={trackActiveStroke}
-                            strokeWidth={trackStyle.trackWidth}
-                            strokeLinecap="round"
-                        />
-                    ) : (
-                        <>
-                            {/* round cap at the start of the arc */}
-                            <circle
-                                cx={arcStartPosition.x}
-                                cy={arcStartPosition.y}
-                                r={trackStyle.trackWidth / 2}
-                                fill={firstSegment.color}
-                                style={firstSegment.mix ? { fill: firstSegment.mix } : undefined}
-                            />
-                            {zoneSegments.map((segment, idx) => (
-                                <path
-                                    key={idx}
-                                    d={this.describeArc(
-                                        centerX,
-                                        centerY,
-                                        radius,
-                                        startAngle + segment.from * totalAngle,
-                                        // small overlap so no gaps show between neighbouring segments
-                                        startAngle +
-                                            segment.to * totalAngle +
-                                            (idx < zoneSegments.length - 1 ? 0.4 : 0),
-                                    )}
-                                    fill="none"
-                                    stroke={segment.color}
-                                    strokeWidth={trackStyle.trackWidth}
-                                    strokeLinecap="butt"
-                                    style={segment.mix ? { stroke: segment.mix } : undefined}
-                                />
-                            ))}
-                            {/* round cap at the end of the colored arc */}
-                            <circle
-                                cx={zoneEndPosition.x}
-                                cy={zoneEndPosition.y}
-                                r={trackStyle.trackWidth / 2}
-                                fill={lastSegment.color}
-                                style={lastSegment.mix ? { fill: lastSegment.mix } : undefined}
-                            />
-                        </>
-                    )}
-                    {/* Scale ticks and labels */}
-                    {scaleTicks.map((tick, idx) => {
-                        const angle = valueToAngle(tick.value);
-                        const outer = this.polarToCartesian(centerX, centerY, tickOuterRadius, angle);
-                        const inner = this.polarToCartesian(
-                            centerX,
-                            centerY,
-                            tickOuterRadius - (tick.major ? tickLength : tickLength * 0.55),
-                            angle,
-                        );
-                        return (
-                            <line
-                                key={`tick${idx}`}
-                                x1={outer.x}
-                                y1={outer.y}
-                                x2={inner.x}
-                                y2={inner.y}
-                                stroke={this.state.rxData.scaleColor || 'rgb(200,200,200)'}
-                                strokeWidth={
-                                    tick.major
-                                        ? Number(this.state.rxData.scaleTickWidth) || 2
-                                        : Math.max(1, (Number(this.state.rxData.scaleTickWidth) || 2) / 2)
-                                }
-                                strokeLinecap="round"
-                            />
-                        );
-                    })}
-                    {scaleLabels !== 'none' &&
-                        scaleTicks
-                            .filter(
-                                tick =>
-                                    tick.major &&
-                                    (scaleLabels === 'all' ||
-                                        Math.abs(tick.value - Number(minValue)) < 1e-9 ||
-                                        Math.abs(tick.value - Number(maxValue)) < 1e-9),
-                            )
-                            .map((tick, idx) => {
-                                const pos = this.polarToCartesian(
-                                    centerX,
-                                    centerY,
-                                    scaleLabelRadius,
-                                    valueToAngle(tick.value),
-                                );
-                                return (
-                                    <text
-                                        key={`label${idx}`}
-                                        x={pos.x}
-                                        y={pos.y}
-                                        textAnchor="middle"
-                                        dominantBaseline="central"
-                                        fontSize={scaleLabelSize}
-                                        fontFamily={this.state.rxStyle!['font-family'] as string}
-                                        fill={this.state.rxData.scaleLabelColor || 'rgb(200,200,200)'}
-                                        style={{ pointerEvents: 'none' }}
-                                    >
-                                        {this.formatNumber(parseFloat(tick.value.toPrecision(10)))}
-                                    </text>
-                                );
-                            })}
-                    {/* Thumb (hidden when its size is 0, e.g. for a pure gauge) */}
-                    {thumbSize > 0 && (
-                        <circle
-                            cx={thumbPosition.x}
-                            cy={thumbPosition.y}
-                            r={thumbSize / 2}
-                            fill={thumbStyle.thumbColor}
-                            style={{
-                                filter: `drop-shadow(${thumbStyle.thumbShadowX}px ${thumbStyle.thumbShadowY}px ${thumbStyle.thumbShadowBlur}px ${thumbStyle.thumbShadowColor})`,
-                            }}
-                        />
-                    )}
-                    {/* Needle */}
-                    {this.state.rxData.showNeedle && (
-                        <>
-                            <line
-                                x1={centerX}
-                                y1={centerY}
-                                x2={needleTip.x}
-                                y2={needleTip.y}
-                                stroke={this.state.rxData.needleColor || 'rgb(255,255,255)'}
-                                strokeWidth={Number(this.state.rxData.needleWidth) || 3}
-                                strokeLinecap="round"
-                            />
-                            {needleCapSize > 0 && (
-                                <circle
-                                    cx={centerX}
-                                    cy={centerY}
-                                    r={needleCapSize / 2}
-                                    fill={this.state.rxData.needleColor || 'rgb(255,255,255)'}
-                                />
-                            )}
-                        </>
-                    )}
-                </svg>
+                <RadialArc
+                    size={size}
+                    idPrefix="radial"
+                    startAngle={this.state.rxData.startAngle}
+                    endAngle={this.state.rxData.endAngle}
+                    minValue={minValue}
+                    maxValue={maxValue}
+                    value={currentValue}
+                    trackWidth={trackStyle.trackWidth}
+                    trackColor={trackStyle.trackColor}
+                    activeColor={activeColor}
+                    trackShadow={{
+                        x: trackStyle.trackShadowX,
+                        y: trackStyle.trackShadowY,
+                        blur: trackStyle.trackShadowBlur,
+                        color: trackStyle.trackShadowColor,
+                    }}
+                    zoneStops={this.getColorZoneStops(minValue, maxValue, trackStyle.trackActiveColor)}
+                    zoneMode={this.state.rxData.colorZoneMode}
+                    zoneTransition={this.state.rxData.colorZoneTransition}
+                    thumbSize={Number(thumbStyle.thumbSize ?? 16)}
+                    thumbColor={thumbStyle.thumbColor}
+                    thumbShadow={{
+                        x: thumbStyle.thumbShadowX,
+                        y: thumbStyle.thumbShadowY,
+                        blur: thumbStyle.thumbShadowBlur,
+                        color: thumbStyle.thumbShadowColor,
+                    }}
+                    showScale={this.state.rxData.showScale}
+                    scaleInterval={this.state.rxData.scaleInterval}
+                    scaleMinorCount={this.state.rxData.scaleMinorCount}
+                    scaleTickLength={this.state.rxData.scaleTickLength}
+                    scaleTickWidth={this.state.rxData.scaleTickWidth}
+                    scaleColor={this.state.rxData.scaleColor}
+                    scaleLabels={this.state.rxData.scaleLabels}
+                    scaleLabelSize={this.state.rxData.scaleLabelSize}
+                    scaleLabelColor={this.state.rxData.scaleLabelColor}
+                    fontFamily={this.state.rxStyle!['font-family'] as string}
+                    formatNumber={v => this.formatNumber(v)}
+                    showNeedle={this.state.rxData.showNeedle}
+                    needleColor={this.state.rxData.needleColor}
+                    needleWidth={this.state.rxData.needleWidth}
+                    needleLength={this.state.rxData.needleLength}
+                    needleCapSize={Number(this.state.rxData.needleCapSize ?? 12)}
+                />
                 {/* Center value display */}
                 <Box
                     sx={{

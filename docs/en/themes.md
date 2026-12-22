@@ -6,7 +6,7 @@ A theme is a named set of design values — colors, corner radius, border, shado
 
 Every value of a theme is an **ioBroker datapoint**. Scripts can therefore switch the active theme (e.g. a light theme during the day and a dark one at night) or change single values (e.g. a red accent color while the alarm system is armed).
 
-Themes are available for **all inventwo widgets**: Universal, Slider, Radial Slider, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar and Event Calendar.
+Themes are available for **all inventwo widgets**: Universal, Slider, Radial Slider, Thermostat, Switch, Checkbox, Dropdown, Marquee, Value List, Table, Calendar and Event Calendar.
 
 Themes and [presets](design-presets.md) complement each other: a preset copies the **form** of a widget **once** (layout, sizes, spacing, shape), a theme stays **connected** and keeps the **look** of the widgets in sync. Applied to a coupled widget, a preset leaves the theme fields out. Sizes and spacing are not part of a theme; font sizes are (two values, see below).
 
@@ -165,6 +165,7 @@ When you add a state, vis-2 enters default colors into it (background `rgb(69,86
 | Universal | Background, content and text color, border (color, width, style), corners, outer shadow, click feedback, dialog (background, title, close button, corners), analog clock colors, flip clock colors, states (see above) |
 | Slider | Track, active track, thumb, shadow colors |
 | Radial Slider | Track, active track, thumb, shadow colors, value, needle, label and scale colors |
+| Thermostat | Card (background, border, radius, shadow), track, active track, thumb, value, label and actual colors, buttons and their active glow |
 | Switch | Track off/on, thumb, shadow colors |
 | Checkbox | Box color, active color |
 | Dropdown | Text, background, highlight, border (color, width), corners, title color, shadow colors |

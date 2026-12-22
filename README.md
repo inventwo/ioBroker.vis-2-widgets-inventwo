@@ -100,6 +100,7 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 | [**Universal**](#universal) | The all-rounder: switch, button, navigation, read-only display, dialog, +/- value, HTTP request, color picker, analog clock |
 | [**Slider**](#slider) | Horizontal or vertical slider and bar display, with scale and color zones |
 | [**Radial Slider**](#radial-slider) | Circular slider and gauge with scale, needle, second value and color zones |
+| [**Thermostat**](#thermostat) | Complete heating tile: target and actual temperature, auto/manual, window contact, presets, humidity |
 | [**Switch**](#switch) | Toggle switch with custom values and labels |
 | [**Checkbox**](#checkbox) | Checkbox with custom values and labels |
 | [**Dropdown**](#dropdown) | Selection list filled from the states of a datapoint, with conditional background |
@@ -174,6 +175,20 @@ A circular slider that doubles as a **gauge** for temperatures, power, humidity 
 - Track and thumb styling including shadows; the thumb can be hidden for pure displays
 
 📖 [Radial Slider documentation](docs/en/widgets/radial-slider-widget.md)
+
+## Thermostat
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_thermostat.png" alt="Thermostat" width="190">
+
+A complete heating tile in one widget - **every element is optional** and only shown when its datapoint is set.
+
+- Target temperature as **arc**, **slider**, **plus/minus buttons** or both; the value is written when you let go (plus/minus bundles fast clicks into one write)
+- **Actual temperature**, free text (e.g. room name) and **humidity**
+- **Auto/manual** button, **window/door indicator** and a **heating indicator** (glow around the arc or icon)
+- Any number of **preset buttons** that set fixed values - or write to an own datapoint, e.g. for an off button
+- Color zones, card styling, "From widget", themes and built-in presets
+
+📖 [Thermostat documentation](docs/en/widgets/thermostat-widget.md)
 
 ## Switch
 
@@ -304,6 +319,9 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- New widget **Thermostat**: complete heating tile with arc, slider or plus/minus control, actual temperature, humidity, auto/manual button, window/door indicator, heating indicator and any number of preset buttons; every element is optional; supports themes, design presets (three built-in presets) and "From widget"
+- Slider and Radial Slider: a datapoint value outside of min/max is drawn at the nearer end of the slider or arc; the shown number stays the datapoint value
+- Radial Slider: the arc drawing is shared with the Thermostat widget
 - Docs: README, adapter description and documentation updated (Input and Effects widgets, thirteen built-in themes)
 - New widget **Input**: one input field for text, numbers, time, date or date and time; with maximum length, prefix and suffix, minimum, maximum, step, decimals, value and display formats and read-only mode; fully styleable, supports themes and design presets
 - Universal: the digital clock has a new design "7-segment display" with colors for lit and unlit segments, pointed or rectangular segments, rounding, thickness, gap and slant
