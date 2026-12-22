@@ -382,7 +382,7 @@ export function createThermostatHumidityGroup(): any {
             {
                 name: 'humidityText',
                 type: 'text',
-                default: '{v}%',
+                default: '#%',
                 label: 'thermostat_humidity_text',
                 tooltip: 'thermostat_humidity_text_tooltip',
                 hidden: unset,

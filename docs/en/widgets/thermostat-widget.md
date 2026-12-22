@@ -58,7 +58,7 @@ The arc takes the space that is left by the header and the preset row.
 | **Decimals / Decimal separator / Unit** | Format of the shown values. Without decimals the number of decimals of the step is used. Default unit: `°`. |
 | **Show label / Text below the value** | Free text, for example the room name. Bindings are supported. |
 | **Actual temperature (optional)** | Datapoint of the measured temperature. Without a datapoint it is not shown. |
-| **Actual temperature text** | Text with `{v}` for the value, e.g. `Actual: {v}°`. |
+| **Actual temperature text** | Text with `#` for the value, e.g. `Actual: #°`. |
 
 While you drag the arc or click plus/minus, the chosen value is shown at once. It stays until the datapoint confirms it (at most 4 seconds), so the display does not jump back.
 
@@ -110,7 +110,7 @@ Without an own datapoint a preset is **active** while the setpoint equals its va
 | Setting | What it does |
 |---------|-------------|
 | **Humidity datapoint (optional)** | Without a datapoint no humidity is shown. |
-| **Humidity text** | Text with `{v}`, e.g. `{v}%` or `{v}% humidity`. |
+| **Humidity text** | Text with `#`, e.g. `#%` or `#% humidity`. |
 | **Humidity icon / size / color** | Look of the humidity line below the actual temperature. |
 
 ### inventwo - Thermostat heating indicator

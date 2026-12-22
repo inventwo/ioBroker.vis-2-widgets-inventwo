@@ -58,7 +58,7 @@ Der Bogen nutzt den Platz, den Kopfzeile und Preset-Reihe übrig lassen.
 | **Nachkommastellen / Dezimaltrenner / Einheit** | Format der angezeigten Werte. Ohne Angabe werden so viele Nachkommastellen wie beim Schritt verwendet. Standardeinheit: `°`. |
 | **Beschriftung anzeigen / Text unter dem Wert** | Freier Text, z. B. der Raumname. Bindings werden unterstützt. |
 | **Ist-Temperatur (optional)** | Datenpunkt der gemessenen Temperatur. Ohne Datenpunkt wird sie nicht angezeigt. |
-| **Text der Ist-Temperatur** | Text mit `{v}` für den Wert, z. B. `Ist: {v}°`. |
+| **Text der Ist-Temperatur** | Text mit `#` für den Wert, z. B. `Ist: #°`. |
 
 Während du den Bogen ziehst oder auf Plus/Minus klickst, siehst du den gewählten Wert sofort. Er bleibt stehen, bis der Datenpunkt ihn bestätigt (höchstens 4 Sekunden), damit die Anzeige nicht zurückspringt.
 
@@ -110,7 +110,7 @@ Ohne eigenen Datenpunkt ist ein Preset **aktiv**, solange der Soll-Wert seinem W
 | Einstellung | Beschreibung |
 |-------------|--------------|
 | **Luftfeuchte-Datenpunkt (optional)** | Ohne Datenpunkt wird keine Luftfeuchte angezeigt. |
-| **Text der Luftfeuchte** | Text mit `{v}`, z. B. `{v}%` oder `{v}% Luftfeuchte`. |
+| **Text der Luftfeuchte** | Text mit `#`, z. B. `#%` oder `#% Luftfeuchte`. |
 | **Icon / Größe / Farbe der Luftfeuchte** | Aussehen der Zeile unter der Ist-Temperatur. |
 
 ### inventwo - Thermostat-Heizanzeige

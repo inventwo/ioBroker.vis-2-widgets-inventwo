@@ -424,7 +424,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                             type: 'text',
                             label: 'thermostat_actual_text',
                             tooltip: 'thermostat_actual_text_tooltip',
-                            default: 'Ist: {v}°',
+                            default: 'Ist: #°',
                             hidden: '!data.actualOid || data.actualOid == "nothing_selected"',
                         },
                     ],
@@ -599,8 +599,9 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
             return null;
         }
         const formatted = Number.isNaN(Number(raw)) ? String(raw) : this.formatNumber(Number(raw));
-        const template = actualText ?? 'Ist: {v}°';
-        return template.includes('{v}') ? template.replace(/\{v\}/g, formatted) : `${template}${formatted}`;
+        const template = actualText ?? 'Ist: #°';
+        // `#` and not `{v}`: vis-2 would evaluate braces as a binding
+        return template.includes('#') ? template.replace(/#/g, () => formatted) : `${template}${formatted}`;
     }
 
     // ------------------------------------------------------------ interaction
@@ -926,8 +927,9 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
             return null;
         }
         const formatted = Number.isNaN(Number(raw)) ? String(raw) : this.formatNumber(Number(raw));
-        const template = humidityText ?? '{v}%';
-        return template.includes('{v}') ? template.replace(/\{v\}/g, formatted) : `${template}${formatted}`;
+        const template = humidityText ?? '#%';
+        // `#` and not `{v}`: vis-2 would evaluate braces as a binding
+        return template.includes('#') ? template.replace(/#/g, () => formatted) : `${template}${formatted}`;
     }
 
     /** True while the heating indicator is on: the configured value, or any value that is on / above 0 */
