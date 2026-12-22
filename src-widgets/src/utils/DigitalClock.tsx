@@ -45,16 +45,16 @@ const SEG_EM = 0.8;
 
 /** Segments of every digit: a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle */
 const SEGMENTS: Record<string, string> = {
-    '0': 'abcdef',
-    '1': 'bc',
-    '2': 'abdeg',
-    '3': 'abcdg',
-    '4': 'bcfg',
-    '5': 'acdfg',
-    '6': 'acdefg',
-    '7': 'abc',
-    '8': 'abcdefg',
-    '9': 'abcdfg',
+    0: 'abcdef',
+    1: 'bc',
+    2: 'abdeg',
+    3: 'abcdg',
+    4: 'bcfg',
+    5: 'acdfg',
+    6: 'acdefg',
+    7: 'abc',
+    8: 'abcdefg',
+    9: 'abcdfg',
 };
 
 interface SegmentLook {

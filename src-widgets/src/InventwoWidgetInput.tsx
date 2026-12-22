@@ -167,6 +167,17 @@ function partsFromDate(date: Date): DateParts | null {
     };
 }
 
+/** Datapoint value as text; objects are written as JSON instead of `[object Object]` */
+function toText(value: unknown): string {
+    if (typeof value === 'string') {
+        return value;
+    }
+    if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+        return `${value}`;
+    }
+    return JSON.stringify(value) ?? '';
+}
+
 /** Reads a timestamp (number or numeric string, milliseconds) */
 function partsFromTimestamp(raw: unknown): DateParts | null {
     const num = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN;
@@ -243,18 +254,18 @@ export function readParts(raw: unknown, type: InputType, format: string): DatePa
                 second: total % 60,
             };
         }
-        const time = parseTime(String(raw));
+        const time = parseTime(toText(raw));
         return time ? { ...todayParts(), ...time } : null;
     }
     if (format === 'timestamp') {
         return partsFromTimestamp(raw);
     }
-    const parts = parseIso(String(raw), type === 'datetime');
+    const parts = parseIso(toText(raw), type === 'datetime');
     if (parts) {
         return parts;
     }
     // be tolerant: other date strings the browser understands
-    return partsFromDate(new Date(String(raw)));
+    return partsFromDate(new Date(toText(raw)));
 }
 
 /** Date and time -> value for the datapoint; `previous` supplies the part a format does not contain */
@@ -289,7 +300,7 @@ function toNumber(value: unknown): number | null {
     if (value === undefined || value === null || value === '') {
         return null;
     }
-    const num = typeof value === 'number' ? value : Number(String(value).trim().replace(',', '.'));
+    const num = typeof value === 'number' ? value : Number(toText(value).trim().replace(',', '.'));
     return Number.isFinite(num) ? num : null;
 }
 
@@ -853,16 +864,16 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         }
         if (type === 'number') {
             const num = toNumber(raw);
-            return num === null ? String(raw) : this.formatNumber(num);
+            return num === null ? toText(raw) : this.formatNumber(num);
         }
-        return String(raw);
+        return toText(raw);
     }
 
     /** Text of a date and time field: the value in the display format */
     private getDateText(raw: unknown, type: InputType): string {
         const parts = readParts(raw, type, this.getValueFormat(type));
         if (!parts) {
-            return raw === undefined || raw === null ? '' : String(raw);
+            return raw === undefined || raw === null ? '' : toText(raw);
         }
         const format = this.state.rxData.displayFormat || defaultDisplayFormat(type, !!this.state.rxData.showSeconds);
         return this.formatDate(
