@@ -23,7 +23,7 @@ Es gibt zwei Stellen:
 
 ## Mitgelieferte Presets
 
-Der Adapter bringt für alle Widget-Typen fertige Presets mit, je Form eines, benannt nach der Form: z. B. **Card**, **Tile**, **Segmented Buttons**, **Neumorphic** und **Hexagon** für das Universal Widget, **Thermostat** und **Needle Gauge** für den Radial Slider, **Table** und **Striped Table** für die Tabelle. Farbvarianten gibt es nicht: Die Farben kommen aus einem [Theme](themes.md). Auf ein Widget ohne Theme angewendet, bringt ein mitgeliefertes Preset seine eigenen Farben mit. Sie tragen die Kennzeichnung **Mitgeliefert** und stehen vor deinen eigenen Presets: in der Auswahlliste unter **Mitgelieferte Presets**, danach folgen die **Eigenen Presets**.
+Der Adapter bringt für alle Widget-Typen fertige Presets mit, je Form eines, benannt nach der Form: z. B. **Card**, **Tile**, **Segmented Buttons**, **Neumorphic** und **Hexagon** für das Universal Widget, **Thermostat** und **Needle Gauge** für den Radial Slider, **Window Card** und **Venetian Blind** für den Rollladen, **Table** und **Striped Table** für die Tabelle. Farbvarianten gibt es nicht: Die Farben kommen aus einem [Theme](themes.md). Auf ein Widget ohne Theme angewendet, bringt ein mitgeliefertes Preset seine eigenen Farben mit. Sie tragen die Kennzeichnung **Mitgeliefert** und stehen vor deinen eigenen Presets: in der Auswahlliste unter **Mitgelieferte Presets**, danach folgen die **Eigenen Presets**.
 
 - Mitgelieferte Presets lassen sich genau wie eigene **anwenden**, **exportieren** und über die Galerie **in eine Seite einfügen**.
 - Sie sind **schreibgeschützt**: Sie können weder gelöscht noch überschrieben werden.

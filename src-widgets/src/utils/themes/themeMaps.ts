@@ -182,6 +182,33 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(thermostat, 'onAccentIcon', 'tileActiveColor');
     add(thermostat, 'glow', 'tileGlowColor');
 
+    const shutter: ThemeMapping = {};
+    add(shutter, 'surface', 'frameBackground');
+    add(shutter, 'border', 'borderColor', 'buttonBorderColor');
+    add(shutter, 'borderWidth', 'borderSizeTop', 'borderSizeBottom', 'borderSizeLeft', 'borderSizeRight');
+    add(shutter, 'borderStyle', 'borderStyle');
+    add(
+        shutter,
+        'radius',
+        'borderRadiusTopLeft',
+        'borderRadiusTopRight',
+        'borderRadiusBottomRight',
+        'borderRadiusBottomLeft',
+    );
+    add(shutter, 'radiusSmall', 'buttonRadius');
+    add(shutter, 'shadow', 'outerShadowColor', 'windowShadowColor');
+    add(shutter, 'shadowX', 'outerShadowX');
+    add(shutter, 'shadowY', 'outerShadowY');
+    add(shutter, 'shadowBlur', 'outerShadowBlur');
+    add(shutter, 'shadowSize', 'outerShadowSize');
+    add(shutter, 'textMuted', 'sashColor', 'slatColor', 'statusColor');
+    add(shutter, 'track', 'windowColor', 'boxColor', 'slatGapColor');
+    add(shutter, 'thumb', 'handleColor');
+    add(shutter, 'surfaceVariant', 'outsideColor', 'buttonBackground');
+    add(shutter, 'text', 'titleColor', 'buttonColor', 'targetColor');
+    add(shutter, 'accent', 'buttonActiveBackground', 'bottomRailColor');
+    add(shutter, 'onAccentIcon', 'buttonActiveColor');
+
     const sw: ThemeMapping = {};
     add(sw, 'track', 'trackColor');
     add(sw, 'accent', 'trackColorTrue');
@@ -300,6 +327,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
         tplInventwoWidgetSlider: slider,
         tplInventwoWidgetRadialSlider: radial,
         tplInventwoWidgetThermostat: thermostat,
+        tplInventwoWidgetShutter: shutter,
         tplInventwoWidgetSwitch: sw,
         tplInventwoWidgetCheckbox: checkbox,
         tplInventwoWidgetDropdown: dropdown,

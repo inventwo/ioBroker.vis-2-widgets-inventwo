@@ -48,6 +48,15 @@ The inventwo widget set adds highly customizable tiles, controls, and display el
 
 ---
 
+### Shutter
+**A window with roller shutter or venetian blind.** One or two sashes with open and tilted state, position, up/stop/down and position buttons.
+
+→ [Shutter Widget](widgets/shutter-widget.md)
+
+![Shutter Widget](img/widget-shutter.png)
+
+---
+
 ### Switch
 **A toggle switch for on/off or any two-state datapoint.** Looks like a classic on/off switch. Track and thumb are independently styled.
 
@@ -170,6 +179,7 @@ The adapter settings contain an assistant that converts the old widgets of the v
 - **Building a control panel with buttons?** → [Universal Widget](widgets/universal-widget.md)
 - **Controlling a dimmer or temperature?** → [Slider Widget](widgets/slider-widget.md) or [Radial Slider Widget](widgets/radial-slider-widget.md)
 - **Building a heating tile?** → [Thermostat Widget](widgets/thermostat-widget.md)
+- **Shutters, blinds and window contacts?** → [Shutter Widget](widgets/shutter-widget.md)
 - **Simple on/off controls?** → [Switch Widget](widgets/switch-widget.md) or [Checkbox Widget](widgets/checkbox-widget.md)
 - **Displaying tabular data?** → [Table Widget](widgets/table-widget.md)
 - **Picking or displaying a date?** → [Calendar Widget](widgets/calendar-widget.md)

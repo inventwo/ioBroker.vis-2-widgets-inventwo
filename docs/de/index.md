@@ -48,6 +48,15 @@ Das inventwo-Widget-Set fügt VIS 2 hochgradig anpassbare Kacheln, Steuerelement
 
 ---
 
+### Rollladen
+**Ein Fenster mit Rollladen oder Jalousie.** Ein oder zwei Flügel mit Zustand geöffnet/gekippt, Position, Auf/Stopp/Zu und Positionstasten.
+
+→ [Rollladen Widget](widgets/shutter-widget.md)
+
+![Rollladen Widget](../en/img/widget-shutter.png)
+
+---
+
 ### Switch
 **Ein Umschalter für Ein/Aus oder beliebige Zwei-Zustand-Datenpunkte.** Sieht aus wie ein klassischer Ein/Aus-Schalter. Track und Thumb sind unabhängig voneinander gestaltbar.
 
@@ -170,6 +179,7 @@ Die Adapter-Einstellungen enthalten einen Assistenten, der die alten Widgets des
 - **Bedienfeld mit Schaltflächen aufbauen?** → [Universal Widget](widgets/universal-widget.md)
 - **Dimmer oder Temperatur steuern?** → [Slider Widget](widgets/slider-widget.md) oder [Radial Slider Widget](widgets/radial-slider-widget.md)
 - **Eine Heizungskachel bauen?** → [Thermostat Widget](widgets/thermostat-widget.md)
+- **Rollläden, Jalousien und Fensterkontakte?** → [Rollladen Widget](widgets/shutter-widget.md)
 - **Einfache Ein/Aus-Steuerung?** → [Switch Widget](widgets/switch-widget.md) oder [Checkbox Widget](widgets/checkbox-widget.md)
 - **Tabellendaten anzeigen?** → [Table Widget](widgets/table-widget.md)
 - **Ein Datum auswählen oder anzeigen?** → [Calendar Widget](widgets/calendar-widget.md)

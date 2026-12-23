@@ -54,7 +54,7 @@ Text and numbers are written when you press **Enter** or leave the field. **Esc*
 
 Placeholders of the display format: `YYYY` `YY` year, `MM` `M` month, `DD` `D` day, `hh` `h` hour (24 h), `mm` `m` minute, `ss` `s` second, `WDL` weekday long, `WD` weekday short, `KW` `K` calendar week.
 
-A tap or click on the field opens a picker (calendar and/or clock) in the colors of the widget; the choice is written with **OK**. The texts of the picker follow the language of the browser. With the formats *timestamp*, the part that is not selected stays unchanged: a time keeps the date of the old value (today if there is none), a date keeps the time.
+A tap or click on the field opens a picker (calendar and/or clock) in the colors of the widget; the choice is written with **OK**. With *date and time*, use the two icons at the bottom to switch between calendar and clock. The texts of the picker follow the language of the browser. With the formats *timestamp*, the part that is not selected stays unchanged: a time keeps the date of the old value (today if there is none), a date keeps the time.
 
 ---
 

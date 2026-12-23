@@ -93,7 +93,12 @@ interface InputState extends VisRxWidgetState {
     focused: boolean;
     /** The date and time picker is open */
     pickerOpen: boolean;
+    /** Written number that the datapoint has not delivered yet */
+    pendingNumber: number | null;
 }
+
+/** vis-2 delivers new values with a delay; a written number counts as current for this long at most */
+const PENDING_TIMEOUT_MS = 2000;
 
 /** Date and time of a value: month 1-12, all fields are local time */
 interface DateParts {
@@ -307,10 +312,24 @@ function toNumber(value: unknown): number | null {
     return Number.isFinite(num) ? num : null;
 }
 
+/** True for a light color given as `#rrggbb` */
+function isLightColor(hex: string): boolean {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    return r * 0.299 + g * 0.587 + b * 0.114 > 140;
+}
+
 export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, InputState> {
     private inputRef = React.createRef<HTMLInputElement>();
 
     private boxRef = React.createRef<HTMLDivElement>();
+
+    /** Escape was pressed: the following blur must not write the draft */
+    private discardDraft = false;
+
+    /** Start value of the open picker; kept while it is open, MUI does not allow it to change */
+    private pickerStart: Dayjs | null = null;
+
+    private pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -319,7 +338,33 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
             draft: null,
             focused: false,
             pickerOpen: false,
+            pendingNumber: null,
         };
+    }
+
+    componentWillUnmount(): void {
+        this.clearPendingTimer();
+        super.componentWillUnmount();
+    }
+
+    onStateUpdated(id: string | null, state: ioBroker.State): void {
+        const { pendingNumber } = this.state;
+        if (pendingNumber !== null && id === this.state.rxData.oid && toNumber(state?.val) === pendingNumber) {
+            this.clearPendingTimer();
+            this.setState({ pendingNumber: null });
+        }
+    }
+
+    private clearPendingTimer(): void {
+        if (this.pendingTimer) {
+            clearTimeout(this.pendingTimer);
+            this.pendingTimer = null;
+        }
+    }
+
+    /** The number of the datapoint, or the one just written */
+    private getNumberValue(): unknown {
+        return this.state.pendingNumber ?? this.getValue(this.state.rxData.oid);
     }
 
     static getWidgetInfo(): RxWidgetInfo {
@@ -913,19 +958,23 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         if (decimals !== null && decimals >= 0) {
             num = Number(num.toFixed(Math.min(10, Math.floor(decimals))));
         }
-        if (toNumber(this.getValue(oid)) === num) {
+        if (toNumber(this.getNumberValue()) === num) {
             return;
         }
         this.loadOidType(oid);
         // a string datapoint gets the number as text (resolveFieldValue answers '' for string datapoints)
         this.write(this.resolveFieldValue('', false, oid) === '' ? String(num) : num);
+        if (!this.props.editMode && !this.isLocked() && this.validOid(oid)) {
+            this.clearPendingTimer();
+            this.setState({ pendingNumber: num });
+            this.pendingTimer = setTimeout(() => this.setState({ pendingNumber: null }), PENDING_TIMEOUT_MS);
+        }
     }
 
     /** Plus and minus buttons: change the number by the step and write it at once */
     private onStepButton(direction: 1 | -1): void {
         const step = Math.abs(toNumber(this.state.rxData.step) || 1);
-        const base =
-            this.state.draft !== null ? toNumber(this.state.draft) : toNumber(this.getValue(this.state.rxData.oid));
+        const base = this.state.draft !== null ? toNumber(this.state.draft) : toNumber(this.getNumberValue());
         // avoid 0.1 + 0.2 = 0.30000000000000004
         this.setState({ draft: null });
         this.writeNumber(Number(((base ?? 0) + direction * step).toFixed(10)));
@@ -956,8 +1005,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
     /** Arrow keys change a number by the step */
     private stepNumber(direction: 1 | -1): void {
         const step = toNumber(this.state.rxData.step) || 1;
-        const base =
-            this.state.draft !== null ? toNumber(this.state.draft) : toNumber(this.getValue(this.state.rxData.oid));
+        const base = this.state.draft !== null ? toNumber(this.state.draft) : toNumber(this.getNumberValue());
         const next = (base ?? 0) + direction * Math.abs(step);
         // avoid 0.1 + 0.2 = 0.30000000000000004
         const text = this.formatNumber(Number(next.toFixed(10)));
@@ -1018,7 +1066,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         const data = this.state.rxData;
         const { locale, localeText } = resolvePickerLocale();
         const parts = readParts(raw, type, this.getValueFormat(type));
-        const value = dayjs(
+        this.pickerStart ||= dayjs(
             parts
                 ? new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second)
                 : new Date(),
@@ -1028,30 +1076,44 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         const background = style.backgroundColor ?? 'rgba(50,50,50,1)';
         const seconds = !!data.showSeconds;
 
+        // the popup needs an opaque base, otherwise a transparent field color lets the view shine through
+        const textHex = this.convertRgbToHex(textColor);
+        const lightText = !textHex || isLightColor(textHex);
+        const base = lightText ? 'rgb(43,43,43)' : 'rgb(255,255,255)';
+        const gradient = /gradient\(/i.test(background);
+        const popupBackground = gradient
+            ? `${background}, ${base}`
+            : `linear-gradient(${background}, ${background}), ${base}`;
+        // text on the highlight color: the field color if it is a solid color, otherwise the opaque base
+        const solid = !gradient && !/(rgba|hsla)\([^)]*,\s*0?\.\d+\s*\)|\/|transparent/i.test(background);
+        const selectedColor = solid ? background : base;
+
         const pickerSx = {
             background: 'transparent',
             backgroundImage: 'none',
             color: textColor,
             // the time-only picker is as wide as its columns or the dial, not as the 320 px of the calendar
             ...(type === 'time' ? { minWidth: 'auto', width: 'auto' } : {}),
-            '& .MuiTypography-root, & .MuiPickersCalendarHeader-label, & .MuiDayCalendar-weekDayLabel, & .MuiPickersDay-root, & .MuiPickersArrowSwitcher-button, & .MuiPickersCalendarHeader-switchViewButton, & .MuiIconButton-root, & .MuiButton-root, & .MuiMultiSectionDigitalClockSection-item, & .MuiPickersYear-yearButton, & .MuiPickersMonth-monthButton, & .MuiClockNumber-root, & .MuiTabs-root .MuiTab-root':
+            '& .MuiTypography-root, & .MuiPickersCalendarHeader-label, & .MuiDayCalendar-weekDayLabel, & .MuiPickerDay-root, & .MuiPickersArrowSwitcher-button, & .MuiPickersCalendarHeader-switchViewButton, & .MuiIconButton-root, & .MuiButton-root, & .MuiMultiSectionDigitalClockSection-item, & .MuiYearCalendar-button, & .MuiMonthCalendar-button, & .MuiClockNumber-root, & .MuiTabs-root .MuiTab-root':
                 { color: textColor },
             '& .MuiDayCalendar-weekDayLabel': { color: style.affixColor ?? textColor },
-            '& .MuiPickersDay-root.Mui-selected, & .MuiMultiSectionDigitalClockSection-item.Mui-selected, & .MuiPickersYear-yearButton.Mui-selected, & .MuiPickersMonth-monthButton.Mui-selected':
+            '& .MuiPickerDay-root.Mui-selected, & .MuiMultiSectionDigitalClockSection-item.Mui-selected, & .MuiYearCalendar-button.Mui-selected, & .MuiMonthCalendar-button.Mui-selected':
                 {
                     background: highlight,
-                    color: background,
+                    color: selectedColor,
                     '&:hover, &:focus': { background: highlight },
                 },
-            '& .MuiPickersDay-today:not(.Mui-selected)': { borderColor: highlight },
+            '& .MuiPickerDay-today:not(.Mui-selected)': { borderColor: highlight },
             '& .MuiMultiSectionDigitalClock-root, & .MuiMultiSectionDigitalClockSection-root, & .MuiDialogActions-root, & .MuiTabs-root':
                 { borderColor: style.borderColor },
-            '& .MuiPickersDay-root.Mui-disabled, & .MuiPickersDay-dayOutsideMonth': {
+            '& .MuiPickerDay-root.Mui-disabled, & .MuiPickerDay-dayOutsideMonth': {
                 color: style.affixColor ?? textColor,
             },
             '& .MuiPickersToolbar-root': { color: textColor },
             '& .MuiPickersToolbarText-root': { color: style.affixColor ?? textColor },
-            '& .MuiPickersToolbarText-root.Mui-selected': { color: highlight },
+            '& .MuiPickersToolbar-root .MuiPickersToolbar-content .MuiPickersToolbarText-root[data-selected]': {
+                color: highlight,
+            },
             '& .MuiTabs-indicator': { background: highlight },
             '& .MuiClock-pin, & .MuiClockPointer-root, & .MuiClockPointer-thumb': {
                 background: highlight,
@@ -1066,7 +1128,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
 
         const common = {
             // start value only: the picker keeps the choice itself until OK is pressed
-            defaultValue: value,
+            defaultValue: this.pickerStart,
             displayStaticWrapperAs: 'desktop' as const,
             onAccept: (picked: Dayjs | null) => this.onPickerAccept(picked),
             onClose: () => this.setState({ pickerOpen: false }),
@@ -1100,6 +1162,8 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                     ampm={false}
                     views={['year', 'month', 'day', ...timeViews]}
                     viewRenderers={viewRenderers}
+                    // the desktop look hides the tabs, without them there is no way to the time
+                    slotProps={{ ...common.slotProps, tabs: { hidden: false } }}
                 />
             );
         }
@@ -1113,13 +1177,14 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                 slotProps={{
                     paper: {
                         sx: {
-                            background: background,
-                            backgroundImage: 'none',
+                            background: popupBackground,
                             color: textColor,
                             borderRadius: `${style.borderRadius ?? 4}px`,
                             border: `${style.borderWidth ?? 1}px solid ${style.borderColor}`,
                             marginTop: '4px',
-                            overflow: 'hidden',
+                            // scrolls on low screens, so OK stays reachable
+                            overflowX: 'hidden',
+                            overflowY: 'auto',
                         },
                     },
                 }}
@@ -1142,7 +1207,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         const oid = data.oid;
         const type = this.getType();
         const isDate = type === 'time' || type === 'date' || type === 'datetime';
-        const raw = this.getValue(oid);
+        const raw = type === 'number' ? this.getNumberValue() : this.getValue(oid);
         this.loadOidType(oid);
 
         const style = this.getStyle('inputFromWidget', this.groupAttrs.attr_group_css_input);
@@ -1196,6 +1261,9 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
             userSelect: 'none',
         };
 
+        // one class per widget, otherwise the placeholder color of the last widget applies to all of them
+        const fieldClass = `inventwo-input-${this.props.id}`;
+
         let content: React.JSX.Element;
         if (isDate) {
             const text = this.getDateText(raw, type);
@@ -1228,13 +1296,9 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                     maxLength={maxLength !== null && maxLength > 0 ? Math.floor(maxLength) : undefined}
                     readOnly={!editable}
                     disabled={this.props.editMode}
-                    className="inventwo-input-field"
-                    onFocus={() => {
-                        this.setState({
-                            focused: true,
-                            draft: editable ? this.getPlainText(raw, type) : null,
-                        });
-                    }}
+                    className={fieldClass}
+                    // no draft yet: leaving the field without typing must not write the (rounded) shown text
+                    onFocus={() => this.setState({ focused: true })}
                     onChange={e => {
                         if (!editable) {
                             return;
@@ -1244,8 +1308,13 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                         });
                     }}
                     onBlur={() => {
-                        this.commitDraft();
-                        this.setState({ focused: false });
+                        // the draft is still in this.state right after setState(), so Escape needs the flag
+                        if (this.discardDraft) {
+                            this.discardDraft = false;
+                        } else {
+                            this.commitDraft();
+                        }
+                        this.setState({ focused: false, draft: null });
                     }}
                     onKeyDown={e => {
                         if (!editable) {
@@ -1253,10 +1322,10 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                         }
                         if (e.key === 'Enter') {
                             e.preventDefault();
-                            this.commitDraft();
+                            // the blur writes the value, so it is written only once
                             this.inputRef.current?.blur();
                         } else if (e.key === 'Escape') {
-                            this.setState({ draft: null });
+                            this.discardDraft = true;
                             this.inputRef.current?.blur();
                         } else if (type === 'number' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
                             e.preventDefault();
@@ -1318,7 +1387,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
         const minusButton = stepButton(-1);
         const plusButton = stepButton(1);
 
-        const placeholderCss = `.inventwo-input-field::placeholder{color:${style.placeholderColor ?? 'rgba(130,130,130,1)'};opacity:1}`;
+        const placeholderCss = `.${fieldClass}::placeholder{color:${style.placeholderColor ?? 'rgba(130,130,130,1)'};opacity:1}`;
 
         return (
             <div
@@ -1355,6 +1424,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                             return;
                         }
                         if (isDate) {
+                            this.pickerStart = null;
                             this.setState({ pickerOpen: true });
                         } else {
                             this.inputRef.current?.focus();
@@ -1373,7 +1443,7 @@ export default class InventwoWidgetInput extends InventwoGeneric<InputRxData, In
                     {buttons === 'right' ? minusButton : null}
                     {buttons === 'right' || buttons === 'sides' ? plusButton : null}
                 </div>
-                {isDate && editable ? this.renderPicker(type, raw, style) : null}
+                {isDate && editable && this.state.pickerOpen ? this.renderPicker(type, raw, style) : null}
             </div>
         );
     }

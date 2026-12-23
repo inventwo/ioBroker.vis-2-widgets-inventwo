@@ -101,6 +101,7 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 | [**Slider**](#slider) | Horizontal or vertical slider and bar display, with scale and color zones |
 | [**Radial Slider**](#radial-slider) | Circular slider and gauge with scale, needle, second value and color zones |
 | [**Thermostat**](#thermostat) | Complete heating tile: target and actual temperature, auto/manual, window contact, presets, humidity |
+| [**Shutter**](#shutter) | Window with shutter or venetian blind: one or two sashes, open/tilted, position, up/stop/down |
 | [**Switch**](#switch) | Toggle switch with custom values and labels |
 | [**Checkbox**](#checkbox) | Checkbox with custom values and labels |
 | [**Dropdown**](#dropdown) | Selection list filled from the states of a datapoint, with conditional background |
@@ -189,6 +190,21 @@ A complete heating tile in one widget - **every element is optional** and only s
 - Color zones, card styling, "From widget", themes and built-in presets
 
 📖 [Thermostat documentation](docs/en/widgets/thermostat-widget.md)
+
+## Shutter
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_shutter.png" alt="Shutter" width="190">
+
+A window with **roller shutter** or **venetian blind** - **every element is optional**.
+
+- **One or two sashes**, shown closed, **tilted** or **open** (two contacts or one handle sensor per sash)
+- Set the position by **dragging** on the window, with **up/stop/down** or with position buttons
+- Separate inversion of actual and target position, value range, "moving" indicator and target marker
+- **Lock-out protection** that blocks closing while a sash is open
+- Flat SVG drawing in your colors; every layer (sash closed/tilted/open, shutter, background) can be replaced by your own SVG or PNG
+- Window, shutter, buttons and card are freely styleable, with gradients, borders and shadows, "From widget", themes and built-in presets
+
+📖 [Shutter documentation](docs/en/widgets/shutter-widget.md)
 
 ## Switch
 
@@ -319,6 +335,7 @@ It shows a preview first, can write the result into a new project or back up the
 -->
 ### **WORK IN PROGRESS**
 - New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
+- New widget **Shutter**: window with roller shutter or venetian blind, one or two sashes with open/tilted state, dragging, up/stop/down and position buttons, lock-out protection (#372)
 - New widget **Input**: input field for text, numbers, time and date with limits, formats, prefix/suffix and read-only mode
 - Universal: new "7-segment display" design for the digital clock and built-in presets "Digital Clock", "Flip Clock" and "Segment Clock"
 - Table: row conditions can also color single cells and compare two columns; all matching conditions of a row are now applied, not only the first; the vis-1 migration takes over the thresholds of the JSON table

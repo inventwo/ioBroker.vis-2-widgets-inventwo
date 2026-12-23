@@ -23,7 +23,7 @@ There are two places:
 
 ## Built-in Presets
 
-The adapter ships with ready-made presets for all widget types, one per form, named after it: e.g. **Card**, **Tile**, **Segmented Buttons**, **Neumorphic** and **Hexagon** for the Universal widget, **Thermostat** and **Needle Gauge** for the Radial Slider, **Table** and **Striped Table** for the Table. There are no color variants: the colors come from a [theme](themes.md). Applied to a widget that is not coupled to a theme, a built-in preset brings its own colors along. They are marked with the label **Built-in** and are listed before your own presets: in the dropdown under **Built-in presets**, followed by **My presets**.
+The adapter ships with ready-made presets for all widget types, one per form, named after it: e.g. **Card**, **Tile**, **Segmented Buttons**, **Neumorphic** and **Hexagon** for the Universal widget, **Thermostat** and **Needle Gauge** for the Radial Slider, **Window Card** and **Venetian Blind** for the Shutter, **Table** and **Striped Table** for the Table. There are no color variants: the colors come from a [theme](themes.md). Applied to a widget that is not coupled to a theme, a built-in preset brings its own colors along. They are marked with the label **Built-in** and are listed before your own presets: in the dropdown under **Built-in presets**, followed by **My presets**.
 
 - Built-in presets can be **applied**, **exported** and **added to a view** from the gallery, exactly like your own presets.
 - They are **read-only**: they cannot be deleted or overwritten.

@@ -25,6 +25,7 @@ const config = {
                 './InventwoWidgetSlider': './src/InventwoWidgetSlider',
                 './InventwoWidgetRadialSlider': './src/InventwoWidgetRadialSlider',
                 './InventwoWidgetThermostat': './src/InventwoWidgetThermostat',
+                './InventwoWidgetShutter': './src/InventwoWidgetShutter',
                 './InventwoWidgetSwitch': './src/InventwoWidgetSwitch',
                 './InventwoWidgetCheckbox': './src/InventwoWidgetCheckbox',
                 './InventwoWidgetTable': './src/InventwoWidgetTable',

@@ -54,7 +54,7 @@ Text und Zahlen werden bei **Enter** oder beim Verlassen des Feldes geschrieben.
 
 Platzhalter des Anzeigeformats: `YYYY` `YY` Jahr, `MM` `M` Monat, `DD` `D` Tag, `hh` `h` Stunde (24 h), `mm` `m` Minute, `ss` `s` Sekunde, `WDL` Wochentag lang, `WD` Wochentag kurz, `KW` `K` Kalenderwoche.
 
-Ein Tippen oder Klicken auf das Feld öffnet eine Auswahl (Kalender und/oder Uhrzeit) in den Farben des Widgets; mit **OK** wird die Auswahl geschrieben. Die Texte der Auswahl folgen der Sprache des Browsers. Beim Format *Zeitstempel* bleibt der nicht gewählte Teil unverändert: Eine Uhrzeit behält das Datum des alten Wertes (sonst heute), ein Datum behält die Uhrzeit.
+Ein Tippen oder Klicken auf das Feld öffnet eine Auswahl (Kalender und/oder Uhrzeit) in den Farben des Widgets; mit **OK** wird die Auswahl geschrieben. Bei *Datum und Uhrzeit* wechselst du über die beiden Symbole unten zwischen Kalender und Uhrzeit. Die Texte der Auswahl folgen der Sprache des Browsers. Beim Format *Zeitstempel* bleibt der nicht gewählte Teil unverändert: Eine Uhrzeit behält das Datum des alten Wertes (sonst heute), ein Datum behält die Uhrzeit.
 
 ---
 
