@@ -1,4 +1,8 @@
 # Older changes
+## 3.2.0 (2026-12-03)
+- Themes: a single Universal button with several states now applies the theme to all states (background, icon, text, border and shadow color, like the active state); before, only a button with exactly one state was themed
+- Dropdown: the corners no longer become rounded while the dropdown has focus (e.g. on iOS after tapping it); the configured border radius is now also used in the focused state
+
 ## 3.1.0 (2026-11-30)
 - Themes: three new values "Font size" (default for all widgets) and "Font size (cards)" (Universal widget with background "Card") and "Line height"; widgets coupled to a theme take their font size from the theme if they have none of their own; also available in the Theme Customizer and as CSS variables `--iw-font-size`, `--iw-font-size-card` and `--iw-line-height`
 - Universal: in the "separated buttons" mode, shadows and glow of the buttons are no longer cut off at the edge of the widget

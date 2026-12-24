@@ -333,7 +333,7 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.5.0 (2026-12-24)
 - New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
 - New widget **Shutter**: window with roller shutter or venetian blind, one or two sashes with open/tilted state, dragging, up/stop/down and position buttons, lock-out protection (#372)
 - New widget **Input**: input field for text, numbers, time and date with limits, formats, prefix/suffix and read-only mode
@@ -370,10 +370,6 @@ It shows a preview first, can write the result into a new project or back up the
 - Universal: "Reset value after (ms)" now writes back the value the datapoint had before the click instead of "Value false"
 - Universal: a newly added switch or button now works with a boolean datapoint without filling in "Value true" / "Value false"; empty value fields (also the value of a state) mean `true` / `false` for boolean datapoints and an empty text for string datapoints, for other types (e.g. numbers) nothing is written
 - Switch and Checkbox: the same rule applies; a value field that was filled in and cleared again no longer writes an invalid value, and empty fields no longer write `true` / `false` to string or number datapoints
-
-### 3.2.0 (2026-12-03)
-- Themes: a single Universal button with several states now applies the theme to all states (background, icon, text, border and shadow color, like the active state); before, only a button with exactly one state was themed
-- Dropdown: the corners no longer become rounded while the dropdown has focus (e.g. on iOS after tapping it); the configured border radius is now also used in the focused state
 
 ## Older changes
 Can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
