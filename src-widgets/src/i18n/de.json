@@ -613,7 +613,7 @@
   "input_value_format_hhmm": "Text HH:mm",
   "input_value_format_hhmmss": "Text HH:mm:ss",
   "input_value_format_iso_date": "Text YYYY-MM-DD",
-  "input_value_format_iso_datetime": "Text YYYY-MM-DDTHH:mm:ss",
+  "input_value_format_iso_datetime": "Text im Format YYYY-MM-DDTHH:mm:ss",
   "input_value_format_seconds": "Sekunden seit Mitternacht (Zahl)",
   "input_value_format_timestamp": "Zeitstempel in Millisekunden (Zahl)",
   "inset": "Vertieft",

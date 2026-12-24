@@ -1218,7 +1218,7 @@
   "tooltip_default_sort_column": "Określ nazwę kolumny (klucz) dla domyślnego sortowania",
   "tooltip_input_decimals": "Wyświetlana i zapisywana liczba miejsc po przecinku. Puste: jak wprowadzono.",
   "tooltip_input_display_format": "Format wyświetlanej daty i godziny, np.: DD.MM.RRRR gg:mm. Symbole zastępcze: RRRR YY MM M DD D hh h mm m ss s WDL WD KW. Pusty: domyślny format typu wejściowego.",
-  "tooltip_input_max_length": "Maximum number of characters that can be entered. Empty or 0: no limit.",
+  "tooltip_input_max_length": "Maksymalna liczba znaków, które można wprowadzić. Puste lub 0: bez ograniczeń.",
   "tooltip_input_step": "Krok klawiszy strzałek (w górę/w dół) i przycisków plus/minus. Wartość domyślna: 1.",
   "tooltip_input_step_buttons": "Przyciski zmieniające wartość krokowo. Wartość jest zapisywana od razu i mieści się w granicach minimum i maksimum.",
   "tooltip_multi_sort": "Umożliwia sortowanie według wielu kolumn. 1. kliknięcie: rosnąco, 2. kliknięcie: malejąco, 3. kliknięcie: usuń. Kliknij kolejno wiele kolumn, aby utworzyć priorytet sortowania.",
