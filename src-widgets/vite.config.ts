@@ -38,6 +38,7 @@ const config = {
                 './InventwoWidgetDesignPresets': './src/InventwoWidgetDesignPresets',
                 './InventwoWidgetThemeCustomizer': './src/InventwoWidgetThemeCustomizer',
                 './InventwoWidgetEffects': './src/InventwoWidgetEffects',
+                './InventwoWidgetTabs': './src/InventwoWidgetTabs',
                 './translations': './src/translations',
             },
             remotes: {},

@@ -57,6 +57,15 @@ Das inventwo-Widget-Set fügt VIS 2 hochgradig anpassbare Kacheln, Steuerelement
 
 ---
 
+### Registerkarten
+**Reiter, die je eine eigene View zeigen.** Leiste oben, unten, links oder rechts, mit Start-Reiter und eigenen Farben je Reiter.
+
+→ [Registerkarten Widget](widgets/tabs-widget.md)
+
+![Registerkarten Widget](../en/img/widget-tabs.png)
+
+---
+
 ### Switch
 **Ein Umschalter für Ein/Aus oder beliebige Zwei-Zustand-Datenpunkte.** Sieht aus wie ein klassischer Ein/Aus-Schalter. Track und Thumb sind unabhängig voneinander gestaltbar.
 
@@ -180,6 +189,7 @@ Die Adapter-Einstellungen enthalten einen Assistenten, der die alten Widgets des
 - **Dimmer oder Temperatur steuern?** → [Slider Widget](widgets/slider-widget.md) oder [Radial Slider Widget](widgets/radial-slider-widget.md)
 - **Eine Heizungskachel bauen?** → [Thermostat Widget](widgets/thermostat-widget.md)
 - **Rollläden, Jalousien und Fensterkontakte?** → [Rollladen Widget](widgets/shutter-widget.md)
+- **Mehrere Views an einer Stelle?** → [Registerkarten Widget](widgets/tabs-widget.md)
 - **Einfache Ein/Aus-Steuerung?** → [Switch Widget](widgets/switch-widget.md) oder [Checkbox Widget](widgets/checkbox-widget.md)
 - **Tabellendaten anzeigen?** → [Table Widget](widgets/table-widget.md)
 - **Ein Datum auswählen oder anzeigen?** → [Calendar Widget](widgets/calendar-widget.md)

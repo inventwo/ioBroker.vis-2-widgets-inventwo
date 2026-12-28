@@ -222,6 +222,19 @@ Checkbox with own true/false values, texts per state, label position, and custom
 
 📖 [Checkbox documentation](docs/en/widgets/checkbox-widget.md)
 
+## Tabs
+
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_tabs.png" alt="Tabs" width="420">
+
+A tab bar with one **view per tab**.
+
+- Bar at the **top, bottom, left or right**, aligned or filling the whole side
+- **Start tab** or remember the last one; optionally switched by a **datapoint**
+- Icon or image per tab, alignment of the content, colors and gradients, own colors per tab
+- Built-in presets, and own designs can be saved as presets
+
+📖 [Tabs documentation](docs/en/widgets/tabs-widget.md)
+
 ## Dropdown
 
 <img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_dropdown.png" alt="Dropdown" width="220">
@@ -335,6 +348,7 @@ It shows a preview first, can write the result into a new project or back up the
 -->
 ### **WORK IN PROGRESS**
 - Slider: optional separate datapoint for the target value (#387)
+- New widget **Tabs**: tab bar on any side which shows one view per tab, with start tab, alignment, colors per tab and an optional datapoint (#383)
 - Shutter: new built-in presets for double and triple windows, patio doors and front doors
 - Shutter: sashes can be drawn as patio door or front door
 - Shutter: windows with three sashes, and sashes can be set to fixed glazing (#385)

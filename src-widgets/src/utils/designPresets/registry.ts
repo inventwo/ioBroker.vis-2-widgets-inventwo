@@ -14,6 +14,7 @@ import InventwoWidgetValueList, { VALUE_LIST_DESIGN_SPEC } from '../../InventwoW
 import InventwoWidgetTable, { TABLE_DESIGN_SPEC } from '../../InventwoWidgetTable';
 import InventwoWidgetCalendar, { CALENDAR_DESIGN_SPEC } from '../../InventwoWidgetCalendar';
 import InventwoWidgetEventCalendar, { EVENT_CALENDAR_DESIGN_SPEC } from '../../InventwoWidgetEventCalendar';
+import InventwoWidgetTabs, { TABS_DESIGN_SPEC } from '../../InventwoWidgetTabs';
 import type { DesignSpec } from './designFields';
 
 /** A widget type that supports design presets */
@@ -95,5 +96,10 @@ export const PRESET_WIDGET_TYPES: PresetWidgetType[] = [
         id: 'tplInventwoWidgetEventCalendar',
         getWidgetInfo: () => InventwoWidgetEventCalendar.getWidgetInfo(),
         spec: EVENT_CALENDAR_DESIGN_SPEC,
+    },
+    {
+        id: 'tplInventwoWidgetTabs',
+        getWidgetInfo: () => InventwoWidgetTabs.getWidgetInfo(),
+        spec: TABS_DESIGN_SPEC,
     },
 ];

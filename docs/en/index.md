@@ -57,6 +57,15 @@ The inventwo widget set adds highly customizable tiles, controls, and display el
 
 ---
 
+### Tabs
+**Tabs which each show a view of their own.** Bar at the top, bottom, left or right, with a start tab and own colors per tab.
+
+→ [Tabs Widget](widgets/tabs-widget.md)
+
+![Tabs Widget](img/widget-tabs.png)
+
+---
+
 ### Switch
 **A toggle switch for on/off or any two-state datapoint.** Looks like a classic on/off switch. Track and thumb are independently styled.
 
@@ -180,6 +189,7 @@ The adapter settings contain an assistant that converts the old widgets of the v
 - **Controlling a dimmer or temperature?** → [Slider Widget](widgets/slider-widget.md) or [Radial Slider Widget](widgets/radial-slider-widget.md)
 - **Building a heating tile?** → [Thermostat Widget](widgets/thermostat-widget.md)
 - **Shutters, blinds and window contacts?** → [Shutter Widget](widgets/shutter-widget.md)
+- **Several views in one place?** → [Tabs Widget](widgets/tabs-widget.md)
 - **Simple on/off controls?** → [Switch Widget](widgets/switch-widget.md) or [Checkbox Widget](widgets/checkbox-widget.md)
 - **Displaying tabular data?** → [Table Widget](widgets/table-widget.md)
 - **Picking or displaying a date?** → [Calendar Widget](widgets/calendar-widget.md)
