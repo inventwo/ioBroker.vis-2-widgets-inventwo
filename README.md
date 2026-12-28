@@ -102,6 +102,7 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 | [**Radial Slider**](#radial-slider) | Circular slider and gauge with scale, needle, second value and color zones |
 | [**Thermostat**](#thermostat) | Complete heating tile: target and actual temperature, auto/manual, window contact, presets, humidity |
 | [**Shutter**](#shutter) | Window with shutter or venetian blind: one or two sashes, open/tilted, position, up/stop/down |
+| [**Chart**](docs/en/widgets/chart-widget.md) | History charts: several datapoints as lines, areas or bars, legend as list or table |
 | [**Switch**](#switch) | Toggle switch with custom values and labels |
 | [**Checkbox**](#checkbox) | Checkbox with custom values and labels |
 | [**Dropdown**](#dropdown) | Selection list filled from the states of a datapoint, with conditional background |
@@ -347,6 +348,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- New widget **Chart**: history of several datapoints as lines, areas with fading gradient or bars, legend as list or table, time range buttons, paging, zoom, fullscreen, thresholds, min/max markers, a large value, consumption bars from meter readings, themes and design presets (#386)
 - Slider: optional separate datapoint for the target value (#387)
 - New widget **Tabs**: tab bar on any side which shows one view per tab, with start tab, alignment, colors per tab and an optional datapoint (#383)
 - Shutter: new built-in presets for double and triple windows, patio doors and front doors

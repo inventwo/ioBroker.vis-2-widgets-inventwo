@@ -2,61 +2,27 @@
  * Attribute groups of the Shutter widget. Groups with a "From widget" field hold only design values, so they can
  * be taken over completely by design presets. Datapoints live in groups without "From widget".
  */
+import {
+    checkbox,
+    color,
+    createBorderGroup,
+    createRadiusGroup,
+    createShadowGroup,
+    slider,
+    styleGroup as cardStyleGroup,
+} from '../cardFields';
 
 const unset = (name: string): string => `!data.${name} || data.${name} == "nothing_selected"`;
 
 type Field = Record<string, any>;
 
-const slider = (name: string, label: string, min: number, max: number, value: number, extra: Field = {}): Field => ({
-    name,
-    type: 'slider',
-    min,
-    max,
-    step: 1,
-    default: value,
-    label,
-    ...extra,
-});
-
-const color = (name: string, label: string, value?: string, extra: Field = {}): Field => ({
-    name,
-    type: 'color',
-    label,
-    ...(value === undefined ? {} : { default: value }),
-    ...extra,
-});
-
-const checkbox = (name: string, label: string, value: boolean, extra: Field = {}): Field => ({
-    name,
-    type: 'checkbox',
-    default: value,
-    label,
-    ...extra,
-});
-
 const text = (name: string, label: string, extra: Field = {}): Field => ({ name, type: 'text', label, ...extra });
 
-/** Style group with a "From widget" field (another Shutter widget), which hides the own fields */
-function styleGroup(name: string, fromName: string, fields: Field[]): any {
-    const own = `!!data.${fromName}`;
-    return {
-        name,
-        label: name,
-        fields: [
-            {
-                label: 'from_widget',
-                name: fromName,
-                type: 'widget',
-                tpl: 'tplInventwoWidgetShutter',
-                all: true,
-            },
-            ...fields.map(field => ({
-                ...field,
-                hidden: field.hidden ? `(${field.hidden}) || ${own}` : own,
-            })),
-        ],
-    };
-}
+const SHUTTER_TPL = 'tplInventwoWidgetShutter';
+
+/** Style group with a "From widget" field (another Shutter widget) */
+const styleGroup = (name: string, fromName: string, fields: Field[]): any =>
+    cardStyleGroup(SHUTTER_TPL, name, fromName, fields);
 
 /** Datapoints for the movement commands */
 export function createShutterCommandGroup(): any {
@@ -386,51 +352,8 @@ export function createShutterCardGroup(): any {
     ]);
 }
 
-export function createShutterRadiusGroup(): any {
-    const corner = (name: string, label: string): Field => slider(name, label, 0, 100, 16);
-    return styleGroup('attr_group_css_border_radius', 'borderRadiusStyleFromWidget', [
-        corner('borderRadiusTopLeft', 'top_left'),
-        corner('borderRadiusTopRight', 'top_right'),
-        corner('borderRadiusBottomRight', 'bottom_right'),
-        corner('borderRadiusBottomLeft', 'bottom_left'),
-    ]);
-}
+export const createShutterRadiusGroup = (): any => createRadiusGroup(SHUTTER_TPL);
 
-export function createShutterBorderGroup(): any {
-    const side = (name: string, label: string): Field => slider(name, label, 0, 20, 1);
-    return styleGroup('attr_group_css_border', 'borderStyleFromWidget', [
-        color('borderColor', 'border_color', 'rgba(255,255,255,0.08)'),
-        side('borderSizeTop', 'size_top'),
-        side('borderSizeBottom', 'size_bottom'),
-        side('borderSizeLeft', 'size_left'),
-        side('borderSizeRight', 'size_right'),
-        {
-            name: 'borderStyle',
-            type: 'select',
-            options: ['none', 'dashed', 'dotted', 'double', 'groove', 'inset', 'outset', 'ridge', 'solid'].map(
-                value => ({ value, label: value }),
-            ),
-            default: 'solid',
-            label: 'border_style',
-        },
-    ]);
-}
+export const createShutterBorderGroup = (): any => createBorderGroup(SHUTTER_TPL);
 
-export function createShutterShadowGroup(inner: boolean): any {
-    const prefix = inner ? 'innerShadow' : 'outerShadow';
-    return styleGroup(
-        inner ? 'attr_group_css_inner_shadow' : 'attr_group_css_outer_shadow',
-        `${prefix}StyleFromWidget`,
-        [
-            color(
-                `${prefix}Color`,
-                inner ? 'inner_shadow_color' : 'outer_shadow_color',
-                inner ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.35)',
-            ),
-            slider(`${prefix}X`, 'x_offset', -50, 50, 0),
-            slider(`${prefix}Y`, 'y_offset', -50, 50, inner ? 0 : 6),
-            slider(`${prefix}Blur`, 'blur', 0, 100, inner ? 0 : 18),
-            slider(`${prefix}Size`, 'size', -50, 50, 0),
-        ],
-    );
-}
+export const createShutterShadowGroup = (inner: boolean): any => createShadowGroup(SHUTTER_TPL, inner);

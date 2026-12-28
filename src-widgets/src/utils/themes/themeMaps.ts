@@ -209,6 +209,29 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(shutter, 'accent', 'buttonActiveBackground', 'bottomRailColor');
     add(shutter, 'onAccentIcon', 'buttonActiveColor');
 
+    const chart: ThemeMapping = {};
+    add(chart, 'surface', 'frameBackground');
+    add(chart, 'border', 'borderColor', 'gridColor');
+    add(chart, 'borderWidth', 'borderSizeTop', 'borderSizeBottom', 'borderSizeLeft', 'borderSizeRight');
+    add(chart, 'borderStyle', 'borderStyle');
+    add(
+        chart,
+        'radius',
+        'borderRadiusTopLeft',
+        'borderRadiusTopRight',
+        'borderRadiusBottomRight',
+        'borderRadiusBottomLeft',
+    );
+    add(chart, 'shadow', 'outerShadowColor');
+    add(chart, 'shadowX', 'outerShadowX');
+    add(chart, 'shadowY', 'outerShadowY');
+    add(chart, 'shadowBlur', 'outerShadowBlur');
+    add(chart, 'shadowSize', 'outerShadowSize');
+    add(chart, 'text', 'titleColor', 'legendColor', 'tooltipTextColor');
+    add(chart, 'textMuted', 'axisColor', 'buttonColor');
+    add(chart, 'accent', 'buttonActiveColor');
+    add(chart, 'surfaceVariant', 'tooltipBackground');
+
     // the active tab has the color of the content area, so both belong together; own colors per tab stay untouched
     const tabs: ThemeMapping = {};
     add(tabs, 'surfaceVariant', 'barBackground', 'tabBackground');
@@ -337,6 +360,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
         tplInventwoWidgetRadialSlider: radial,
         tplInventwoWidgetThermostat: thermostat,
         tplInventwoWidgetShutter: shutter,
+        tplInventwoWidgetChart: chart,
         tplInventwoWidgetTabs: tabs,
         tplInventwoWidgetSwitch: sw,
         tplInventwoWidgetCheckbox: checkbox,
