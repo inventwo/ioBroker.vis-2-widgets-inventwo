@@ -960,6 +960,8 @@
   "size_right": "Taglia giusta",
   "size_top": "Taglia superiore",
   "slider_rail_active_color": "Colore attivo del binario di scorrimento",
+  "slider_target_oid": "Valore target (facoltativo)",
+  "slider_target_oid_tooltip": "I nuovi valori vengono scritti qui; il cursore continua a mostrare il valore dell'ID oggetto (valore effettivo). Senza questo punto dati vengono scritti nell'ID oggetto.",
   "slider_rail_color": "Colore binario di scorrimento",
   "slider_thumb_color": "Colore del pollice del dispositivo di scorrimento",
   "slider_title": "Titolo",

@@ -26,7 +26,8 @@ Das Slider Widget ermöglicht es Benutzern, einen numerischen Wert durch Ziehen 
 |-------------|--------------|
 | **Überschrift** | Optionale Überschrift, die oberhalb des Sliders angezeigt wird. Damit lässt sich beschreiben, was der Slider steuert, z. B. `Ladestrom` oder `Ladelimit`. |
 | **Einheit** | Optionale Einheit, die an alle angezeigten Werte angehängt wird — Min/Max-Beschriftungen, Stufenmarkierungen und den Werte-Tooltip. Z. B. `A` oder `%`. |
-| **Objekt-ID** | Der Datenpunkt zum Lesen und Schreiben. Bei der Auswahl werden **Mindestwert**, **Maximalwert** und **Schritt** automatisch aus der Objektdefinition befüllt. |
+| **Objekt-ID** | Der Datenpunkt zum Lesen und Schreiben (mit **Sollwert** nur zum Lesen). Bei der Auswahl werden **Mindestwert**, **Maximalwert** und **Schritt** automatisch aus der Objektdefinition befüllt. |
+| **Sollwert (optional)** | Für Geräte mit getrennten Datenpunkten für Ist und Soll, z. B. den Zoom einer Kamera. Neue Werte werden hierhin geschrieben, der Regler zeigt weiter die **Objekt-ID** (Istwert). Nach dem Loslassen markiert ein Ring das Ziel, bis der Istwert es erreicht (höchstens 2 Minuten). Ist- und Sollwert müssen denselben Wertebereich haben. Ohne diesen Datenpunkt wird in die **Objekt-ID** geschrieben. |
 | **Mindestwert** | Der kleinste Wert, den der Schieberegler setzen kann. Standard: 0. |
 | **Maximalwert** | Der größte Wert, den der Schieberegler setzen kann. Standard: 100. |
 | **Schritt** | Um wie viel sich der Wert pro Schritt ändert. Standard: 1. |

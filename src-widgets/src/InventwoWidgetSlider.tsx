@@ -19,6 +19,7 @@ import { createLockFields } from './utils/lockFields';
 
 interface SliderRxData {
     oid: null | string;
+    targetOid: null | string;
     sliderTitle: string;
     sliderTitleSpacing: number;
     sliderUnit: string;
@@ -58,7 +59,12 @@ interface SliderRxData {
 
 interface SliderState extends VisRxWidgetState {
     sliderValue: number | null;
+    /** Written target value that the actual value has not reached yet */
+    pendingTarget: number | null;
 }
+
+/** How long the marker of the target value stays if the actual value never reaches it */
+const PENDING_TIMEOUT_MS = 120_000;
 
 /**
  * Design attributes of the Slider widget for design presets: spacing of the title, orientation, value label, min/max
@@ -88,17 +94,28 @@ export const SLIDER_DESIGN_SPEC: DesignSpec = {
 const getSliderWidgetInfo = (): RxWidgetInfo => InventwoWidgetSlider.getWidgetInfo();
 
 export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, SliderState> {
+    /** While dragging, new datapoint values must not move the thumb */
+    private dragging = false;
+
+    private pendingTimer: ReturnType<typeof setTimeout> | null = null;
+
     constructor(props: VisRxWidgetProps) {
         super(props);
         this.state = {
             ...this.state,
             sliderValue: 0,
+            pendingTarget: null,
         };
     }
 
     componentDidMount(): void {
         super.componentDidMount();
-        this.setState({ sliderValue: this.getValue(this.state.rxData.oid) });
+        this.setState({ sliderValue: this.getValue(this.getReadOid()) });
+    }
+
+    componentWillUnmount(): void {
+        this.clearPendingTimer();
+        super.componentWillUnmount();
     }
 
     static getWidgetInfo(): RxWidgetInfo {
@@ -166,6 +183,12 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
                                     }
                                 }
                             },
+                        },
+                        {
+                            name: 'targetOid',
+                            type: 'id',
+                            label: 'slider_target_oid',
+                            tooltip: 'slider_target_oid_tooltip',
                         },
                         {
                             name: 'minValue',
@@ -520,9 +543,73 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
     }
 
     onStateUpdated(id: string | null, state: ioBroker.State): void {
-        if (id === this.state.rxData.oid && state && state.val !== this.state.sliderValue) {
+        if (id !== this.getReadOid() || !state) {
+            return;
+        }
+        const { pendingTarget } = this.state;
+        if (pendingTarget !== null && this.isReached(state.val as number, pendingTarget)) {
+            this.clearPending();
+        }
+        if (!this.dragging && state.val !== this.state.sliderValue) {
             this.setState({ sliderValue: state.val as number });
         }
+    }
+
+    /** The datapoint whose value is shown: the actual value, without one the target value */
+    private getReadOid(): string | null {
+        const { oid, targetOid } = this.state.rxData;
+        return this.validOid(oid) ? oid : targetOid;
+    }
+
+    /** A separate target datapoint exists: written values differ from the shown ones until the device follows */
+    private hasSeparateTarget(): boolean {
+        const { oid, targetOid } = this.state.rxData;
+        return this.validOid(oid) && this.validOid(targetOid) && oid !== targetOid;
+    }
+
+    /** Devices often stop close to the target, so half a step or 1 % of the range is close enough */
+    private isReached(actual: number, target: number): boolean {
+        const { step, minValue, maxValue } = this.state.rxData;
+        const tolerance = Math.max((Number(step) || 0) / 2, Math.abs(Number(maxValue) - Number(minValue)) / 100);
+        return Math.abs(Number(actual) - target) <= tolerance;
+    }
+
+    private clearPendingTimer(): void {
+        if (this.pendingTimer) {
+            clearTimeout(this.pendingTimer);
+            this.pendingTimer = null;
+        }
+    }
+
+    private clearPending(): void {
+        this.clearPendingTimer();
+        this.setState({ pendingTarget: null });
+    }
+
+    private writeValue(value: number): void {
+        if (this.props.editMode || this.isLocked()) {
+            return;
+        }
+        const { oid, targetOid } = this.state.rxData;
+        const writeOid = this.validOid(targetOid) ? targetOid : oid;
+        if (!this.validOid(writeOid)) {
+            return;
+        }
+        this.props.context.setValue(writeOid!, value);
+
+        if (!this.hasSeparateTarget()) {
+            this.setState({ sliderValue: value });
+            return;
+        }
+        // the thumb goes back to the actual value, a marker shows the target until it is reached
+        const actual = this.getValue(oid);
+        this.clearPendingTimer();
+        if (this.isReached(actual, value)) {
+            this.setState({ sliderValue: actual, pendingTarget: null });
+            return;
+        }
+        this.setState({ sliderValue: actual, pendingTarget: value });
+        this.pendingTimer = setTimeout(() => this.clearPending(), PENDING_TIMEOUT_MS);
     }
 
     // Do not delete this method. It is used by vis to read the widget configuration.
@@ -697,7 +784,33 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
         const thumbSize = thumbStyle.thumbSize ?? 16;
         const thumbHidden = thumbSize === 0;
 
+        // Ring at the position of a target value that is not reached yet
+        const { pendingTarget } = this.state;
+        let targetMarker: Record<string, any> | undefined;
+        if (pendingTarget !== null && maxValue > minValue) {
+            const percent = Math.max(0, Math.min(100, ((pendingTarget - minValue) / (maxValue - minValue)) * 100));
+            const size = thumbHidden ? trackStyle.trackWidth : thumbSize;
+            const horizontal = orientation === 'horizontal';
+            targetMarker = {
+                content: '""',
+                position: 'absolute',
+                boxSizing: 'border-box',
+                width: size,
+                height: size,
+                // a background instead of a border, so gradient colors work too
+                background: trackStyle.sliderRailActiveColor,
+                padding: '3px',
+                mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
+                borderRadius: `${thumbStyle.thumbBorderRadius}%`,
+                left: horizontal ? `${percent}%` : '50%',
+                ...(horizontal ? { top: '50%' } : { bottom: `${percent}%` }),
+                transform: horizontal ? 'translate(-50%, -50%)' : 'translate(-50%, 50%)',
+                pointerEvents: 'none',
+            };
+        }
+
         const sliderAttributes: SxProps = {
+            '&::after': targetMarker,
             // on the slider itself: a wrapper element would change the layout
             pointerEvents: this.isLocked() ? 'none' : undefined,
             height: orientation === 'horizontal' ? trackStyle.trackWidth : '100%',
@@ -741,14 +854,20 @@ export default class InventwoWidgetSlider extends InventwoGeneric<SliderRxData, 
             <Slider
                 disabled={this.props.editMode}
                 sx={sliderAttributes}
-                onChange={(_e, val) => !this.isLocked() && this.setState({ sliderValue: val })}
-                onChangeCommitted={(e, val) => {
+                onChange={(_e, val) => {
+                    if (!this.isLocked()) {
+                        this.dragging = true;
+                        this.setState({ sliderValue: val });
+                    }
+                }}
+                onChangeCommitted={(_e, val) => {
+                    this.dragging = false;
                     if (this.isLocked()) {
                         // locked during the drag: show the datapoint value again
-                        this.setState({ sliderValue: this.getValue(this.state.rxData.oid) });
+                        this.setState({ sliderValue: this.getValue(this.getReadOid()) });
                         return;
                     }
-                    this.setState({ sliderValue: val }, () => this.onChange(e, val));
+                    this.writeValue(Number(val));
                 }}
                 min={minValue}
                 max={maxValue}

@@ -960,6 +960,8 @@
   "size_right": "尺寸合适",
   "size_top": "尺码顶部",
   "slider_rail_active_color": "滑块轨道活动颜色",
+  "slider_target_oid": "目标值（可选）",
+  "slider_target_oid_tooltip": "新值写入此处，滑块仍显示对象 ID 的值（实际值）。如果未设置此数据点，新值将写入对象 ID。",
   "slider_rail_color": "滑轨颜色",
   "slider_thumb_color": "滑块颜色",
   "slider_title": "标题",

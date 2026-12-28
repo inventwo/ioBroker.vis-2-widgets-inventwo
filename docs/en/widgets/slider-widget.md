@@ -26,7 +26,8 @@ The Slider Widget lets users set a numeric value by dragging a handle along a tr
 |---------|-------------|
 | **Title** | Optional heading shown above the slider. Use this to label what the slider controls, e.g. `Charging current` or `Charge limit`. |
 | **Unit** | Optional unit appended to all displayed values — the min/max labels, step marks, and the value tooltip. E.g. `A` or `%`. |
-| **Object ID** | The datapoint to read and write. When selected, **Min value**, **Max value**, and **Step** are automatically populated from the object definition. |
+| **Object ID** | The datapoint to read and write (read only if a **Target value** is set). When selected, **Min value**, **Max value**, and **Step** are automatically populated from the object definition. |
+| **Target value (optional)** | For devices with separate datapoints for the actual and the target value, e.g. the zoom of a camera. New values are written here, the slider keeps showing the **Object ID** (actual value). After releasing the thumb, a ring marks the target until the actual value reaches it (2 minutes at most). Both datapoints need the same value range. Without it values are written to the **Object ID**. |
 | **Min value** | The lowest value the slider can set. Default: 0. |
 | **Max value** | The highest value the slider can set. Default: 100. |
 | **Step** | How much the value changes per increment. Default: 1. |

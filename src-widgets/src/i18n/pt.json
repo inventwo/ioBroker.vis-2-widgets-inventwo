@@ -960,6 +960,8 @@
   "size_right": "Tamanho certo",
   "size_top": "Tamanho superior",
   "slider_rail_active_color": "Cor ativa do trilho deslizante",
+  "slider_target_oid": "Valor alvo (opcional)",
+  "slider_target_oid_tooltip": "Os novos valores são gravados aqui; o controle deslizante continua mostrando o valor do ID do objeto (valor real). Sem este ponto de dados, eles são gravados no ID do objeto.",
   "slider_rail_color": "Cor do trilho deslizante",
   "slider_thumb_color": "Cor do polegar deslizante",
   "slider_title": "Título",

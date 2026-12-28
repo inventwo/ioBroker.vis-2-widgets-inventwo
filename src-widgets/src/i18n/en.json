@@ -54,6 +54,8 @@
   "orientation": "Orientation",
   "slider_rail_color": "Slider rail color",
   "slider_rail_active_color": "Slider rail active color",
+  "slider_target_oid": "Target value (optional)",
+  "slider_target_oid_tooltip": "New values are written here, the slider keeps showing the value of the object ID (actual value). Without it they are written to the object ID.",
   "normal": "Normal",
   "inverted": "Inverted",
   "none": "None",

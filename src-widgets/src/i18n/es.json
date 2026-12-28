@@ -960,6 +960,8 @@
   "size_right": "Tamaño correcto",
   "size_top": "Talla superior",
   "slider_rail_active_color": "Color activo del riel deslizante",
+  "slider_target_oid": "Valor objetivo (opcional)",
+  "slider_target_oid_tooltip": "Los nuevos valores se escriben aquí; el control deslizante sigue mostrando el valor del ID de objeto (valor real). Sin este punto de datos, se escriben en el ID de objeto.",
   "slider_rail_color": "Color del riel deslizante",
   "slider_thumb_color": "Color del pulgar del control deslizante",
   "slider_title": "Título",

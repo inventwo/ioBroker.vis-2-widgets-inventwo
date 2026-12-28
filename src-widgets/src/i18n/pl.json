@@ -960,6 +960,8 @@
   "size_right": "Rozmiar odpowiedni",
   "size_top": "Rozmiar górny",
   "slider_rail_active_color": "Aktywny kolor szyny suwakowej",
+  "slider_target_oid": "Wartość docelowa (opcjonalnie)",
+  "slider_target_oid_tooltip": "Nowe wartości są zapisywane tutaj, a suwak nadal pokazuje wartość z ID obiektu (wartość rzeczywistą). Bez tego punktu danych są zapisywane w ID obiektu.",
   "slider_rail_color": "Kolor prowadnicy suwaka",
   "slider_thumb_color": "Kolor kciuka suwaka",
   "slider_title": "Tytuł",

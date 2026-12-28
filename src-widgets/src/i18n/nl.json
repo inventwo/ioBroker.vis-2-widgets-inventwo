@@ -960,6 +960,8 @@
   "size_right": "Maat goed",
   "size_top": "Maat bovenkant",
   "slider_rail_active_color": "Glijrail actieve kleur",
+  "slider_target_oid": "Doelwaarde (optioneel)",
+  "slider_target_oid_tooltip": "Nieuwe waarden worden hier geschreven, de schuifregelaar blijft de waarde van de object-ID (werkelijke waarde) tonen. Zonder dit datapunt worden ze naar de object-ID geschreven.",
   "slider_rail_color": "Kleur schuifrail",
   "slider_thumb_color": "Kleur schuifduim",
   "slider_title": "Titel",

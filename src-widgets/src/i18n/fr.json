@@ -960,6 +960,8 @@
   "size_right": "Taille correcte",
   "size_top": "Taille haut",
   "slider_rail_active_color": "Couleur active du rail coulissant",
+  "slider_target_oid": "Valeur cible (facultatif)",
+  "slider_target_oid_tooltip": "Les nouvelles valeurs sont écrites ici ; le curseur continue d'afficher la valeur de l'ID de l'objet (valeur réelle). Sans ce point de données, elles sont écrites dans l'ID de l'objet.",
   "slider_rail_color": "Couleur du rail coulissant",
   "slider_thumb_color": "Couleur du pouce du curseur",
   "slider_title": "Titre",

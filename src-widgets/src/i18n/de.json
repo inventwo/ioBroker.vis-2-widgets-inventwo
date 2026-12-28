@@ -960,6 +960,8 @@
   "size_right": "Größe rechts",
   "size_top": "Größe oben",
   "slider_rail_active_color": "Gleitschiene aktive Farbe",
+  "slider_target_oid": "Sollwert (optional)",
+  "slider_target_oid_tooltip": "Neue Werte werden hierhin geschrieben, der Regler zeigt weiter den Wert der Objekt-ID (Istwert). Ohne diesen Datenpunkt wird in die Objekt-ID geschrieben.",
   "slider_rail_color": "Farbe der Gleitschiene",
   "slider_thumb_color": "Farbe des Schiebereglers",
   "slider_title": "Überschrift",
