@@ -70,7 +70,7 @@
     "custom_inventwo_migration_result_partial": "Kabriolet, ale do sprawdzenia",
     "custom_inventwo_migration_result_skipped": "Brak możliwości zamiany (pozostań niezmieniony)",
     "custom_inventwo_migration_risk_1": "Wynik nie jest idealny w pikselach. Typowe widżety są konwertowane całkowicie, inne tylko częściowo – otrzymujesz listę wszystkiego, co możesz sprawdzić ręcznie.",
-    "custom_inventwo_migration_risk_2": "Konwertowane są tylko widżety inventtwo. Widżety innych adapterów pozostają bez zmian.",
+    "custom_inventwo_migration_risk_2": "Konwertowane są tylko widżety inventwo. Widżety innych adapterów pozostają bez zmian.",
     "custom_inventwo_migration_risk_3": "Najpierw zamknij edytor projektu vis-2. Otwarty edytor może nadpisać wynik podczas zapisywania.",
     "custom_inventwo_migration_risk_4": "Najbezpieczniejszym sposobem jest zapisanie wyniku w nowym projekcie. Jeśli konwertujesz projekt w miejscu, najpierw zapisywana jest kopia zapasowa jego pliku vis-views.json.",
     "custom_inventwo_migration_risk_title": "Zanim zaczniesz",

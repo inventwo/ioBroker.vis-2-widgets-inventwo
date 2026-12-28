@@ -58,7 +58,7 @@
     "custom_inventwo_migration_note_table_thresholds_dp": "Os limites de um ponto de dados não podem ser assumidos – use as condições de cor de linha do widget de tabela.",
     "custom_inventwo_migration_note_table_thresholds_invalid": "O texto limite de uma coluna não é JSON válido e não foi assumido – use as condições de cor da linha do widget de tabela.",
     "custom_inventwo_migration_note_valuelist_bullet": "O estilo de lista \"%s\" não existe no vis-2 – um ponto é usado.",
-    "custom_inventwo_migration_nothing": "Não há widgets inventtwo vis-1 antigos neste projeto.",
+    "custom_inventwo_migration_nothing": "Não há widgets inventwo vis-1 antigos neste projeto.",
     "custom_inventwo_migration_preview_text": "A análise não muda nada. Mostra o que a migração faria.",
     "custom_inventwo_migration_progress_copy": "Copiando arquivos: %s de %s",
     "custom_inventwo_migration_progress_write": "Projeto de escrita…",
@@ -70,7 +70,7 @@
     "custom_inventwo_migration_result_partial": "Conversível, mas a ser verificado",
     "custom_inventwo_migration_result_skipped": "Não conversível (permanece inalterado)",
     "custom_inventwo_migration_risk_1": "O resultado não é pixel perfeito. Widgets comuns são convertidos completamente, outros apenas parcialmente – você obtém uma lista de tudo para verificar manualmente.",
-    "custom_inventwo_migration_risk_2": "Apenas os widgets inventtwo são convertidos. Os widgets de outros adaptadores permanecem como estão.",
+    "custom_inventwo_migration_risk_2": "Apenas os widgets inventwo são convertidos. Os widgets de outros adaptadores permanecem como estão.",
     "custom_inventwo_migration_risk_3": "Feche primeiro o editor vis-2 do projeto. Um editor aberto pode substituir o resultado ao salvar.",
     "custom_inventwo_migration_risk_4": "A maneira mais segura é escrever o resultado em um novo projeto. Se você converter um projeto no local, um backup de seu vis-views.json será salvo primeiro.",
     "custom_inventwo_migration_risk_title": "Antes de começar",
@@ -111,6 +111,6 @@
     "custom_inventwo_migration_target_help_optional": "Opcional. Deixe em branco para converter o próprio projeto.",
     "custom_inventwo_migration_target_invalid": "Somente letras, dígitos, \"-\" e \"_\" são permitidos.",
     "custom_inventwo_migration_target_name": "Nome do novo projeto",
-    "custom_inventwo_migration_title": "Migrar widgets inventtwo vis-1",
+    "custom_inventwo_migration_title": "Migrar widgets inventwo vis-1",
     "custom_inventwo_migration_warn_overwrite": "Sem um nome, o próprio projeto \"%s\" será sobrescrito. Um backup de seu vis-views.json é salvo primeiro na pasta do projeto."
 }
