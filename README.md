@@ -333,6 +333,10 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Thermostat: new boost button that switches between a configurable on and off value (#384)
+- Thermostat: own layout for the arc controls; reorder single elements in the center or place them freely (#382)
+
 ### 3.5.0 (2026-12-24)
 - New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
 - New widget **Shutter**: window with roller shutter or venetian blind, one or two sashes with open/tilted state, dragging, up/stop/down and position buttons, lock-out protection (#372)

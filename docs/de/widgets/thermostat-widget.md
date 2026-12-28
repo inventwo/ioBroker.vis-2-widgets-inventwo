@@ -24,7 +24,7 @@ Das Thermostat Widget ist eine komplette Heizungskachel in einem Widget: ein Bog
 
 ```
 ┌──────────────────────────────┐
-│ [Fenster]  Modus-Titel [Modus]│   Kopfzeile, nur wenn eines gesetzt ist
+│ [Fenster] Titel [Boost][Modus]│   Kopfzeile, nur wenn eines gesetzt ist
 │                              │
 │          ╭─────────╮         │
 │         │    20°    │        │   Bedienung: Bogen, Slider oder +/–
@@ -92,6 +92,17 @@ Optionale Anzeige oben links. Sie sperrt den Soll-Wert nicht.
 | **Icon bei geschlossen / offen** | Icons für die beiden Zustände. |
 | **Farbe / Hintergrund bei offen** | Farben des offenen Zustands. Standard: orange. |
 
+### inventwo - Thermostat-Boost
+
+Optionaler Umschalter oben rechts, neben dem Modus-Button, z. B. für den Boost der Homematic IP Thermostate. Ohne Datenpunkt wird er nicht angezeigt.
+
+| Einstellung | Beschreibung |
+|-------------|--------------|
+| **Boost-Datenpunkt** | Der Datenpunkt des Boost-Modus. |
+| **Wert für „An" / „Aus"** | Die beiden Werte, die ein Klick abwechselnd schreibt. Standard: `true` / `false`. Der Button ist aktiv, solange der Datenpunkt den An-Wert hat, auch wenn das Gerät den Boost selbst beendet. |
+| **Text / Icon** | Aussehen des Buttons. Ohne Icon zeigt er seinen Text. |
+| **Farbe / Hintergrund aktiv** | Farben bei eingeschaltetem Boost. Leer: wie bei den anderen kleinen Buttons. |
+
 ### inventwo - Thermostat-Presets
 
 Buttons unten, die einen festen Wert setzen, z. B. für die Wohlfühltemperatur oder zum schnellen Hochheizen.
@@ -121,6 +132,22 @@ Ohne eigenen Datenpunkt ist ein Preset **aktiv**, solange der Soll-Wert seinem W
 | **Wert für „heizt"** | Leer: aktiv, solange der Datenpunkt `true` oder größer als 0 ist (Ventilstellung in Prozent). Sonst zählt nur dieser Wert. |
 | **Anzeige** | **Leuchten um den Bogen**, **Icon** oder **Leuchten und Icon**. |
 | **Icon / Größe / Farbe, Leuchtfarbe / Unschärfe** | Aussehen der Anzeige. |
+
+### inventwo - Thermostat-Layout
+
+Nur für **Bogen** und **Bogen mit Plus-/Minus-Tasten**. Mit **Standard** bleibt alles wie oben beschrieben.
+
+| Einstellung | Beschreibung |
+|-------------|--------------|
+| **Layout** | **Standard** oder **Eigenes**. |
+| **Anzahl der Elemente** | Wie viele Einträge die Liste hat. Bei 0 wird das Standard-Layout gezeigt. |
+| **Element** *(je Eintrag)* | Soll-Wert, Text unter dem Wert, Ist-Temperatur, Luftfeuchtigkeit, Heiz-Icon, Plus-/Minus-Tasten, Minus-Taste, Plus-Taste, Modus-Titel, Modus-Button, Fenster-/Türanzeige oder Boost-Button. |
+| **Platzierung** *(je Eintrag)* | **Im Stapel**: in der Mitte, auf einem der Plätze der eingetragenen Elemente. **Frei**: eigene Position, verschiebt keine anderen Elemente. |
+| **X- / Y-Versatz** *(nur frei)* | Abstand von der Mitte des Bogens in Prozent seiner Größe. Negative Werte: nach links bzw. oben. |
+
+Bei **Eigenes** trägst du nur die Elemente ein, die du verschieben oder umsortieren willst. Alle anderen bleiben an ihrem Platz, Modus-Titel, Modus-Button, Fenster und Boost in der Kopfzeile. Ein eingetragenes Element **im Stapel** behält seinen Platz. Trägst du mehrere ein, belegen sie ihre Plätze in der Reihenfolge der Liste: Zwei Einträge „Text unter dem Wert“ und „Soll-Wert“ setzen also den Text über den Wert. Zum Umsortieren nutzt du die Pfeile an den Einträgen. Was ein Element zeigt und wie es aussieht, stellst du weiter in seiner eigenen Gruppe ein, dort blendest du es auch aus; die Tasten gibt es nur mit **Bogen mit Plus-/Minus-Tasten**.
+
+**Beispiel „links offen":** Startwinkel 315, Endwinkel 225, Plus-Taste frei bei X -40 / Y -20, Minus-Taste frei bei X -40 / Y 20.
 
 ### Farbzonen
 

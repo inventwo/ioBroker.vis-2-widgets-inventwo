@@ -29,11 +29,14 @@ import {
     withFromWidget,
 } from './utils/thermostat/thermostatFields';
 import {
+    createThermostatBoostGroup,
+    createThermostatLayoutGroups,
     createThermostatModeGroup,
     createThermostatPresetGroups,
     createThermostatTileGroup,
     createThermostatWindowGroup,
 } from './utils/thermostat/thermostatSlotFields';
+import type { LayoutElementType } from './utils/thermostat/thermostatSlotFields';
 import ThermostatTile from './utils/thermostat/ThermostatTile';
 import type { ThermostatTileStyle } from './utils/thermostat/ThermostatTile';
 import { createLockFields } from './utils/lockFields';
@@ -109,6 +112,21 @@ interface ThermostatRxData {
     windowOpenIcon: string | null;
     windowOpenColor: string;
     windowOpenBackground: string;
+    // boost button
+    boostOid: string | null;
+    boostOnValue: string;
+    boostOffValue: string;
+    boostText: string;
+    boostIcon: string | null;
+    boostActiveColor: string;
+    boostActiveBackground: string;
+    // own layout of the radial control
+    layoutMode: 'standard' | 'custom';
+    layoutCount: number;
+    [key: `layoutType${number}`]: LayoutElementType | undefined;
+    [key: `layoutPlacement${number}`]: 'stack' | 'free' | undefined;
+    [key: `layoutX${number}`]: number | string | undefined;
+    [key: `layoutY${number}`]: number | string | undefined;
     // presets
     presetCount: number;
     [key: `presetValue${number}`]: string | number | undefined;
@@ -159,6 +177,15 @@ interface ThermostatRxData {
     lockInvert: boolean;
 }
 
+interface LayoutElement {
+    index: number;
+    type: LayoutElementType;
+    free: boolean;
+    /** Offset from the center of the arc, percent of its size */
+    x: number;
+    y: number;
+}
+
 interface ThermostatState extends VisRxWidgetState {
     /** Value chosen by the user that is not confirmed by the datapoint yet */
     pendingValue: number | null;
@@ -178,6 +205,7 @@ export const THERMOSTAT_DESIGN_SPEC: DesignSpec = {
         common: ['controlType', 'startAngle', 'endAngle'],
         attr_group_color_zones: ['colorZoneMode', 'colorZoneTransition', 'colorZoneApplyToValue'],
         attr_group_thermostat_window: ['windowOpenColor', 'windowOpenBackground'],
+        attr_group_thermostat_boost: ['boostActiveColor', 'boostActiveBackground'],
         attr_group_thermostat_humidity: ['humiditySize', 'humidityColor'],
         attr_group_thermostat_valve: [
             'valveDisplay',
@@ -429,6 +457,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                         },
                     ],
                 },
+                ...createThermostatLayoutGroups(),
                 {
                     name: 'attr_group_theme',
                     label: 'attr_group_theme',
@@ -457,6 +486,7 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                 ]),
                 createThermostatModeGroup(),
                 createThermostatWindowGroup(),
+                createThermostatBoostGroup(),
                 ...createThermostatPresetGroups(),
                 createThermostatHumidityGroup(),
                 createThermostatValveGroup(),
@@ -681,6 +711,53 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
         return this.matchesValue(this.getValue(this.state.rxData.windowOid), this.state.rxData.windowOpenValue);
     }
 
+    /** Configured on/off value of the boost button, `true`/`false` while the field is empty */
+    private getBoostValue(on: boolean): string {
+        const value = on ? this.state.rxData.boostOnValue : this.state.rxData.boostOffValue;
+        return value === undefined || value === null || value === '' ? String(on) : value;
+    }
+
+    private isBoostOn(): boolean {
+        return this.matchesValue(this.getValue(this.state.rxData.boostOid), this.getBoostValue(true));
+    }
+
+    private onBoostClick = (): void => {
+        const { boostOid } = this.state.rxData;
+        if (this.props.editMode || this.isLocked() || !this.validOid(boostOid)) {
+            return;
+        }
+        const target = this.getBoostValue(!this.isBoostOn());
+        this.props.context.setValue(boostOid as string, this.convertValue(target, target));
+    };
+
+    // ------------------------------------------------------------ own layout
+
+    /** Elements of the own layout; empty for the standard layout and for controls without arc */
+    private getLayoutElements(): LayoutElement[] {
+        const { rxData } = this.state;
+        const controlType = rxData.controlType || 'radial';
+        if (rxData.layoutMode !== 'custom' || (controlType !== 'radial' && controlType !== 'radialPlusMinus')) {
+            return [];
+        }
+        const count = Math.max(0, Math.floor(Number(rxData.layoutCount)) || 0);
+        const elements: LayoutElement[] = [];
+        for (let i = 1; i <= count; i++) {
+            elements.push({
+                index: i,
+                type: rxData[`layoutType${i}`] || 'value',
+                free: rxData[`layoutPlacement${i}`] === 'free',
+                x: Number(rxData[`layoutX${i}`]) || 0,
+                y: Number(rxData[`layoutY${i}`]) || 0,
+            });
+        }
+        return elements;
+    }
+
+    /** True if the own layout places the element itself, so the header must not show it */
+    private isPlacedByLayout(type: LayoutElementType): boolean {
+        return this.getLayoutElements().some(element => element.type === type);
+    }
+
     private get presetCount(): number {
         return Math.max(0, Math.floor(Number(this.state.rxData.presetCount)) || 0);
     }
@@ -744,73 +821,129 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
         };
     }
 
-    /** Window/door contact (left), title with the mode text (center), mode button (right); null if all are empty */
-    private renderHeader(): React.JSX.Element | null {
+    /** Window/door contact; null without datapoint or while it is hidden */
+    private renderWindowTile(): React.JSX.Element | null {
         const { rxData } = this.state;
-        const tile = this.getTileStyle();
-
-        const hasWindow = this.validOid(rxData.windowOid);
-        const windowOpen = hasWindow && this.isWindowOpen();
-        const showWindow = hasWindow && (windowOpen || rxData.windowShow !== 'openOnly');
-        const windowIcon = windowOpen ? rxData.windowOpenIcon : rxData.windowClosedIcon;
-
-        const hasMode = this.validOid(rxData.modeOid);
-        const modeAuto = hasMode && this.isModeAuto();
-        const modeIcon = modeAuto ? rxData.modeAutoIcon : rxData.modeManualIcon;
-        const modeText = modeAuto ? rxData.modeAutoText : rxData.modeManualText;
-        const title = hasMode && rxData.modeShowTitle ? modeText : '';
-        // a mode without an icon is shown with its text
-        const showModeButton = hasMode && (!!modeIcon || !!modeText);
-
-        if (!showWindow && !title && !showModeButton) {
+        if (!this.validOid(rxData.windowOid)) {
             return null;
         }
+        const windowOpen = this.isWindowOpen();
+        if (!windowOpen && rxData.windowShow === 'openOnly') {
+            return null;
+        }
+        const windowIcon = windowOpen ? rxData.windowOpenIcon : rxData.windowClosedIcon;
+        return (
+            <ThermostatTile
+                style={this.getTileStyle()}
+                icon={windowIcon}
+                text={windowIcon ? undefined : windowOpen ? '!' : ''}
+                active={windowOpen}
+                activeBackground={rxData.windowOpenBackground}
+                activeColor={rxData.windowOpenColor}
+                inert
+            />
+        );
+    }
+
+    /** Title with the text of the active mode; null while it is not shown */
+    private renderModeTitle(): React.JSX.Element | null {
+        const { rxData, rxStyle } = this.state;
+        if (!this.validOid(rxData.modeOid) || !rxData.modeShowTitle) {
+            return null;
+        }
+        const title = this.isModeAuto() ? rxData.modeAutoText : rxData.modeManualText;
+        if (!title) {
+            return null;
+        }
+        return (
+            <Box
+                sx={{
+                    fontSize: `${this.tiles().titleSize}px`,
+                    color: this.tiles().titleColor,
+                    fontFamily: rxStyle!['font-family'],
+                    textAlign: 'center',
+                    whiteSpace: 'nowrap',
+                }}
+            >
+                {title}
+            </Box>
+        );
+    }
+
+    private renderModeButton(): React.JSX.Element | null {
+        const { rxData } = this.state;
+        if (!this.validOid(rxData.modeOid)) {
+            return null;
+        }
+        const modeAuto = this.isModeAuto();
+        const icon = modeAuto ? rxData.modeAutoIcon : rxData.modeManualIcon;
+        const text = modeAuto ? rxData.modeAutoText : rxData.modeManualText;
+        // a mode without an icon is shown with its text
+        if (!icon && !text) {
+            return null;
+        }
+        return (
+            <ThermostatTile
+                style={this.getTileStyle()}
+                icon={icon}
+                text={icon ? undefined : text}
+                active={modeAuto}
+                inert={!rxData.modeClickable || !!this.props.editMode || this.isLocked()}
+                onClick={this.onModeClick}
+            />
+        );
+    }
+
+    private renderBoostButton(): React.JSX.Element | null {
+        const { rxData } = this.state;
+        if (!this.validOid(rxData.boostOid)) {
+            return null;
+        }
+        return (
+            <ThermostatTile
+                style={this.getTileStyle()}
+                icon={rxData.boostIcon}
+                text={rxData.boostIcon ? undefined : (rxData.boostText ?? 'Boost')}
+                title={rxData.boostText || 'Boost'}
+                active={this.isBoostOn()}
+                activeBackground={rxData.boostActiveBackground || undefined}
+                activeColor={rxData.boostActiveColor || undefined}
+                inert={!!this.props.editMode || this.isLocked()}
+                onClick={this.onBoostClick}
+            />
+        );
+    }
+
+    /**
+     * Window/door contact (left), title with the mode text (center), boost and mode button (right); null if all are
+     * empty. Elements of the own layout are left out.
+     */
+    private renderHeader(): React.JSX.Element | null {
+        const windowTile = this.isPlacedByLayout('window') ? null : this.renderWindowTile();
+        const title = this.isPlacedByLayout('modeTitle') ? null : this.renderModeTitle();
+        const boostButton = this.isPlacedByLayout('boost') ? null : this.renderBoostButton();
+        const modeButton = this.isPlacedByLayout('mode') ? null : this.renderModeButton();
+
+        if (!windowTile && !title && !boostButton && !modeButton) {
+            return null;
+        }
+        const gap = `${Number(this.tiles().tileGap ?? 10)}px`;
         return (
             <Box
                 sx={{
                     display: 'grid',
                     gridTemplateColumns: '1fr auto 1fr',
                     alignItems: 'center',
-                    gap: `${Number(this.tiles().tileGap ?? 10)}px`,
+                    gap,
                     flex: '0 0 auto',
-                    minHeight: tile.size,
+                    minHeight: this.getTileStyle().size,
                 }}
             >
-                <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                    {showWindow && (
-                        <ThermostatTile
-                            style={tile}
-                            icon={windowIcon}
-                            text={windowIcon ? undefined : windowOpen ? '!' : ''}
-                            active={windowOpen}
-                            activeBackground={rxData.windowOpenBackground}
-                            activeColor={rxData.windowOpenColor}
-                            inert
-                        />
-                    )}
-                </Box>
-                <Box
-                    sx={{
-                        fontSize: `${this.tiles().titleSize}px`,
-                        color: this.tiles().titleColor,
-                        fontFamily: this.state.rxStyle!['font-family'],
-                        textAlign: 'center',
-                        whiteSpace: 'nowrap',
-                    }}
-                >
-                    {title}
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    {showModeButton && (
-                        <ThermostatTile
-                            style={tile}
-                            icon={modeIcon}
-                            text={modeIcon ? undefined : modeText}
-                            active={modeAuto}
-                            inert={!rxData.modeClickable || !!this.props.editMode || this.isLocked()}
-                            onClick={this.onModeClick}
-                        />
-                    )}
+                <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>{windowTile}</Box>
+                <Box>{title}</Box>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap }}>
+                    {boostButton}
+                    {modeButton}
                 </Box>
             </Box>
         );
@@ -948,96 +1081,303 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
         return Number.isFinite(Number(raw)) && raw !== '' && raw !== null && Number(raw) > 0;
     }
 
-    private renderTexts(valueColor: string, valueText: string): React.JSX.Element | null {
+    private renderValveIcon(): React.JSX.Element | null {
+        const { rxData } = this.state;
+        if (rxData.valveDisplay === 'glow' || !rxData.valveIcon || !this.isValveActive()) {
+            return null;
+        }
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+                <Icon
+                    src={rxData.valveIcon}
+                    style={{
+                        width: Number(rxData.valveIconSize) || 22,
+                        height: Number(rxData.valveIconSize) || 22,
+                        color: rxData.valveIconColor,
+                    }}
+                />
+            </Box>
+        );
+    }
+
+    private renderValueText(valueColor: string, valueText: string): React.JSX.Element | null {
         const { rxData, rxStyle } = this.state;
+        if (!rxData.showValue) {
+            return null;
+        }
+        return (
+            <Box
+                sx={{
+                    fontSize: `${this.getTextStyle().valueSize}px`,
+                    color: valueColor,
+                    fontWeight: 'bold',
+                    fontFamily: rxStyle!['font-family'],
+                    lineHeight: 1.1,
+                }}
+            >
+                {valueText}
+            </Box>
+        );
+    }
+
+    private renderLabelText(): React.JSX.Element | null {
+        const { rxData, rxStyle } = this.state;
+        if (!rxData.showLabel || !rxData.label) {
+            return null;
+        }
         const tx = this.getTextStyle();
-        const fontFamily = rxStyle!['font-family'];
+        return (
+            <Box
+                sx={{
+                    fontSize: `${tx.labelSize}px`,
+                    color: tx.labelColor,
+                    fontFamily: rxStyle!['font-family'],
+                    marginTop: '4px',
+                }}
+            >
+                {rxData.label}
+            </Box>
+        );
+    }
+
+    private renderActualTemperature(): React.JSX.Element | null {
         const actualText = this.getActualText();
+        if (actualText === null) {
+            return null;
+        }
+        const tx = this.getTextStyle();
+        return (
+            <Box
+                sx={{
+                    fontSize: `${tx.actualSize}px`,
+                    color: tx.actualColor,
+                    fontFamily: this.state.rxStyle!['font-family'],
+                    marginTop: '2px',
+                }}
+            >
+                {actualText}
+            </Box>
+        );
+    }
+
+    private renderHumidity(): React.JSX.Element | null {
+        const { rxData, rxStyle } = this.state;
         const humidityText = this.getHumidityText();
-        const showLabel = rxData.showLabel && !!rxData.label;
-        const valveIcon =
-            rxData.valveDisplay !== 'glow' && rxData.valveIcon && this.isValveActive() ? rxData.valveIcon : null;
-        if (!rxData.showValue && !showLabel && actualText === null && humidityText === null && !valveIcon) {
+        if (humidityText === null) {
+            return null;
+        }
+        return (
+            <Box
+                sx={{
+                    fontSize: `${rxData.humiditySize}px`,
+                    color: rxData.humidityColor,
+                    fontFamily: rxStyle!['font-family'],
+                    marginTop: '2px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                }}
+            >
+                {rxData.humidityIcon && (
+                    <Icon
+                        src={rxData.humidityIcon}
+                        style={{
+                            width: Number(rxData.humiditySize) || 13,
+                            height: Number(rxData.humiditySize) || 13,
+                            color: rxData.humidityColor,
+                        }}
+                    />
+                )}
+                <span>{humidityText}</span>
+            </Box>
+        );
+    }
+
+    private renderTexts(valueColor: string, valueText: string): React.JSX.Element | null {
+        const valveIcon = this.renderValveIcon();
+        const value = this.renderValueText(valueColor, valueText);
+        const label = this.renderLabelText();
+        const actual = this.renderActualTemperature();
+        const humidity = this.renderHumidity();
+        if (!valveIcon && !value && !label && !actual && !humidity) {
             return null;
         }
         return (
             <Box sx={{ textAlign: 'center', pointerEvents: 'none', lineHeight: 1.2 }}>
-                {valveIcon && (
-                    <Box sx={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
-                        <Icon
-                            src={valveIcon}
-                            style={{
-                                width: Number(rxData.valveIconSize) || 22,
-                                height: Number(rxData.valveIconSize) || 22,
-                                color: rxData.valveIconColor,
-                            }}
-                        />
-                    </Box>
-                )}
-                {rxData.showValue && (
-                    <Box
-                        sx={{
-                            fontSize: `${tx.valueSize}px`,
-                            color: valueColor,
-                            fontWeight: 'bold',
-                            fontFamily,
-                            lineHeight: 1.1,
-                        }}
-                    >
-                        {valueText}
-                    </Box>
-                )}
-                {showLabel && (
-                    <Box
-                        sx={{
-                            fontSize: `${tx.labelSize}px`,
-                            color: tx.labelColor,
-                            fontFamily,
-                            marginTop: '4px',
-                        }}
-                    >
-                        {rxData.label}
-                    </Box>
-                )}
-                {actualText !== null && (
-                    <Box
-                        sx={{
-                            fontSize: `${tx.actualSize}px`,
-                            color: tx.actualColor,
-                            fontFamily,
-                            marginTop: '2px',
-                        }}
-                    >
-                        {actualText}
-                    </Box>
-                )}
-                {humidityText !== null && (
-                    <Box
-                        sx={{
-                            fontSize: `${rxData.humiditySize}px`,
-                            color: rxData.humidityColor,
-                            fontFamily,
-                            marginTop: '2px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '4px',
-                        }}
-                    >
-                        {rxData.humidityIcon && (
-                            <Icon
-                                src={rxData.humidityIcon}
-                                style={{
-                                    width: Number(rxData.humiditySize) || 13,
-                                    height: Number(rxData.humiditySize) || 13,
-                                    color: rxData.humidityColor,
-                                }}
-                            />
-                        )}
-                        <span>{humidityText}</span>
-                    </Box>
-                )}
+                {valveIcon}
+                {value}
+                {label}
+                {actual}
+                {humidity}
             </Box>
+        );
+    }
+
+    /** One element of the own layout; null while it has nothing to show */
+    private renderLayoutElement(
+        type: LayoutElementType,
+        valueColor: string,
+        valueText: string,
+    ): React.JSX.Element | null {
+        const withButtons = this.state.rxData.controlType === 'radialPlusMinus';
+        switch (type) {
+            case 'value':
+                return this.renderValueText(valueColor, valueText);
+            case 'label':
+                return this.renderLabelText();
+            case 'actual':
+                return this.renderActualTemperature();
+            case 'humidity':
+                return this.renderHumidity();
+            case 'valve':
+                return this.renderValveIcon();
+            case 'buttons':
+                return withButtons ? (
+                    <Box sx={{ display: 'flex', gap: '16px' }}>
+                        {this.renderStepButton(-1)}
+                        {this.renderStepButton(1)}
+                    </Box>
+                ) : null;
+            case 'minus':
+                return withButtons ? this.renderStepButton(-1) : null;
+            case 'plus':
+                return withButtons ? this.renderStepButton(1) : null;
+            case 'modeTitle':
+                return this.renderModeTitle();
+            case 'mode':
+                return this.renderModeButton();
+            case 'window':
+                return this.renderWindowTile();
+            case 'boost':
+                return this.renderBoostButton();
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Elements of the centered stack. It starts as the standard layout: a listed element keeps its usual place, and
+     * several of them fill their places in the order of the list. Elements that are not part of the standard layout
+     * (and repeated ones) follow at the end; free elements leave the stack.
+     */
+    private getStackElements(listed: LayoutElement[]): LayoutElement[] {
+        const used = new Set<LayoutElementType>(listed.map(element => element.type));
+        // the two buttons have places of their own as soon as one of them is listed
+        const buttons: LayoutElementType[] =
+            !used.has('buttons') && (used.has('minus') || used.has('plus')) ? ['minus', 'plus'] : ['buttons'];
+        const standard: LayoutElementType[] = ['valve', 'value', 'label', 'actual', 'humidity', ...buttons];
+
+        const queue = listed.filter(element => !element.free && standard.includes(element.type));
+        const places = new Set<LayoutElementType>(queue.map(element => element.type));
+        const stack: LayoutElement[] = [];
+        standard.forEach((type, i) => {
+            if (places.has(type)) {
+                stack.push(queue.shift()!);
+            } else if (!used.has(type)) {
+                // negative indices keep the keys apart from the ones of the list
+                stack.push({ index: -1 - i, type, free: false, x: 0, y: 0 });
+            }
+        });
+        const others = listed.filter(element => !element.free && !standard.includes(element.type));
+        return [...stack, ...queue, ...others];
+    }
+
+    /**
+     * Own layout inside the arc: a centered stack (see getStackElements) and free elements at their own position, which
+     * do not move anything else.
+     */
+    private renderLayout(
+        elements: LayoutElement[],
+        size: number,
+        valueColor: string,
+        valueText: string,
+    ): React.JSX.Element {
+        // texts let the pointer through to the arc, buttons stay clickable
+        const sx = {
+            width: 'max-content',
+            textAlign: 'center',
+            lineHeight: 1.2,
+            pointerEvents: 'none',
+            '& button': { pointerEvents: this.props.editMode ? 'none' : 'auto' },
+        } as const;
+
+        const free = elements
+            .filter(element => element.free)
+            .map(element => (
+                <Box
+                    key={element.index}
+                    sx={{
+                        ...sx,
+                        position: 'absolute',
+                        left: size / 2 + (size * element.x) / 100,
+                        top: size / 2 + (size * element.y) / 100,
+                        transform: 'translate(-50%, -50%)',
+                        '& > *': { marginTop: 0, marginBottom: 0 },
+                    }}
+                >
+                    {this.renderLayoutElement(element.type, valueColor, valueText)}
+                </Box>
+            ));
+
+        // single buttons that follow each other share a row, like the pair
+        const rows: { key: number; buttons: boolean; single: boolean; content: React.JSX.Element[] }[] = [];
+        for (const element of this.getStackElements(elements)) {
+            const content = this.renderLayoutElement(element.type, valueColor, valueText);
+            if (!content) {
+                continue;
+            }
+            const single = element.type === 'minus' || element.type === 'plus';
+            const item = <React.Fragment key={element.index}>{content}</React.Fragment>;
+            const last = rows[rows.length - 1];
+            if (single && last?.single) {
+                last.content.push(item);
+            } else {
+                rows.push({
+                    key: element.index,
+                    buttons: single || element.type === 'buttons',
+                    single,
+                    content: [item],
+                });
+            }
+        }
+        const stack = rows.map(row => (
+            <Box
+                key={row.key}
+                sx={
+                    row.buttons
+                        ? {
+                              ...sx,
+                              display: 'flex',
+                              gap: '16px',
+                              // the distance of the button row to the texts
+                              '&:not(:first-of-type)': { marginTop: '8px' },
+                              '&:not(:last-of-type)': { marginBottom: '8px' },
+                          }
+                        : sx
+                }
+            >
+                {row.content}
+            </Box>
+        ));
+        return (
+            <>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        pointerEvents: 'none',
+                    }}
+                >
+                    {stack}
+                </Box>
+                {free}
+            </>
         );
     }
 
@@ -1055,6 +1395,8 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
         const { min, max } = this.getRange();
         const { size } = this.getArcGeometry();
         const interactive = this.canWrite();
+        // without any element the standard layout is rendered
+        const layout = this.getLayoutElements();
 
         return (
             <Box
@@ -1109,26 +1451,30 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                         }}
                     />
                 </Box>
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '8px',
-                    }}
-                >
-                    {this.renderTexts(valueColor, valueText)}
-                    {withButtons && (
-                        <Box sx={{ display: 'flex', gap: '16px' }}>
-                            {this.renderStepButton(-1)}
-                            {this.renderStepButton(1)}
-                        </Box>
-                    )}
-                </Box>
+                {layout.length ? (
+                    this.renderLayout(layout, size, valueColor, valueText)
+                ) : (
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: '8px',
+                        }}
+                    >
+                        {this.renderTexts(valueColor, valueText)}
+                        {withButtons && (
+                            <Box sx={{ display: 'flex', gap: '16px' }}>
+                                {this.renderStepButton(-1)}
+                                {this.renderStepButton(1)}
+                            </Box>
+                        )}
+                    </Box>
+                )}
             </Box>
         );
     }

@@ -24,7 +24,7 @@ The Thermostat Widget is a complete heating tile in one widget: a dial (or slide
 
 ```
 ┌──────────────────────────────┐
-│ [window]   mode title  [mode]│   header, only if one of them is set
+│ [window] title [boost][mode] │   header, only if one of them is set
 │                              │
 │          ╭─────────╮         │
 │         │    20°    │        │   control: arc, slider or +/-
@@ -92,6 +92,17 @@ Optional indicator at the top left. It does not block the setpoint.
 | **Icon when closed / open** | Icons for the two states. |
 | **Color / Background when open** | Colors of the open state. Default: orange. |
 
+### inventwo - Thermostat boost
+
+Optional switch top right, next to the mode button, e.g. for the boost of Homematic IP thermostats. Hidden without datapoint.
+
+| Setting | Description |
+|---------|-------------|
+| **Boost datapoint** | The datapoint of the boost mode. |
+| **Value for "on" / "off"** | The two values a click writes in turn. Default: `true` / `false`. The button is active while the datapoint has the "on" value, also if the device ends the boost itself. |
+| **Text / Icon** | Look of the button. Without an icon it shows its text. |
+| **Active color / background** | Colors while boost is on. Empty: like the other small buttons. |
+
 ### inventwo - Thermostat presets
 
 Buttons at the bottom that set a fixed value, e.g. for the comfort temperature or a quick boost.
@@ -121,6 +132,22 @@ Without an own datapoint a preset is **active** while the setpoint equals its va
 | **Value for "heating"** | Empty: active while the datapoint is `true` or above 0 (valve position in percent). Otherwise only this value counts. |
 | **Display** | **Glow around the arc**, **Icon** or **Glow and icon**. |
 | **Icon / size / color, Glow color / blur** | Look of the indicator. |
+
+### inventwo - Thermostat layout
+
+Only for **Arc** and **Arc with plus/minus buttons**. With **Standard** everything stays as described above.
+
+| Setting | Description |
+|---------|-------------|
+| **Layout** | **Standard** or **Custom**. |
+| **Number of elements** | How many entries the list has. With 0 the standard layout is shown. |
+| **Element** *(per entry)* | Target value, text below the value, actual temperature, humidity, heating icon, plus/minus buttons, minus button, plus button, mode title, mode button, window/door indicator or boost button. |
+| **Placement** *(per entry)* | **In the stack**: in the center, at one of the places of the listed elements. **Free**: own position, moves no other element. |
+| **X / Y offset** *(free only)* | Distance from the center of the arc in percent of its size. Negative values: left or up. |
+
+With **Custom** you only add the elements you want to move or reorder. All others stay in place, mode title, mode button, window and boost in the header. A listed element **in the stack** keeps its place. If you list several, they fill their places in list order: the two entries "text below the value" and "target value" put the text above the value. To reorder, use the arrows of the entries. What an element shows and how it looks is still set in its own group, which is also where you hide it; the buttons only exist with **Arc with plus/minus buttons**.
+
+**Example "open to the left":** start angle 315, end angle 225, plus button free at X -40 / Y -20, minus button free at X -40 / Y 20.
 
 ### Color zones
 

@@ -1,10 +1,13 @@
+import { ARC_VISIBLE } from './thermostatFields';
+
 /**
  * Attribute groups of the optional slots of the Thermostat widget: mode button, window/door contact,
- * preset buttons and the look of these small tiles.
+ * boost button, preset buttons, the look of these small tiles and the own layout of the control.
  */
 
 const modeSet = '!data.modeOid || data.modeOid == "nothing_selected"';
 const windowSet = '!data.windowOid || data.windowOid == "nothing_selected"';
+const boostSet = '!data.boostOid || data.boostOid == "nothing_selected"';
 
 export function createThermostatModeGroup(): any {
     return {
@@ -144,6 +147,168 @@ export function createThermostatWindowGroup(): any {
     };
 }
 
+export function createThermostatBoostGroup(): any {
+    return {
+        name: 'attr_group_thermostat_boost',
+        label: 'attr_group_thermostat_boost',
+        fields: [
+            {
+                name: '',
+                type: 'help',
+                text: 'vis_2_widgets_inventwo_thermostat_boost_help',
+            },
+            {
+                name: 'boostOid',
+                type: 'id',
+                label: 'thermostat_boost_oid',
+            },
+            {
+                name: 'boostOnValue',
+                type: 'text',
+                default: 'true',
+                label: 'thermostat_boost_on_value',
+                hidden: boostSet,
+            },
+            {
+                name: 'boostOffValue',
+                type: 'text',
+                default: 'false',
+                label: 'thermostat_boost_off_value',
+                hidden: boostSet,
+            },
+            { name: '', type: 'delimiter', hidden: boostSet },
+            {
+                name: 'boostText',
+                type: 'text',
+                default: 'Boost',
+                label: 'thermostat_boost_text',
+                hidden: boostSet,
+            },
+            {
+                name: 'boostIcon',
+                type: 'icon64',
+                label: 'thermostat_boost_icon',
+                hidden: boostSet,
+            },
+            {
+                name: 'boostActiveColor',
+                type: 'color',
+                label: 'thermostat_tile_active_color',
+                hidden: boostSet,
+            },
+            {
+                name: 'boostActiveBackground',
+                type: 'color',
+                label: 'thermostat_tile_active_background',
+                hidden: boostSet,
+            },
+        ],
+    };
+}
+
+/** Elements that can be placed in the own layout of the radial control */
+export const LAYOUT_ELEMENT_TYPES = [
+    'value',
+    'label',
+    'actual',
+    'humidity',
+    'valve',
+    'buttons',
+    'minus',
+    'plus',
+    'modeTitle',
+    'mode',
+    'window',
+    'boost',
+] as const;
+
+export type LayoutElementType = (typeof LAYOUT_ELEMENT_TYPES)[number];
+
+export function createThermostatLayoutGroups(): any[] {
+    const notRadial = `!(${ARC_VISIBLE})`;
+    const standard = `${notRadial} || data.layoutMode != "custom"`;
+    const notFree = 'data["layoutPlacement" + index] != "free"';
+    return [
+        {
+            name: 'attr_group_thermostat_layout',
+            label: 'attr_group_thermostat_layout',
+            fields: [
+                {
+                    name: '',
+                    type: 'help',
+                    text: 'vis_2_widgets_inventwo_thermostat_layout_help',
+                },
+                {
+                    name: 'layoutMode',
+                    type: 'select',
+                    options: [
+                        { value: 'standard', label: 'thermostat_layout_standard' },
+                        { value: 'custom', label: 'thermostat_layout_custom' },
+                    ],
+                    default: 'standard',
+                    label: 'thermostat_layout_mode',
+                    hidden: notRadial,
+                },
+                {
+                    name: 'layoutCount',
+                    type: 'number',
+                    min: 0,
+                    default: 0,
+                    label: 'thermostat_layout_count',
+                    hidden: `${standard} || data.layoutCount > 0`,
+                },
+            ],
+        },
+        {
+            name: 'layoutCount',
+            indexFrom: 1,
+            indexTo: 'layoutCount',
+            label: 'attr_group_thermostat_layout_element',
+            fields: [
+                {
+                    name: 'layoutType',
+                    type: 'select',
+                    options: LAYOUT_ELEMENT_TYPES.map(value => ({ value, label: `thermostat_element_${value}` })),
+                    default: 'value',
+                    label: 'thermostat_layout_type',
+                    hidden: standard,
+                },
+                {
+                    name: 'layoutPlacement',
+                    type: 'select',
+                    options: [
+                        { value: 'stack', label: 'thermostat_placement_stack' },
+                        { value: 'free', label: 'thermostat_placement_free' },
+                    ],
+                    default: 'stack',
+                    label: 'thermostat_layout_placement',
+                    hidden: standard,
+                },
+                {
+                    name: 'layoutX',
+                    type: 'slider',
+                    min: -70,
+                    max: 70,
+                    step: 1,
+                    default: 0,
+                    label: 'x_offset',
+                    hidden: `${standard} || ${notFree}`,
+                },
+                {
+                    name: 'layoutY',
+                    type: 'slider',
+                    min: -70,
+                    max: 70,
+                    step: 1,
+                    default: 0,
+                    label: 'y_offset',
+                    hidden: `${standard} || ${notFree}`,
+                },
+            ],
+        },
+    ];
+}
+
 export function createThermostatPresetGroups(): any[] {
     return [
         {
@@ -198,7 +363,7 @@ export function createThermostatPresetGroups(): any[] {
     ];
 }
 
-/** Look of the small tiles: mode button, window contact, preset buttons */
+/** Look of the small tiles: mode button, window contact, boost and preset buttons */
 export function createThermostatTileGroup(): any {
     return {
         name: 'attr_group_thermostat_tiles',
