@@ -347,7 +347,7 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.6.0 (2026-12-28)
 - New widget **Chart**: history of several datapoints as lines, areas with fading gradient or bars, legend as list or table, time range buttons, paging, zoom, fullscreen, thresholds, min/max markers, a large value, consumption bars from meter readings, themes and design presets (#386)
 - Slider: optional separate datapoint for the target value (#387)
 - New widget **Tabs**: tab bar on any side which shows one view per tab, with start tab, alignment, colors per tab and an optional datapoint (#383)
@@ -388,15 +388,6 @@ It shows a preview first, can write the result into a new project or back up the
 - Themes: new values for a foreground and a background effect (datapoints), shown automatically at runtime for the active theme
 - Themes: new built-in theme **Frost** with falling snow
 - Universal widget: new group **Animated border** with a rotating gradient, a running spark, marching ants, a pulse or a color shift, optionally only while the tile is active or hovered; works for rectangles and every shape
-
-### 3.3.0 (2026-12-08)
-- Instance settings: fixed the missing texts on the vis-1 migration page (translation keys were shown instead, since 3.0.0)
-- Universal: new content type "Digital clock" as text or flip clock, with time zone, 12/24 hours, seconds, date line and automatic scaling to the tile
-- Universal: the analog clock has a time zone setting
-- Migration: vis-1 digital clocks are converted to the new digital clock, the time zone of vis-1 clocks is taken over
-- Universal: "Reset value after (ms)" now writes back the value the datapoint had before the click instead of "Value false"
-- Universal: a newly added switch or button now works with a boolean datapoint without filling in "Value true" / "Value false"; empty value fields (also the value of a state) mean `true` / `false` for boolean datapoints and an empty text for string datapoints, for other types (e.g. numbers) nothing is written
-- Switch and Checkbox: the same rule applies; a value field that was filled in and cleared again no longer writes an invalid value, and empty fields no longer write `true` / `false` to string or number datapoints
 
 ## Older changes
 Can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
