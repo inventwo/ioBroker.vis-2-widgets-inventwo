@@ -2,7 +2,7 @@
 
 # Event Calendar Widget
 
-The Event Calendar Widget shows events/appointments (e.g. from an iCal calendar) in a Google-Calendar-style view, based on [FullCalendar](https://fullcalendar.io/). Every color, font size, and border is configurable, and all views available in FullCalendar's free/MIT bundle are supported: Month, Week, Day, Multi-month (year), and four List views.
+The Event Calendar Widget shows events/appointments (e.g. from an iCal calendar) in a Google-Calendar-style view, based on [FullCalendar](https://fullcalendar.io/). Every color, font size, and border is configurable, and all views available in FullCalendar's free/MIT bundle are supported: Month, Week, Day, Multi-month (year), and four List views, plus a rolling list of the next X days.
 
 Looking for a plain date picker instead? Use the [Calendar Widget](calendar-widget.md).
 
@@ -24,7 +24,8 @@ Looking for a plain date picker instead? Use the [Calendar Widget](calendar-widg
 |---------|-------------|
 | **Events (datapoint)** | Datapoint holding a JSON list of events (see [Showing events](#showing-events) below). Ignored once at least one calendar is configured in the *Additional calendars* group below. |
 | **First day of week** | Whether weeks start on **Monday** or **Sunday**. |
-| **View** | **Month**, **Week**, **Day**, **Multi-month (year)** (a grid/stack of several months), or one of four **List** views (**List - day/week/month/year**, an agenda-style list of upcoming events). |
+| **View** | **Month**, **Week**, **Day**, **Multi-month (year)** (a grid/stack of several months), or one of four **List** views (**List - day/week/month/year**, an agenda-style list of upcoming events), or **List - next X days**. |
+| **Number of days** | Only shown for **List - next X days**. Defaults to `7`. The list starts today and covers this many days, today included - use `8` for e.g. Wednesday to next Wednesday. Unlike **List - week**, it moves on every day (also without reloading the page). The prev/next buttons page by the same number of days. Days without events are not listed. |
 | **Show header bar** | Enabled by default. Disable to hide the toolbar (title + navigation buttons) entirely. |
 | **Allow month/week/day navigation** | Only shown when **Show header bar** is enabled. Enabled by default. Disable to keep the title visible but remove the prev/next/today buttons, so the user can't switch to a different month/week/day. |
 | **Show calendar week numbers** | Adds a week-number badge to each day cell (mainly visible in Month/Multi-month views). |
@@ -195,7 +196,7 @@ Note the exclusive end for the all-day "Vacation" example above: to show the eve
 
 - **Language:** Month/weekday names follow the browser language automatically.
 - **Resizing:** The calendar keeps its size in sync live when you resize the widget in the vis editor — no page reload needed.
-- **List views:** Great for a compact "upcoming events" widget — pick **List - week** or **List - month** and disable the header bar/navigation for a fixed agenda view.
+- **List views:** Great for a compact "upcoming events" widget — pick **List - next X days** (always starts today), **List - week** or **List - month** and disable the header bar/navigation for a fixed agenda view.
 - **Style reuse:** Use **From widget** in each style group to keep multiple event calendars visually consistent.
 
 ---

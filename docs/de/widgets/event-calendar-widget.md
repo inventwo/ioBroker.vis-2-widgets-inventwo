@@ -2,7 +2,7 @@
 
 # Terminkalender Widget
 
-Das Terminkalender Widget zeigt Termine (z. B. aus einem iCal-Kalender) in einer Ansicht im Google-Calendar-Stil, basierend auf [FullCalendar](https://fullcalendar.io/). Jede Farbe, Schriftgröße und jeder Rahmen ist einstellbar, und alle Ansichten aus FullCalendars kostenlosem/MIT-Paket werden unterstützt: Monat, Woche, Tag, Mehrere Monate (Jahr) und vier Listen-Ansichten.
+Das Terminkalender Widget zeigt Termine (z. B. aus einem iCal-Kalender) in einer Ansicht im Google-Calendar-Stil, basierend auf [FullCalendar](https://fullcalendar.io/). Jede Farbe, Schriftgröße und jeder Rahmen ist einstellbar, und alle Ansichten aus FullCalendars kostenlosem/MIT-Paket werden unterstützt: Monat, Woche, Tag, Mehrere Monate (Jahr) und vier Listen-Ansichten, dazu eine rollierende Liste der nächsten X Tage.
 
 Du suchst stattdessen einen reinen Datepicker? Nutze das [Kalender Widget](calendar-widget.md).
 
@@ -24,7 +24,8 @@ Du suchst stattdessen einen reinen Datepicker? Nutze das [Kalender Widget](calen
 |-------------|--------------|
 | **Termine (Datenpunkt)** | Datenpunkt mit einer JSON-Terminliste (siehe [Termine anzeigen](#termine-anzeigen) unten). Wird ignoriert, sobald in der Gruppe *Weitere Kalender* (siehe unten) mindestens ein Kalender konfiguriert ist. |
 | **Erster Wochentag** | Ob Wochen mit **Montag** oder **Sonntag** beginnen. |
-| **Ansicht** | **Monat**, **Woche**, **Tag**, **Mehrere Monate (Jahr)** (ein Raster/Stapel mehrerer Monate) oder eine der vier **Listen**-Ansichten (**Liste - Tag/Woche/Monat/Jahr**, eine Agenda-artige Liste kommender Termine). |
+| **Ansicht** | **Monat**, **Woche**, **Tag**, **Mehrere Monate (Jahr)** (ein Raster/Stapel mehrerer Monate) oder eine der vier **Listen**-Ansichten (**Liste - Tag/Woche/Monat/Jahr**, eine Agenda-artige Liste kommender Termine) oder **Liste - Nächste X Tage**. |
+| **Anzahl Tage** | Nur sichtbar bei **Liste - Nächste X Tage**. Standard `7`. Die Liste beginnt heute und umfasst so viele Tage, heute mitgezählt – für z. B. Mittwoch bis nächsten Mittwoch also `8`. Anders als **Liste - Woche** rückt sie jeden Tag weiter (auch ohne Neuladen der Seite). Die Zurück-/Vor-Buttons blättern um dieselbe Anzahl Tage. Tage ohne Termine werden nicht aufgeführt. |
 | **Kopfzeile anzeigen** | Standardmäßig aktiv. Deaktivieren, um die komplette Kopfzeile (Titel + Navigations-Buttons) auszublenden. |
 | **Monats-/Wochen-/Tageswechsel erlauben** | Nur sichtbar, wenn **Kopfzeile anzeigen** aktiv ist. Standardmäßig aktiv. Deaktivieren, um den Titel sichtbar zu lassen, aber die Zurück-/Vor-/Heute-Buttons zu entfernen, sodass der Nutzer nicht zu einem anderen Monat/einer anderen Woche/einem anderen Tag wechseln kann. |
 | **Kalenderwochen anzeigen** | Fügt jeder Tageszelle ein Kalenderwochen-Abzeichen hinzu (vor allem in Monats-/Mehrere-Monate-Ansichten sichtbar). |
@@ -195,7 +196,7 @@ Beachte das exklusive Ende beim Beispiel "Urlaub" oben: Damit der Termin vom 5. 
 
 - **Sprache:** Monats-/Wochentagsnamen richten sich automatisch nach der Browsersprache.
 - **Größenanpassung:** Der Kalender bleibt beim Skalieren des Widgets im vis-Editor live synchron — kein Neuladen der Seite nötig.
-- **Listen-Ansichten:** Praktisch für ein kompaktes "Nächste Termine"-Widget — wähle **Liste - Woche** oder **Liste - Monat** und deaktiviere Kopfzeile/Navigation für eine feste Agenda-Ansicht.
+- **Listen-Ansichten:** Praktisch für ein kompaktes "Nächste Termine"-Widget — wähle **Liste - Nächste X Tage** (beginnt immer heute), **Liste - Woche** oder **Liste - Monat** und deaktiviere Kopfzeile/Navigation für eine feste Agenda-Ansicht.
 - **Stil-Wiederverwendung:** Nutze **From widget** in jeder Design-Gruppe, um mehrere Terminkalender optisch konsistent zu halten.
 
 ---

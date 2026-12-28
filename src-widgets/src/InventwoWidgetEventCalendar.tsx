@@ -50,7 +50,16 @@ function resolveDayjsLocale(): string {
     return SUPPORTED_LOCALES.includes(base) ? base : 'en';
 }
 
-type EventCalendarView = 'month' | 'week' | 'day' | 'listDay' | 'listWeek' | 'listMonth' | 'listYear' | 'multiMonth';
+type EventCalendarView =
+    | 'month'
+    | 'week'
+    | 'day'
+    | 'listDay'
+    | 'listWeek'
+    | 'listMonth'
+    | 'listYear'
+    | 'listRolling'
+    | 'multiMonth';
 
 function mapFullCalendarView(view: EventCalendarView): string {
     switch (view) {
@@ -66,11 +75,35 @@ function mapFullCalendarView(view: EventCalendarView): string {
             return 'listMonth';
         case 'listYear':
             return 'listYear';
+        case 'listRolling':
+            return 'listRolling';
         case 'multiMonth':
             return 'multiMonthYear';
         default:
             return 'dayGridMonth';
     }
+}
+
+const DEFAULT_LIST_DAYS = 7;
+
+type RollingListView = {
+    type: 'list';
+    duration: { days: number };
+    listDayFormat: { weekday: 'long' };
+    listDaySideFormat: { year: 'numeric'; month: 'long'; day: 'numeric' };
+};
+
+/** FullCalendar has no built-in list starting today: a custom list view with a duration in days does that */
+function getCustomViews(days: number): { listRolling: RollingListView } {
+    return {
+        listRolling: {
+            type: 'list',
+            duration: { days },
+            // Day headings like "List - week": weekday left, date right. A custom list view shows only the date
+            listDayFormat: { weekday: 'long' },
+            listDaySideFormat: { year: 'numeric', month: 'long', day: 'numeric' },
+        },
+    };
 }
 
 /**
@@ -207,6 +240,7 @@ interface EventCalendarRxData {
     [key: `calendarSourceLabel${number}`]: string;
     fcShowLegend: boolean;
     fcView: EventCalendarView;
+    fcListDays: number;
     fcShowHeader: boolean;
     fcAllowNavigation: boolean;
     fcShowWeekNumbers: boolean;
@@ -286,6 +320,9 @@ const getEventCalendarWidgetInfo = (): RxWidgetInfo => InventwoWidgetEventCalend
 export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCalendarRxData, EventCalendarState> {
     private fullCalendarRef = React.createRef<FullCalendar>();
     private fullCalendarResizeObserver: ResizeObserver | null = null;
+    private dayChangeTimer: ReturnType<typeof setInterval> | null = null;
+    private today = new Date().toDateString();
+    private customViews = getCustomViews(DEFAULT_LIST_DAYS);
 
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -298,6 +335,7 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
     componentDidMount(): void {
         super.componentDidMount();
         this.setState({ events: this.buildEvents() });
+        this.dayChangeTimer = setInterval(this.checkDayChange, 60000);
     }
 
     componentDidUpdate(
@@ -315,6 +353,32 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
     componentWillUnmount(): void {
         super.componentWillUnmount?.();
         this.fullCalendarResizeObserver?.disconnect();
+        if (this.dayChangeTimer) {
+            clearInterval(this.dayChangeTimer);
+        }
+    }
+
+    /**
+     * FullCalendar moves its "today" highlight by itself, but not the visible range. Without this, the rolling list on a
+     * permanently running display would keep starting at the day the page was loaded.
+     */
+    checkDayChange = (): void => {
+        const today = new Date().toDateString();
+        if (today !== this.today) {
+            this.today = today;
+            if (this.state.rxData.fcView === 'listRolling') {
+                this.fullCalendarRef.current?.getApi().today();
+            }
+        }
+    };
+
+    /** Same object as long as the number of days stays the same, so FullCalendar doesn't rebuild on every render */
+    getCustomViews(): { listRolling: RollingListView } {
+        const days = Math.max(1, Math.floor(Number(this.state.rxData.fcListDays) || DEFAULT_LIST_DAYS));
+        if (this.customViews.listRolling.duration.days !== days) {
+            this.customViews = getCustomViews(days);
+        }
+        return this.customViews;
     }
 
     /**
@@ -378,9 +442,18 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
                                 { value: 'listWeek', label: 'calendar_fc_view_list_week' },
                                 { value: 'listMonth', label: 'calendar_fc_view_list_month' },
                                 { value: 'listYear', label: 'calendar_fc_view_list_year' },
+                                { value: 'listRolling', label: 'calendar_fc_view_list_rolling' },
                             ],
                             default: 'month',
                             label: 'calendar_fc_view',
+                        },
+                        {
+                            name: 'fcListDays',
+                            type: 'number',
+                            default: 7,
+                            label: 'calendar_fc_list_days',
+                            tooltip: 'calendar_fc_list_days_help',
+                            hidden: "data.fcView !== 'listRolling'",
                         },
                         {
                             name: 'fcShowHeader',
@@ -1103,6 +1176,7 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
                     <FullCalendar
                         ref={this.fullCalendarRef}
                         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, multiMonthPlugin]}
+                        views={this.getCustomViews()}
                         initialView={mapFullCalendarView(rxData.fcView ?? 'month')}
                         headerToolbar={headerToolbar}
                         locale={FULLCALENDAR_LOCALES[locale]}
