@@ -852,7 +852,7 @@
   "shutter_images_help": "Immagini SVG o PNG proprie opzionali per livello. I campi vuoti mantengono il disegno. Disegna le immagini dell'anta per una cerniera a sinistra, sono specchiate per una cerniera a destra.",
   "shutter_invert_position": "Inverti posizione (100% = chiuso)",
   "shutter_invert_target": "Inverti target (100% = chiuso)",
-  "shutter_invert_tooltip": "Off: the maximum value means open. On: the maximum value means closed.",
+  "shutter_invert_tooltip": "Spento: il valore massimo significa aperto. Acceso: il valore massimo significa chiuso.",
   "shutter_layer": "Posizione dell'otturatore",
   "shutter_layer_behind": "Dietro la finestra",
   "shutter_layer_front": "Davanti alla finestra",
