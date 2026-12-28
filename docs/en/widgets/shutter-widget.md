@@ -55,9 +55,9 @@ A dashed line marks the target position until it is reached.
 
 | Setting | What it does |
 |---|---|
-| **Number of sashes** | 1 or 2 |
+| **Number of sashes** | 1, 2 or 3 |
 | **Block closing while a sash is open** | Lock-out protection, e.g. for a balcony door: with an open sash the widget does not move the shutter further down. It has no effect on automations or wall switches. |
-| **Hinge** | Side the sash is hinged on. *Automatic*: two sashes open from the middle. |
+| **Hinge** | Side the sash is hinged on. *Automatic*: two sashes open from the middle; with three sashes the two left ones are hinged on the left and the right one on the right. *Fixed*: fixed glazing without handle and contacts. |
 | **Sash open / Sash tilted** | Contact datapoint and the value that means open or tilted |
 
 For a handle sensor with three states (e.g. `0` closed, `1` tilted, `2` open) choose the datapoint in both fields and enter `2` for open and `1` for tilted. Open wins over tilted.

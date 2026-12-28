@@ -81,12 +81,14 @@ export function createShutterCommandGroup(): any {
 
 /** Sashes and their contacts */
 export function createShutterSashGroup(): any {
-    const sash = (i: 1 | 2): Field[] => {
+    const sash = (i: 1 | 2 | 3): Field[] => {
         // no trailing digit in the datapoint names: vis-2 would not subscribe to them
-        const second = i === 2 ? 'Number(data.sashCount) != 2' : '';
-        const and = (condition: string): string => (second ? `(${second}) || (${condition})` : condition);
+        const absent = i > 1 ? `!(Number(data.sashCount) >= ${i})` : '';
+        const orAbsent = (condition: string): string => (absent ? `(${absent}) || (${condition})` : condition);
+        // a fixed sash has no contacts
+        const fixed = `data.sash${i}Hinge == "fixed"`;
         return [
-            { name: '', type: 'delimiter', ...(second ? { hidden: second } : {}) },
+            { name: '', type: 'delimiter', ...(absent ? { hidden: absent } : {}) },
             {
                 name: `sash${i}Hinge`,
                 type: 'select',
@@ -94,30 +96,31 @@ export function createShutterSashGroup(): any {
                     { value: 'auto', label: 'shutter_hinge_auto' },
                     { value: 'left', label: 'shutter_hinge_left' },
                     { value: 'right', label: 'shutter_hinge_right' },
+                    { value: 'fixed', label: 'shutter_hinge_fixed' },
                 ],
                 default: 'auto',
                 label: `shutter_hinge_${i}`,
-                ...(second ? { hidden: second } : {}),
+                ...(absent ? { hidden: absent } : {}),
             },
             {
                 name: `sash${i}OpenOid`,
                 type: 'id',
                 label: `shutter_open_oid_${i}`,
-                ...(second ? { hidden: second } : {}),
+                hidden: orAbsent(fixed),
             },
             text(`sash${i}OpenValue`, 'shutter_open_value', {
                 default: 'true',
-                hidden: and(unset(`sash${i}OpenOid`)),
+                hidden: orAbsent(`${fixed} || ${unset(`sash${i}OpenOid`)}`),
             }),
             {
                 name: `sash${i}TiltOid`,
                 type: 'id',
                 label: `shutter_tilt_oid_${i}`,
-                ...(second ? { hidden: second } : {}),
+                hidden: orAbsent(fixed),
             },
             text(`sash${i}TiltValue`, 'shutter_tilt_value', {
                 default: 'true',
-                hidden: and(unset(`sash${i}TiltOid`)),
+                hidden: orAbsent(`${fixed} || ${unset(`sash${i}TiltOid`)}`),
             }),
         ];
     };
@@ -132,6 +135,7 @@ export function createShutterSashGroup(): any {
                 options: [
                     { value: '1', label: 'shutter_sash_one' },
                     { value: '2', label: 'shutter_sash_two' },
+                    { value: '3', label: 'shutter_sash_three' },
                 ],
                 default: '1',
                 label: 'shutter_sash_count',
@@ -139,6 +143,7 @@ export function createShutterSashGroup(): any {
             checkbox('blockCloseWhenOpen', 'shutter_block_close', false, { tooltip: 'shutter_block_close_tooltip' }),
             ...sash(1),
             ...sash(2),
+            ...sash(3),
         ],
     };
 }

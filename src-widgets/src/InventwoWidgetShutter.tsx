@@ -60,6 +60,7 @@ interface ShutterRxData {
     blockCloseWhenOpen: boolean;
     sash1Hinge: 'auto' | Hinge;
     sash2Hinge: 'auto' | Hinge;
+    sash3Hinge: 'auto' | Hinge;
     sash1OpenOid: string | null;
     sash1OpenValue: string;
     sash1TiltOid: string | null;
@@ -68,6 +69,10 @@ interface ShutterRxData {
     sash2OpenValue: string;
     sash2TiltOid: string | null;
     sash2TiltValue: string;
+    sash3OpenOid: string | null;
+    sash3OpenValue: string;
+    sash3TiltOid: string | null;
+    sash3TiltValue: string;
     // content
     title: string;
     showPosition: boolean;
@@ -517,16 +522,20 @@ export default class InventwoWidgetShutter extends InventwoGeneric<ShutterRxData
 
     private getSashes(): { state: SashState; hinge: Hinge }[] {
         const { rxData } = this.state;
-        const count = Number(rxData.sashCount) === 2 ? 2 : 1;
-        return ([1, 2] as const).slice(0, count).map(i => {
-            const state: SashState = this.matchesValue(rxData[`sash${i}OpenOid`], rxData[`sash${i}OpenValue`])
-                ? 'open'
-                : this.matchesValue(rxData[`sash${i}TiltOid`], rxData[`sash${i}TiltValue`])
-                  ? 'tilted'
-                  : 'closed';
+        const count = Math.max(1, Math.min(3, Number(rxData.sashCount) || 1));
+        return ([1, 2, 3] as const).slice(0, count).map(i => {
             const chosen = rxData[`sash${i}Hinge`];
-            // automatic: two sashes are hinged at the outer sides
-            const hinge: Hinge = chosen === 'left' || chosen === 'right' ? chosen : i === 2 ? 'right' : 'left';
+            // automatic: left, except for the last of several sashes, so the outer ones are hinged at the outer sides
+            const hinge: Hinge = chosen && chosen !== 'auto' ? chosen : i > 1 && i === count ? 'right' : 'left';
+            // a fixed sash never opens, even if a contact is still configured
+            const state: SashState =
+                hinge === 'fixed'
+                    ? 'closed'
+                    : this.matchesValue(rxData[`sash${i}OpenOid`], rxData[`sash${i}OpenValue`])
+                      ? 'open'
+                      : this.matchesValue(rxData[`sash${i}TiltOid`], rxData[`sash${i}TiltValue`])
+                        ? 'tilted'
+                        : 'closed';
             return { state, hinge };
         });
     }

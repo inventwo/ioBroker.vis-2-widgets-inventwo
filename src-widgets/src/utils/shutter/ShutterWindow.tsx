@@ -9,7 +9,8 @@ import { polygon, roundedRect, SvgFill } from './svgShapes';
 import type { Point } from './svgShapes';
 
 export type SashState = 'closed' | 'tilted' | 'open';
-export type Hinge = 'left' | 'right';
+/** `fixed` is glazing which cannot be opened: it has no handle */
+export type Hinge = 'left' | 'right' | 'fixed';
 
 export interface ShutterWindowStyle {
     shutterType: 'shutter' | 'venetian';
@@ -260,7 +261,7 @@ function SashDrawing(props: {
                 d={`${polygon(outer, radius)} ${polygon(inner, Math.max(0, radius - t / 2))}`}
                 paint={stateColor || style.sashColor}
             />
-            {style.showHandle && (
+            {style.showHandle && hinge !== 'fixed' && (
                 <SvgFill
                     d={handle}
                     paint={stateColor || style.handleColor}
