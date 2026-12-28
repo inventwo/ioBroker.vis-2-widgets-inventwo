@@ -670,9 +670,10 @@ export default class InventwoWidgetShutter extends InventwoGeneric<ShutterRxData
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '4px',
-                    background: active ? s.buttonActiveBackground : s.buttonBackground,
-                    color: active ? s.buttonActiveColor : s.buttonColor,
-                    border: border > 0 ? `${border}px solid ${s.buttonBorderColor}` : 'none',
+                    // a cleared color field must not end up as the white default button of the browser
+                    background: (active ? s.buttonActiveBackground : s.buttonBackground) || 'transparent',
+                    color: (active ? s.buttonActiveColor : s.buttonColor) || 'inherit',
+                    border: border > 0 ? `${border}px solid ${s.buttonBorderColor || 'transparent'}` : 'none',
                     borderRadius: `${num(s.buttonRadius, 10)}px`,
                     boxShadow: `${num(s.buttonShadowX, 0)}px ${num(s.buttonShadowY, 0)}px ${num(s.buttonShadowBlur, 0)}px ${s.buttonShadowColor}`,
                     fontFamily: this.state.rxStyle!['font-family'],

@@ -909,8 +909,8 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                 text={rxData.boostIcon ? undefined : (rxData.boostText ?? 'Boost')}
                 title={rxData.boostText || 'Boost'}
                 active={this.isBoostOn()}
-                activeBackground={rxData.boostActiveBackground || undefined}
-                activeColor={rxData.boostActiveColor || undefined}
+                activeBackground={rxData.boostActiveBackground}
+                activeColor={rxData.boostActiveColor}
                 inert={!!this.props.editMode || this.isLocked()}
                 onClick={this.onBoostClick}
             />
@@ -1010,8 +1010,8 @@ export default class InventwoWidgetThermostat extends InventwoGeneric<Thermostat
                     padding: 0,
                     border: 'none',
                     borderRadius: `${Math.max(0, Math.min(50, Number(rxData.stepButtonRadius ?? 50)))}%`,
-                    background: rxData.stepButtonBackground,
-                    color: rxData.stepButtonColor,
+                    background: rxData.stepButtonBackground || 'transparent',
+                    color: rxData.stepButtonColor || 'inherit',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

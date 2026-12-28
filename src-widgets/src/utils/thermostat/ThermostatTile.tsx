@@ -34,8 +34,9 @@ interface ThermostatTileProps {
 /** Small square button: icon and/or text, with an active state (background, color and glow) */
 export default function ThermostatTile(props: ThermostatTileProps): React.JSX.Element {
     const { style, active } = props;
-    const background = active ? (props.activeBackground ?? style.activeBackground) : style.background;
-    const color = active ? (props.activeColor ?? style.activeColor) : style.color;
+    // a cleared color field is an empty string: it must not reach CSS, else the browser draws its white button
+    const background = (active ? props.activeBackground || style.activeBackground : style.background) || 'transparent';
+    const color = (active ? props.activeColor || style.activeColor : style.color) || 'inherit';
     const hasIcon = !!props.icon;
     const hasText = !!props.text;
     return (
@@ -57,7 +58,10 @@ export default function ThermostatTile(props: ThermostatTileProps): React.JSX.El
                 gap: '2px',
                 background,
                 color,
-                border: style.borderWidth > 0 ? `${style.borderWidth}px solid ${style.borderColor}` : 'none',
+                border:
+                    style.borderWidth > 0
+                        ? `${style.borderWidth}px solid ${style.borderColor || 'transparent'}`
+                        : 'none',
                 borderRadius: `${style.radius}px`,
                 boxShadow:
                     active && style.glowBlur > 0 && style.glowColor

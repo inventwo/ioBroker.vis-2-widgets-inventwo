@@ -358,6 +358,7 @@ It shows a preview first, can write the result into a new project or back up the
 - Thermostat: own layout for the arc controls; reorder single elements in the center or place them freely (#382)
 - Thermostat: four new built-in presets, and design presets now include the own layout
 - Event Calendar: new view "List - next X days" that starts today and moves on every day (#375)
+- Thermostat and Shutter: buttons with a cleared color field are no longer shown white
 
 ### 3.5.0 (2026-12-24)
 - New widget **Thermostat**: heating tile with arc, slider or plus/minus control, temperature, humidity, mode and window indicators and preset buttons; every element is optional
