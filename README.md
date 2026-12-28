@@ -193,11 +193,11 @@ A complete heating tile in one widget - **every element is optional** and only s
 
 ## Shutter
 
-<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_shutter.png" alt="Shutter" width="190">
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_shutter.png" alt="Shutter with windows, patio door and front door" width="720">
 
-A window with **roller shutter** or **venetian blind** - **every element is optional**.
+A window or door with **roller shutter** or **venetian blind** - **every element is optional**.
 
-- **One or two sashes**, shown closed, **tilted** or **open** (two contacts or one handle sensor per sash)
+- **One to three sashes**, each a **window**, **patio door** or **front door** (or fixed glazing), shown closed, **tilted** or **open** (two contacts or one handle sensor per sash)
 - Set the position by **dragging** on the window, with **up/stop/down** or with position buttons
 - Separate inversion of actual and target position, value range, "moving" indicator and target marker
 - **Lock-out protection** that blocks closing while a sash is open
@@ -335,6 +335,7 @@ It shows a preview first, can write the result into a new project or back up the
 -->
 ### **WORK IN PROGRESS**
 - Slider: optional separate datapoint for the target value (#387)
+- Shutter: new built-in presets for double and triple windows, patio doors and front doors
 - Shutter: sashes can be drawn as patio door or front door
 - Shutter: windows with three sashes, and sashes can be set to fixed glazing (#385)
 - Thermostat: new boost button that switches between a configurable on and off value (#384)

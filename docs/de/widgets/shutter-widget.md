@@ -16,7 +16,7 @@ Ein Fenster mit Rollladen oder Jalousie: Es zeigt, wie weit der Rollladen offen 
 2. Wähle **Position (Ist)**. Min und Max werden aus dem Objekt übernommen, wenn es sie definiert (Standard 0 – 100).
 3. Prüfe die Richtung: Standardmäßig bedeutet der **Maximalwert offen**. Meldet dein Gerät 100 % = zu, aktiviere **Position invertieren**.
 4. Optional Zielposition, Befehls-Datenpunkte und Fensterkontakte setzen.
-5. Gestalten oder ein mitgeliefertes [Preset](../design-presets.md) anwenden: **Window Card**, **Window Tile**, **Window Soft Light** oder **Venetian Blind**.
+5. Gestalten oder ein mitgeliefertes [Preset](../design-presets.md) anwenden: **Window Card**, **Window Tile**, **Window Soft Light**, **Venetian Blind**, **Double Window**, **Triple Window**, **Triple Window Fixed Center**, **Patio Door**, **Double Patio Door**, **Front Door** oder **Front Door with Side Panel**. Die Fenster- und Tür-Presets stellen auch Anzahl und Bauart der Flügel ein.
 
 ---
 

@@ -16,7 +16,7 @@ A window with a roller shutter or venetian blind: it shows how far the shutter i
 2. Select **Position (actual)**. Min and max are taken from the object if it defines them (default 0 – 100).
 3. Check the direction: by default the **maximum means open**. If your device reports 100 % = closed, tick **Invert position**.
 4. Optionally set the target position, the command datapoints and the window contacts.
-5. Style it, or apply a built-in [preset](../design-presets.md): **Window Card**, **Window Tile**, **Window Soft Light** or **Venetian Blind**.
+5. Style it, or apply a built-in [preset](../design-presets.md): **Window Card**, **Window Tile**, **Window Soft Light**, **Venetian Blind**, **Double Window**, **Triple Window**, **Triple Window Fixed Center**, **Patio Door**, **Double Patio Door**, **Front Door** or **Front Door with Side Panel**. The window and door presets also set the number and type of the sashes.
 
 ---
 
