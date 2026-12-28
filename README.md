@@ -334,6 +334,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Shutter: sashes can be drawn as patio door or front door
 - Shutter: windows with three sashes, and sashes can be set to fixed glazing (#385)
 - Thermostat: new boost button that switches between a configurable on and off value (#384)
 - Thermostat: own layout for the arc controls; reorder single elements in the center or place them freely (#382)

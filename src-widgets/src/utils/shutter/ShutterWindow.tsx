@@ -11,6 +11,8 @@ import type { Point } from './svgShapes';
 export type SashState = 'closed' | 'tilted' | 'open';
 /** `fixed` is glazing which cannot be opened: it has no handle */
 export type Hinge = 'left' | 'right' | 'fixed';
+/** A terrace door is glazed with a high bottom rail, a front door is a solid leaf with a small pane */
+export type SashKind = 'window' | 'terraceDoor' | 'frontDoor';
 
 export interface ShutterWindowStyle {
     shutterType: 'shutter' | 'venetian';
@@ -63,7 +65,7 @@ interface ShutterWindowProps {
     target: number | null;
     /** Opening of the venetian slats, 0 (closed) .. 1 (horizontal) */
     slatOpen: number;
-    sashes: { state: SashState; hinge: Hinge }[];
+    sashes: { state: SashState; hinge: Hinge; kind: SashKind }[];
     draggable: boolean;
     /** Measured size of the opening, the drawing is made in pixels so corners and lines are not distorted */
     size: { width: number; height: number };
@@ -212,7 +214,24 @@ function sashCorners(state: SashState, hinge: Hinge, x: number, width: number, h
     ];
 }
 
-function SashDrawing(props: {
+/** Point inside a sash, `u` from left to right and `v` from top to bottom (0..1), following its perspective */
+function pointIn(corners: Point[], u: number, v: number): Point {
+    const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+    const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    return mix(mix(topLeft, topRight, u), mix(bottomLeft, bottomRight, u), v);
+}
+
+function area(corners: Point[], left: number, top: number, right: number, bottom: number): Point[] {
+    return [
+        pointIn(corners, left, top),
+        pointIn(corners, right, top),
+        pointIn(corners, right, bottom),
+        pointIn(corners, left, bottom),
+    ];
+}
+
+/** Solid front door: leaf with a pane in the upper part, a panel below, lever handle and lock */
+function FrontDoorDrawing(props: {
     style: ShutterWindowStyle;
     state: SashState;
     hinge: Hinge;
@@ -222,13 +241,91 @@ function SashDrawing(props: {
 }): React.JSX.Element {
     const { style, state, hinge, x, width, height } = props;
     const stateColor = state === 'open' ? style.sashOpenColor : state === 'tilted' ? style.sashTiltedColor : '';
+    const outer = sashCorners(state, hinge, x, width, height);
+    const radius = Math.min(style.windowRadius, 10);
+    const pane = area(outer, 0.3, 0.1, 0.7, 0.4);
+    const leaf = `${polygon(outer, radius)} ${polygon(pane, 3)}`;
+    const t = Math.min(style.sashWidth, 4);
+
+    // the lever sits on the side opposite the hinge and points towards it
+    const inward = hinge === 'left' ? -1 : 1;
+    const base = pointIn(outer, hinge === 'left' ? 0.88 : 0.12, 0.53);
+    const thick = Math.max(3, Math.min(6, style.sashWidth));
+    const long = Math.max(8, Math.min(22, width * 0.2));
+    const lever = roundedRect(
+        inward < 0 ? base[0] + thick / 2 - long : base[0] - thick / 2,
+        base[1] - thick / 2,
+        long,
+        thick,
+        thick / 2,
+    );
+    const lock = roundedRect(base[0] - thick / 2, base[1] + thick * 1.5, thick, thick, thick / 2);
+
+    return (
+        <g>
+            <SvgFill
+                d={polygon(pane, 3)}
+                paint={style.glassColor}
+            />
+            <SvgFill
+                d={leaf}
+                paint={style.sashColor}
+            />
+            <SvgFill
+                d={polygon(area(outer, 0.2, 0.62, 0.8, 0.9), 3)}
+                paint="#000000"
+                opacity={0.16}
+            />
+            {stateColor && (
+                <>
+                    <SvgFill
+                        d={leaf}
+                        paint={stateColor}
+                        opacity={0.16}
+                    />
+                    <SvgFill
+                        d={`${polygon(outer, radius)} ${polygon(
+                            [
+                                [outer[0][0] + t, outer[0][1] + t],
+                                [outer[1][0] - t, outer[1][1] + t],
+                                [outer[2][0] - t, outer[2][1] - t],
+                                [outer[3][0] + t, outer[3][1] - t],
+                            ],
+                            Math.max(0, radius - t / 2),
+                        )}`}
+                        paint={stateColor}
+                    />
+                </>
+            )}
+            {style.showHandle && hinge !== 'fixed' && (
+                <SvgFill
+                    d={`${lever} ${lock}`}
+                    paint={stateColor || style.handleColor}
+                />
+            )}
+        </g>
+    );
+}
+
+function SashDrawing(props: {
+    style: ShutterWindowStyle;
+    kind: SashKind;
+    state: SashState;
+    hinge: Hinge;
+    x: number;
+    width: number;
+    height: number;
+}): React.JSX.Element {
+    const { style, kind, state, hinge, x, width, height } = props;
+    const stateColor = state === 'open' ? style.sashOpenColor : state === 'tilted' ? style.sashTiltedColor : '';
     const t = style.sashWidth;
     const outer = sashCorners(state, hinge, x, width, height);
+    const bottomRail = kind === 'terraceDoor' ? Math.max(t * 3, height * 0.1) : t;
     const inner: Point[] = [
         [outer[0][0] + t, outer[0][1] + t],
         [outer[1][0] - t, outer[1][1] + t],
-        [outer[2][0] - t, outer[2][1] - t],
-        [outer[3][0] + t, outer[3][1] - t],
+        [outer[2][0] - t, outer[2][1] - bottomRail],
+        [outer[3][0] + t, outer[3][1] - bottomRail],
     ];
     const radius = Math.min(style.windowRadius, 10);
 
@@ -393,10 +490,21 @@ export default function ShutterWindow(props: ShutterWindowProps): React.JSX.Elem
                                 style={{ position: 'absolute', left: 0, top: 0, display: 'block', overflow: 'visible' }}
                             >
                                 {sashes.map((sash, index) =>
-                                    hasPicture(sash.state) ? null : (
+                                    hasPicture(sash.state) ? null : sash.kind === 'frontDoor' ? (
+                                        <FrontDoorDrawing
+                                            key={index}
+                                            style={style}
+                                            state={sash.state}
+                                            hinge={sash.hinge}
+                                            x={index * cell}
+                                            width={cell}
+                                            height={height}
+                                        />
+                                    ) : (
                                         <SashDrawing
                                             key={index}
                                             style={style}
+                                            kind={sash.kind}
                                             state={sash.state}
                                             hinge={sash.hinge}
                                             x={index * cell}

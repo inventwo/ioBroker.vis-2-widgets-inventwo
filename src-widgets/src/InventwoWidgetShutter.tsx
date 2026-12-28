@@ -31,7 +31,7 @@ import {
     createShutterWindowGroup,
 } from './utils/shutter/shutterFields';
 import ShutterWindow from './utils/shutter/ShutterWindow';
-import type { Hinge, SashState, ShutterImages, ShutterWindowStyle } from './utils/shutter/ShutterWindow';
+import type { Hinge, SashKind, SashState, ShutterImages, ShutterWindowStyle } from './utils/shutter/ShutterWindow';
 
 type Command = 'up' | 'stop' | 'down';
 
@@ -58,6 +58,9 @@ interface ShutterRxData {
     // sashes
     sashCount: number | string;
     blockCloseWhenOpen: boolean;
+    sash1Kind: SashKind;
+    sash2Kind: SashKind;
+    sash3Kind: SashKind;
     sash1Hinge: 'auto' | Hinge;
     sash2Hinge: 'auto' | Hinge;
     sash3Hinge: 'auto' | Hinge;
@@ -520,7 +523,7 @@ export default class InventwoWidgetShutter extends InventwoGeneric<ShutterRxData
         return a === c || (a !== '' && c !== '' && Number(a) === Number(c));
     }
 
-    private getSashes(): { state: SashState; hinge: Hinge }[] {
+    private getSashes(): { state: SashState; hinge: Hinge; kind: SashKind }[] {
         const { rxData } = this.state;
         const count = Math.max(1, Math.min(3, Number(rxData.sashCount) || 1));
         return ([1, 2, 3] as const).slice(0, count).map(i => {
@@ -536,7 +539,7 @@ export default class InventwoWidgetShutter extends InventwoGeneric<ShutterRxData
                       : this.matchesValue(rxData[`sash${i}TiltOid`], rxData[`sash${i}TiltValue`])
                         ? 'tilted'
                         : 'closed';
-            return { state, hinge };
+            return { state, hinge, kind: rxData[`sash${i}Kind`] || 'window' };
         });
     }
 
@@ -889,14 +892,17 @@ export default class InventwoWidgetShutter extends InventwoGeneric<ShutterRxData
         }
         let contactColor: string | undefined;
         const window = this.getWindowStyle();
+        // the default texts speak of a door if only doors are in this state
+        const noun = (state: SashState): 'door' | 'sash' =>
+            sashes.every(s => s.state !== state || s.kind !== 'window') ? 'door' : 'sash';
         if (sashes.some(s => s.state === 'open')) {
             contactColor = window.sashOpenColor;
             rxData.showContactText &&
-                parts.push(rxData.textSashOpen || InventwoWidgetShutter.translate('shutter_state_sash_open'));
+                parts.push(rxData.textSashOpen || InventwoWidgetShutter.translate(`shutter_state_${noun('open')}_open`));
         } else if (sashes.some(s => s.state === 'tilted')) {
             contactColor = window.sashTiltedColor;
             rxData.showContactText &&
-                parts.push(rxData.textSashTilted || InventwoWidgetShutter.translate('shutter_state_sash_tilted'));
+                parts.push(rxData.textSashTilted || InventwoWidgetShutter.translate(`shutter_state_${noun('tilted')}_tilted`));
         }
 
         const side = rxData.showButtons && rxData.buttonsPosition === 'right';

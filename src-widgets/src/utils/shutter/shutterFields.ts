@@ -90,6 +90,18 @@ export function createShutterSashGroup(): any {
         return [
             { name: '', type: 'delimiter', ...(absent ? { hidden: absent } : {}) },
             {
+                name: `sash${i}Kind`,
+                type: 'select',
+                options: [
+                    { value: 'window', label: 'shutter_kind_window' },
+                    { value: 'terraceDoor', label: 'shutter_kind_terrace_door' },
+                    { value: 'frontDoor', label: 'shutter_kind_front_door' },
+                ],
+                default: 'window',
+                label: `shutter_kind_${i}`,
+                ...(absent ? { hidden: absent } : {}),
+            },
+            {
                 name: `sash${i}Hinge`,
                 type: 'select',
                 options: [

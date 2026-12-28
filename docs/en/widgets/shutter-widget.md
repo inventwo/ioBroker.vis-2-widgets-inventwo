@@ -57,8 +57,11 @@ A dashed line marks the target position until it is reached.
 |---|---|
 | **Number of sashes** | 1, 2 or 3 |
 | **Block closing while a sash is open** | Lock-out protection, e.g. for a balcony door: with an open sash the widget does not move the shutter further down. It has no effect on automations or wall switches. |
+| **Type** | Per sash: *Window*, *Patio door* (glazed, high bottom rail) or *Front door* (solid leaf with a small pane, lever handle and lock). For a door, make the widget narrower and taller. |
 | **Hinge** | Side the sash is hinged on. *Automatic*: two sashes open from the middle; with three sashes the two left ones are hinged on the left and the right one on the right. *Fixed*: fixed glazing without handle and contacts. |
 | **Sash open / Sash tilted** | Contact datapoint and the value that means open or tilted |
+
+With the shutter *behind* the window, a front door only shows it through its small pane. If the front door has a shutter in front of it, set it to *in front of the window* in the **Shutter** group.
 
 For a handle sensor with three states (e.g. `0` closed, `1` tilted, `2` open) choose the datapoint in both fields and enter `2` for open and `1` for tilted. Open wins over tilted.
 

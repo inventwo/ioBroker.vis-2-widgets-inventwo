@@ -57,8 +57,11 @@ Eine gestrichelte Linie markiert die Zielposition, bis sie erreicht ist.
 |---|---|
 | **Anzahl Flügel** | 1, 2 oder 3 |
 | **Zufahren sperren, solange ein Flügel offen ist** | Aussperrschutz, z. B. für die Balkontür: Bei offenem Flügel fährt das Widget den Rollladen nicht weiter herunter. Auf Automationen oder Wandschalter hat das keine Wirkung. |
+| **Bauart** | Je Flügel: *Fenster*, *Terrassentür* (verglast, hoher unterer Rahmen) oder *Haustür* (geschlossenes Türblatt mit kleiner Scheibe, Drücker und Schloss). Für eine Tür machst du das Widget schmaler und höher. |
 | **Anschlag** | Seite, an der der Flügel hängt. *Automatisch*: Zwei Flügel öffnen von der Mitte aus, bei drei Flügeln hängen die beiden linken links und der rechte rechts. *Fest*: Festverglasung ohne Griff und Kontakte. |
 | **Flügel geöffnet / gekippt** | Kontakt-Datenpunkt und der Wert, der geöffnet bzw. gekippt bedeutet |
+
+Liegt der Rollladen *hinter* dem Fenster, ist er bei einer Haustür nur durch die kleine Scheibe zu sehen. Hat die Haustür einen Rollladen davor, stelle ihn in der Gruppe **Rollladen** auf *vor dem Fenster*.
 
 Bei einem Griffsensor mit drei Zuständen (z. B. `0` zu, `1` gekippt, `2` offen) wählst du den Datenpunkt in beiden Feldern und trägst `2` für geöffnet und `1` für gekippt ein. Geöffnet hat Vorrang vor gekippt.
 
