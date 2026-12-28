@@ -171,13 +171,17 @@ Like in the [Radial Slider Widget](radial-slider-widget.md#color-zones): the arc
 
 ## Themes and Presets
 
-The widget supports [themes](../themes.md) and [design presets](../design-presets.md). Three built-in presets are included:
+The widget supports [themes](../themes.md) and [design presets](../design-presets.md). Seven built-in presets are included:
 
 | Preset | Control |
 |--------|---------|
 | **Thermostat Tile** | Arc, dark card as in the picture above |
 | **Thermostat Plus/Minus** | Arc with plus/minus buttons in the center |
 | **Thermostat Slider** | Horizontal slider |
+| **Thermostat Open Left** | Arc open to the left, plus and minus in the gap (custom layout) |
+| **Thermostat Buttons Bottom** | Plus/minus at the bottom in the gap of the arc (custom layout) |
+| **Thermostat Target/Actual** | Target large and actual smaller side by side (custom layout) |
+| **Thermostat Half Circle** | Half circle arc with plus/minus buttons |
 
 A preset contains only the look, never datapoints, texts, icons or values.
 

@@ -171,13 +171,17 @@ Wie im [Radial Slider Widget](radial-slider-widget.md): Der Bogen ändert seine 
 
 ## Themes und Presets
 
-Das Widget unterstützt [Themes](../themes.md) und [Design-Presets](../design-presets.md). Drei mitgelieferte Presets sind dabei:
+Das Widget unterstützt [Themes](../themes.md) und [Design-Presets](../design-presets.md). Sieben mitgelieferte Presets sind dabei:
 
 | Preset | Bedienung |
 |--------|-----------|
 | **Thermostat Tile** | Bogen, dunkle Karte wie im Bild oben |
 | **Thermostat Plus/Minus** | Bogen mit Plus-/Minus-Tasten in der Mitte |
 | **Thermostat Slider** | Horizontaler Schieberegler |
+| **Thermostat Open Left** | Links offener Bogen, Plus und Minus in der Öffnung (eigenes Layout) |
+| **Thermostat Buttons Bottom** | Plus/Minus unten in der Bogenöffnung (eigenes Layout) |
+| **Thermostat Target/Actual** | Soll groß und Ist kleiner nebeneinander (eigenes Layout) |
+| **Thermostat Half Circle** | Halbkreis-Bogen mit Plus-/Minus-Tasten |
 
 Ein Preset enthält nur das Aussehen, nie Datenpunkte, Texte, Icons oder Werte.
 

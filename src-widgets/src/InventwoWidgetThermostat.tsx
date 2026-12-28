@@ -196,13 +196,16 @@ interface ThermostatState extends VisRxWidgetState {
 
 /**
  * Design attributes of the Thermostat widget for design presets: control type, angles, frame, arc, thumb, texts,
- * buttons and the look of the small tiles. Never datapoints, min/max/step, texts, units, formats, icons, values or
+ * buttons, the own layout and the look of the small tiles. Never datapoints, min/max/step, texts, units, formats, icons, values or
  * which slots are used (the heating indicator keeps only its look).
  */
 export const THERMOSTAT_DESIGN_SPEC: DesignSpec = {
     version: 1,
     groups: {
         common: ['controlType', 'startAngle', 'endAngle'],
+        attr_group_thermostat_layout: ['layoutMode', 'layoutCount'],
+        // the indexed group of the layout elements
+        layoutCount: ['layoutType', 'layoutPlacement', 'layoutX', 'layoutY'],
         attr_group_color_zones: ['colorZoneMode', 'colorZoneTransition', 'colorZoneApplyToValue'],
         attr_group_thermostat_window: ['windowOpenColor', 'windowOpenBackground'],
         attr_group_thermostat_boost: ['boostActiveColor', 'boostActiveBackground'],
