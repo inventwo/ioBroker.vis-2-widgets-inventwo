@@ -231,7 +231,7 @@ A tab bar with one **view per tab**.
 - Bar at the **top, bottom, left or right**, aligned or filling the whole side
 - **Start tab** or remember the last one; optionally switched by a **datapoint**
 - Icon or image per tab, alignment of the content, colors and gradients, own colors per tab
-- Built-in presets, and own designs can be saved as presets
+- Built-in presets and own presets, coupling to [themes](docs/en/themes.md)
 
 📖 [Tabs documentation](docs/en/widgets/tabs-widget.md)
 

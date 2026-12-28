@@ -5,6 +5,7 @@ import InventwoGeneric from './InventwoGeneric';
 import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetState } from '@iobroker/types-vis-2';
 import { createDocsLinkField } from './utils/docLinkField';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
+import { createThemeFields } from './utils/themes/ThemeField';
 import type { DesignSpec } from './utils/designPresets/designFields';
 
 type BarPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -165,6 +166,11 @@ export default class InventwoWidgetTabs extends InventwoGeneric<TabsRxData, Tabs
                             tooltip: 'tabs_oid_tooltip',
                         },
                     ],
+                },
+                {
+                    name: 'attr_group_theme',
+                    label: 'attr_group_theme',
+                    fields: createThemeFields(getTabsWidgetInfo) as any,
                 },
                 {
                     name: 'attr_group_design_presets',

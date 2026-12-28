@@ -35,6 +35,23 @@ Eigene Designs lassen sich dort ebenfalls speichern, siehe [Presets](../design-p
 
 ---
 
+## Themes
+
+Unter **inventwo - Theme** koppelst du das Widget an ein [Theme](../themes.md). Das Theme füllt alle Felder, die leer sind, eigene Werte haben Vorrang. Beim Koppeln werden die betroffenen Felder geleert.
+
+| Feld | Kommt aus dem Theme |
+|------|---------------------|
+| Hintergrund der Leiste, Hintergrund der Reiter | Kacheln & Buttons |
+| Hintergrund des Inhalts, Hintergrund aktiv | Karte |
+| Textfarbe aktiv, Iconfarbe aktiv, Farbe des Strichs | Akzent |
+| Textfarbe | Sekundärer Text |
+| Iconfarbe | Icons / Inhalt |
+| Eckenradius | Eckenradius (klein) |
+
+Schrift und die übrige Textfarbe kommen wie bei allen Widgets ebenfalls aus dem Theme. Die eigenen Farben einzelner Reiter bleiben erhalten.
+
+---
+
 ## Widget hinzufügen
 
 1. Ziehe **Registerkarten** aus der Widget-Liste **inventwo design** auf deine Ansicht.

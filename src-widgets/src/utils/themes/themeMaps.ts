@@ -209,6 +209,15 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(shutter, 'accent', 'buttonActiveBackground', 'bottomRailColor');
     add(shutter, 'onAccentIcon', 'buttonActiveColor');
 
+    // the active tab has the color of the content area, so both belong together; own colors per tab stay untouched
+    const tabs: ThemeMapping = {};
+    add(tabs, 'surfaceVariant', 'barBackground', 'tabBackground');
+    add(tabs, 'surface', 'contentBackground', 'tabBackgroundActive');
+    add(tabs, 'accent', 'textColorActive', 'iconColorActive', 'indicatorColor');
+    add(tabs, 'textMuted', 'textColor');
+    add(tabs, 'icon', 'iconColor');
+    add(tabs, 'radiusSmall', 'tabRadius');
+
     const sw: ThemeMapping = {};
     add(sw, 'track', 'trackColor');
     add(sw, 'accent', 'trackColorTrue');
@@ -328,6 +337,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
         tplInventwoWidgetRadialSlider: radial,
         tplInventwoWidgetThermostat: thermostat,
         tplInventwoWidgetShutter: shutter,
+        tplInventwoWidgetTabs: tabs,
         tplInventwoWidgetSwitch: sw,
         tplInventwoWidgetCheckbox: checkbox,
         tplInventwoWidgetDropdown: dropdown,

@@ -35,6 +35,23 @@ You can save your own designs there as well, see [Presets](../design-presets.md)
 
 ---
 
+## Themes
+
+**inventwo - Theme** couples the widget to a [theme](../themes.md). The theme fills all empty fields, own values win. Coupling clears the affected fields.
+
+| Field | Taken from the theme |
+|-------|----------------------|
+| Background of the tab bar, background of the tabs | Tiles & buttons |
+| Background of the content, Background active | Card |
+| Text color active, icon color active, indicator color | Accent |
+| Text color | Secondary text |
+| Icon color | Icons / content |
+| Corner radius | Corner radius (small) |
+
+Font and the remaining text color come from the theme as for every widget. Own colors of single tabs are kept.
+
+---
+
 ## Adding the widget
 
 1. Drag **Tabs** from the **inventwo design** widget list onto your view.
