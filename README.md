@@ -194,7 +194,7 @@ A complete heating tile in one widget - **every element is optional** and only s
 
 ## Shutter
 
-<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_shutter.png" alt="Shutter with windows, patio door and front door" width="720">
+<img src="https://github.com/inventwo/ioBroker.vis-2-widgets-inventwo/raw/main/img/readme_shutter.png" alt="Shutter with windows, patio door and front door" width="480">
 
 A window or door with **roller shutter** or **venetian blind** - **every element is optional**.
 
