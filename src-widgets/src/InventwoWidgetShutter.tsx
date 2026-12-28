@@ -898,11 +898,15 @@ export default class InventwoWidgetShutter extends InventwoGeneric<ShutterRxData
         if (sashes.some(s => s.state === 'open')) {
             contactColor = window.sashOpenColor;
             rxData.showContactText &&
-                parts.push(rxData.textSashOpen || InventwoWidgetShutter.translate(`shutter_state_${noun('open')}_open`));
+                parts.push(
+                    rxData.textSashOpen || InventwoWidgetShutter.translate(`shutter_state_${noun('open')}_open`),
+                );
         } else if (sashes.some(s => s.state === 'tilted')) {
             contactColor = window.sashTiltedColor;
             rxData.showContactText &&
-                parts.push(rxData.textSashTilted || InventwoWidgetShutter.translate(`shutter_state_${noun('tilted')}_tilted`));
+                parts.push(
+                    rxData.textSashTilted || InventwoWidgetShutter.translate(`shutter_state_${noun('tilted')}_tilted`),
+                );
         }
 
         const side = rxData.showButtons && rxData.buttonsPosition === 'right';
