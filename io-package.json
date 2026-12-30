@@ -160,6 +160,7 @@
           "InventwoWidgetRadialSlider",
           "InventwoWidgetThermostat",
           "InventwoWidgetShutter",
+          "InventwoWidgetAwning",
           "InventwoWidgetChart",
           "InventwoWidgetSwitch",
           "InventwoWidgetCheckbox",

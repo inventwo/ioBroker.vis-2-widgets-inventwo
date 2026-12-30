@@ -57,6 +57,13 @@ The inventwo widget set adds highly customizable tiles, controls, and display el
 
 ---
 
+### Awning
+**An awning seen from above**, can be turned for floor plans, with position, retract/stop/extend, position buttons and lock indicator.
+
+→ [Awning Widget](widgets/awning-widget.md)
+
+---
+
 ### Chart
 **History charts of one or more datapoints.** Lines, areas with fading gradient or bars, legend as list or table, themes included.
 
@@ -196,6 +203,7 @@ The adapter settings contain an assistant that converts the old widgets of the v
 - **Controlling a dimmer or temperature?** → [Slider Widget](widgets/slider-widget.md) or [Radial Slider Widget](widgets/radial-slider-widget.md)
 - **Building a heating tile?** → [Thermostat Widget](widgets/thermostat-widget.md)
 - **Shutters, blinds and window contacts?** → [Shutter Widget](widgets/shutter-widget.md)
+- **An awning?** → [Awning Widget](widgets/awning-widget.md)
 - **Temperatures or consumption over time?** → [Chart Widget](widgets/chart-widget.md)
 - **Several views in one place?** → [Tabs Widget](widgets/tabs-widget.md)
 - **Simple on/off controls?** → [Switch Widget](widgets/switch-widget.md) or [Checkbox Widget](widgets/checkbox-widget.md)

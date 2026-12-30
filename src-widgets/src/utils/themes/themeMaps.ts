@@ -209,6 +209,32 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
     add(shutter, 'accent', 'buttonActiveBackground', 'bottomRailColor');
     add(shutter, 'onAccentIcon', 'buttonActiveColor');
 
+    const awning: ThemeMapping = {};
+    add(awning, 'surface', 'frameBackground');
+    add(awning, 'border', 'borderColor', 'buttonBorderColor');
+    add(awning, 'borderWidth', 'borderSizeTop', 'borderSizeBottom', 'borderSizeLeft', 'borderSizeRight');
+    add(awning, 'borderStyle', 'borderStyle');
+    add(
+        awning,
+        'radius',
+        'borderRadiusTopLeft',
+        'borderRadiusTopRight',
+        'borderRadiusBottomRight',
+        'borderRadiusBottomLeft',
+    );
+    add(awning, 'radiusSmall', 'buttonRadius');
+    add(awning, 'shadow', 'outerShadowColor', 'awningShadowColor');
+    add(awning, 'shadowX', 'outerShadowX');
+    add(awning, 'shadowY', 'outerShadowY');
+    add(awning, 'shadowBlur', 'outerShadowBlur');
+    add(awning, 'shadowSize', 'outerShadowSize');
+    add(awning, 'textMuted', 'cassetteColor', 'statusColor');
+    add(awning, 'thumb', 'barColor');
+    add(awning, 'surfaceVariant', 'stripeColor', 'buttonBackground');
+    add(awning, 'text', 'titleColor', 'buttonColor', 'targetColor');
+    add(awning, 'accent', 'buttonActiveBackground', 'fabricColor');
+    add(awning, 'onAccentIcon', 'buttonActiveColor');
+
     const chart: ThemeMapping = {};
     add(chart, 'surface', 'frameBackground');
     add(chart, 'border', 'borderColor', 'gridColor');
@@ -360,6 +386,7 @@ const STATIC_MAPPINGS: Record<string, ThemeMapping> = (() => {
         tplInventwoWidgetRadialSlider: radial,
         tplInventwoWidgetThermostat: thermostat,
         tplInventwoWidgetShutter: shutter,
+        tplInventwoWidgetAwning: awning,
         tplInventwoWidgetChart: chart,
         tplInventwoWidgetTabs: tabs,
         tplInventwoWidgetSwitch: sw,

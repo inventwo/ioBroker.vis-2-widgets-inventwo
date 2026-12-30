@@ -102,6 +102,7 @@ Presets store the **form** of a widget - layout, sizes, spacing, shape, angles, 
 | [**Radial Slider**](#radial-slider) | Circular slider and gauge with scale, needle, second value and color zones |
 | [**Thermostat**](#thermostat) | Complete heating tile: target and actual temperature, auto/manual, window contact, presets, humidity |
 | [**Shutter**](#shutter) | Window with shutter or venetian blind: one or two sashes, open/tilted, position, up/stop/down |
+| [**Awning**](docs/en/widgets/awning-widget.md) | Awning seen from above, can be turned for floor plans: position, retract/stop/extend, lock indicator |
 | [**Chart**](docs/en/widgets/chart-widget.md) | History charts: several datapoints as lines, areas or bars, legend as list or table |
 | [**Switch**](#switch) | Toggle switch with custom values and labels |
 | [**Checkbox**](#checkbox) | Checkbox with custom values and labels |
@@ -349,6 +350,7 @@ It shows a preview first, can write the result into a new project or back up the
 -->
 ### **WORK IN PROGRESS**
 - Chart: state timeline with own texts and colors per value, solid area fill, faster loading of long ranges, further design presets (#386)
+- New widget **Awning**: awning seen from above which can be turned in any direction, plain or striped fabric, position, retract/stop/extend and position buttons, lock datapoint with indicator, themes and design presets (#390)
 - Universal: rotated text, icons and images are no longer cut off (#392)
 - Event calendar: events no longer stay missing until a reload, mainly with large JSON in views opened in dialogs or tabs (#391)
 

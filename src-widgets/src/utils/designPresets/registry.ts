@@ -5,6 +5,7 @@ import InventwoWidgetSlider, { SLIDER_DESIGN_SPEC } from '../../InventwoWidgetSl
 import InventwoWidgetRadialSlider, { RADIAL_SLIDER_DESIGN_SPEC } from '../../InventwoWidgetRadialSlider';
 import InventwoWidgetThermostat, { THERMOSTAT_DESIGN_SPEC } from '../../InventwoWidgetThermostat';
 import InventwoWidgetShutter, { SHUTTER_DESIGN_SPEC } from '../../InventwoWidgetShutter';
+import InventwoWidgetAwning, { AWNING_DESIGN_SPEC } from '../../InventwoWidgetAwning';
 import InventwoWidgetChart, { CHART_DESIGN_SPEC } from '../../InventwoWidgetChart';
 import InventwoWidgetSwitch, { SWITCH_DESIGN_SPEC } from '../../InventwoWidgetSwitch';
 import InventwoWidgetCheckbox, { CHECKBOX_DESIGN_SPEC } from '../../InventwoWidgetCheckbox';
@@ -52,6 +53,11 @@ export const PRESET_WIDGET_TYPES: PresetWidgetType[] = [
         id: 'tplInventwoWidgetShutter',
         getWidgetInfo: () => InventwoWidgetShutter.getWidgetInfo(),
         spec: SHUTTER_DESIGN_SPEC,
+    },
+    {
+        id: 'tplInventwoWidgetAwning',
+        getWidgetInfo: () => InventwoWidgetAwning.getWidgetInfo(),
+        spec: AWNING_DESIGN_SPEC,
     },
     {
         id: 'tplInventwoWidgetChart',
