@@ -19,6 +19,7 @@ import iro from '@jaames/iro';
 
 import './assets/inventwo.css';
 import InventwoGeneric from './InventwoGeneric';
+import RotatedBox from './utils/RotatedBox';
 import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
 import { createDocsLinkField } from './utils/docLinkField';
 import DigitalClock from './utils/DigitalClock';
@@ -5057,20 +5058,21 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
             default:
                 c = '';
         }
-        return (
+        const rotation = Number(valueData.styles.contentRotation) || 0;
+        // contents which fill the available space rotate inside of it
+        const fillsSpace =
+            this.state.rxData.contentType === 'viewInWidget' ||
+            this.isClockContent() ||
+            (this.state.rxData.contentType === 'image' && !!valueData.styles.imageObjectFit);
+        const content = (
             <div
                 className={
                     this.state.rxData.contentType === 'colorPicker' ? 'vis-inventwo-widget-color-picker-wrapper' : ''
                 }
                 style={{
                     height: '100%',
-                    width:
-                        this.state.rxData.contentType === 'viewInWidget' ||
-                        this.isClockContent() ||
-                        (this.state.rxData.contentType === 'image' && valueData.styles.imageObjectFit)
-                            ? '100%'
-                            : '',
-                    transform: `rotateZ(${valueData.styles.contentRotation}deg)`,
+                    width: fillsSpace ? '100%' : '',
+                    transform: `rotateZ(${rotation}deg)`,
                     animation:
                         valueData.contentBlinkInterval > 0
                             ? `blink ${valueData.contentBlinkInterval / 1000}s infinite`
@@ -5083,6 +5085,7 @@ export default class InventwoWidgetUniversal extends InventwoGeneric<UniversalCo
                 {c}
             </div>
         );
+        return fillsSpace || rotation % 180 === 0 ? content : <RotatedBox angle={rotation}>{content}</RotatedBox>;
     }
 
     // ── Shape helpers ──────────────────────────────────────────────────────────
