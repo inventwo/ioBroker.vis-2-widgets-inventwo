@@ -348,7 +348,7 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.7.0 (2026-12-30)
 - Chart: state timeline with own texts and colors per value, solid area fill, faster loading of long ranges, further design presets (#386)
 - New widget **Awning**: awning seen from above which can be turned in any direction, plain or striped fabric, position, retract/stop/extend and position buttons, lock datapoint with indicator, themes and design presets (#390)
 - Universal: rotated text, icons and images are no longer cut off (#392)
@@ -384,17 +384,6 @@ It shows a preview first, can write the result into a new project or back up the
 - Universal widget: click animations (press, ripple, glow, bounce, shake) with duration, strength and color; also selectable in themes
 - Fixed: Effects widget with "Full screen (foreground)" stayed behind the widgets when the runtime was switched on in the editor
 - Fixed: Universal widget: a state compared by view never became active when the number of states was saved as text, and a single state ignored the view chosen with "compare by view" (#370)
-
-### 3.4.0 (2026-12-09)
-- Fixed: Universal widget "view in dialog": releasing the press that opened the dialog could trigger a button lying under the finger/cursor inside the dialog
-- Fixed: the selection frame of the Dropdown and Marquee widgets could stay behind in the editor
-- New widget **Effects**: snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, embers, hearts, warp, scanlines and the backgrounds aurora, flowing gradient, sunset, waves, synthwave grid, fog and lava lamp inside a tile, in front of the screen or behind the view, with own colors, shapes, emojis, size and movement
-- Effects: save own effects under a name, rename and delete them, and use them in every effects widget and as effect of a theme
-- Theme manager: new tab **Effects** with an editor for own effects, up to three layers (e.g. for animated backgrounds), live preview on a theme, import and export; theme exports include the own effects they use
-- Themes: existing themes get the datapoints of values added by an update when the theme manager is opened
-- Themes: new values for a foreground and a background effect (datapoints), shown automatically at runtime for the active theme
-- Themes: new built-in theme **Frost** with falling snow
-- Universal widget: new group **Animated border** with a rotating gradient, a running spark, marching ants, a pulse or a color shift, optionally only while the tile is active or hovered; works for rectangles and every shape
 
 ## Older changes
 Can be found in [CHANGELOG_OLD.md](CHANGELOG_OLD.md)

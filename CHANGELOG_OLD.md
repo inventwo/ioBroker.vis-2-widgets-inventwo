@@ -1,4 +1,15 @@
 # Older changes
+## 3.4.0 (2026-12-09)
+- Fixed: Universal widget "view in dialog": releasing the press that opened the dialog could trigger a button lying under the finger/cursor inside the dialog
+- Fixed: the selection frame of the Dropdown and Marquee widgets could stay behind in the editor
+- New widget **Effects**: snow, rain, autumn leaves, confetti, bubbles, fireflies, stars, matrix, embers, hearts, warp, scanlines and the backgrounds aurora, flowing gradient, sunset, waves, synthwave grid, fog and lava lamp inside a tile, in front of the screen or behind the view, with own colors, shapes, emojis, size and movement
+- Effects: save own effects under a name, rename and delete them, and use them in every effects widget and as effect of a theme
+- Theme manager: new tab **Effects** with an editor for own effects, up to three layers (e.g. for animated backgrounds), live preview on a theme, import and export; theme exports include the own effects they use
+- Themes: existing themes get the datapoints of values added by an update when the theme manager is opened
+- Themes: new values for a foreground and a background effect (datapoints), shown automatically at runtime for the active theme
+- Themes: new built-in theme **Frost** with falling snow
+- Universal widget: new group **Animated border** with a rotating gradient, a running spark, marching ants, a pulse or a color shift, optionally only while the tile is active or hovered; works for rectangles and every shape
+
 ## 3.3.0 (2026-12-08)
 - Instance settings: fixed the missing texts on the vis-1 migration page (translation keys were shown instead, since 3.0.0)
 - Universal: new content type "Digital clock" as text or flip clock, with time zone, 12/24 hours, seconds, date line and automatic scaling to the tile
