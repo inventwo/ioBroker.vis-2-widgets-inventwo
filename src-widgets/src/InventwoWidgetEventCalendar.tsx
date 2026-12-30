@@ -20,7 +20,7 @@ import fcUkLocale from '@fullcalendar/core/locales/uk';
 import fcZhCnLocale from '@fullcalendar/core/locales/zh-cn';
 
 import InventwoGeneric from './InventwoGeneric';
-import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
+import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps } from '@iobroker/types-vis-2';
 import { createDocsLinkField } from './utils/docLinkField';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
 import { createThemeFields } from './utils/themes/ThemeField';
@@ -293,10 +293,6 @@ interface EventCalendarRxData {
     fcBorderColor: string;
 }
 
-interface EventCalendarState extends VisRxWidgetState {
-    events: EventInput[];
-}
-
 /**
  * Design attributes of the Event Calendar widget for design presets: colors, font sizes, corners and borders of header,
  * weekdays, days, today, events and grid. Never datapoints, the view, navigation, week settings, event limits, color
@@ -317,31 +313,22 @@ export const EVENT_CALENDAR_DESIGN_SPEC: DesignSpec = {
 /** Stable reference for the design preset field, which needs the widget info it is part of */
 const getEventCalendarWidgetInfo = (): RxWidgetInfo => InventwoWidgetEventCalendar.getWidgetInfo();
 
-export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCalendarRxData, EventCalendarState> {
+export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCalendarRxData> {
     private fullCalendarRef = React.createRef<FullCalendar>();
     private fullCalendarResizeObserver: ResizeObserver | null = null;
     private dayChangeTimer: ReturnType<typeof setInterval> | null = null;
     private today = new Date().toDateString();
     private customViews = getCustomViews(DEFAULT_LIST_DAYS);
 
-    constructor(props: VisRxWidgetProps) {
-        super(props);
-        this.state = {
-            ...this.state,
-            events: [],
-        };
-    }
+    /** The events last built and the inputs they were built from, see getEvents() */
+    private eventCache: { inputs: unknown[]; events: EventInput[] } | null = null;
 
     componentDidMount(): void {
         super.componentDidMount();
-        this.setState({ events: this.buildEvents() });
         this.dayChangeTimer = setInterval(this.checkDayChange, 60000);
     }
 
-    componentDidUpdate(
-        prevProps: VisRxWidgetProps,
-        prevState: EventCalendarState & { rxData: EventCalendarRxData },
-    ): void {
+    componentDidUpdate(prevProps: VisRxWidgetProps, prevState: typeof this.state): void {
         super.componentDidUpdate?.(prevProps, prevState);
 
         const api = this.fullCalendarRef.current?.getApi();
@@ -964,17 +951,6 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
         return InventwoWidgetEventCalendar.getWidgetInfo();
     }
 
-    onStateUpdated(id: string | null, state: ioBroker.State): void {
-        if (!id || !state) {
-            return;
-        }
-        const rxData = this.state.rxData;
-        const isRelevant = id === rxData.eventsOid || this.getCalendarSources().some(source => source.oid === id);
-        if (isRelevant) {
-            this.setState({ events: this.buildEvents() });
-        }
-    }
-
     getCalendarSources(): CalendarSource[] {
         const rxData = this.state.rxData;
         const count = rxData.countCalendarSources ?? 0;
@@ -1002,6 +978,25 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
             }, []);
         }
         return toFullCalendarEvents(parseCalendarEvents(this.getValue(this.state.rxData.eventsOid)));
+    }
+
+    /**
+     * The events are derived from the current values while rendering. A copy in the state, filled in onStateUpdated,
+     * stays empty if that runs before React has applied the new values (large JSON, views in dialogs and tabs).
+     * The same array is returned as long as nothing changed, so FullCalendar doesn't reset its events on every render.
+     */
+    getEvents(): EventInput[] {
+        const sources = this.getCalendarSources();
+        const rules = this.getEventColorRules();
+        const oids = sources.length ? sources.map(source => source.oid) : [this.state.rxData.eventsOid];
+        const inputs = [JSON.stringify([sources, rules]), ...oids.map(oid => this.getValue(oid))];
+        const cache = this.eventCache;
+        if (cache?.inputs.length === inputs.length && cache.inputs.every((input, i) => Object.is(input, inputs[i]))) {
+            return cache.events;
+        }
+        const events = applyEventColorRules(this.buildEvents(), rules);
+        this.eventCache = { inputs, events };
+        return events;
     }
 
     getEventColorRules(): EventColorRule[] {
@@ -1186,7 +1181,7 @@ export default class InventwoWidgetEventCalendar extends InventwoGeneric<EventCa
                         weekNumbers={rxData.fcShowWeekNumbers ?? false}
                         weekNumberCalculation={rxData.fcWeekNumberType === 'simple' ? 'local' : 'ISO'}
                         dayMaxEvents={rxData.fcMaxEventsPerDay > 0 ? rxData.fcMaxEventsPerDay : false}
-                        events={applyEventColorRules(this.state.events, this.getEventColorRules())}
+                        events={this.getEvents()}
                         eventDidMount={info => {
                             const sourceColor = info.event.extendedProps.sourceColor as string | undefined;
                             if (!sourceColor || this.getCalendarSources().length === 0) {

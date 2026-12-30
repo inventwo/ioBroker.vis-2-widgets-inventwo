@@ -347,6 +347,9 @@ It shows a preview first, can write the result into a new project or back up the
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Event calendar: events no longer stay missing until a reload, mainly with large JSON in views opened in dialogs or tabs (#391)
+
 ### 3.6.0 (2026-12-28)
 - New widget **Chart**: history of several datapoints as lines, areas with fading gradient or bars, legend as list or table, time range buttons, paging, zoom, fullscreen, thresholds, min/max markers, a large value, consumption bars from meter readings, themes and design presets (#386)
 - Slider: optional separate datapoint for the target value (#387)
