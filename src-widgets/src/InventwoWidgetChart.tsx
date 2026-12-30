@@ -11,6 +11,8 @@ import {
     bucketBorders,
     bucketUnit,
     consumption,
+    intervalWidth,
+    loadCached,
     loadMeta,
     loadPoints,
     statistics,
@@ -37,6 +39,16 @@ import {
     MAX_SERIES,
     RANGE_BUTTONS,
 } from './utils/chart/chartFields';
+import {
+    buildStateOption,
+    loadStates,
+    segments,
+    valueKey,
+    valueTexts,
+    type ValueTextRow,
+    type StateLane,
+    type StatePoint,
+} from './utils/chart/chartStates';
 import { buildOption, type ChartLimit, type ChartSeries, type ChartStyle } from './utils/chart/chartOption';
 import type { Chart } from './utils/chart/echarts';
 import { createDesignPresetField } from './utils/designPresets/DesignPresetField';
@@ -47,6 +59,7 @@ import { themeStore } from './utils/themes/themeStore';
 
 interface ChartRxData {
     title: string;
+    chartKind: 'curves' | 'states';
     designTheme: string;
     range: string;
     rangeHours: number;
@@ -93,13 +106,17 @@ interface ChartRxData {
     [key: `seriesWidth${number}`]: number | undefined;
     [key: `seriesFill${number}`]: boolean | undefined;
     [key: `seriesFillOpacity${number}`]: number | undefined;
+    [key: `seriesFillStyle${number}`]: string | undefined;
     [key: `seriesAxis${number}`]: 'auto' | 'left' | 'right' | undefined;
     [key: `seriesUnit${number}`]: string | undefined;
+    [key: `seriesTexts${number}`]: ValueTextRow[] | undefined;
 }
 
 interface LoadedSeries {
     meta: SeriesMeta;
     points: Point[];
+    /** Recorded values of the state timeline, which can also be texts */
+    states?: StatePoint[];
 }
 
 interface ChartState extends VisRxWidgetState {
@@ -301,6 +318,7 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
     private getQueryKey(): string {
         const { rxData } = this.state;
         return JSON.stringify([
+            rxData.chartKind,
             this.getRange(),
             this.state.offset,
             rxData.rangeHours,
@@ -356,17 +374,26 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
                     status = 'no_history';
                     return { meta, points: [] };
                 }
+                if (rxData.chartKind === 'states') {
+                    try {
+                        return { meta, points: [], states: await loadStates(socket, oid, instance, start, end) };
+                    } catch (error) {
+                        console.warn(`[inventwo chart] Cannot read the history of ${oid}`, error);
+                        status = 'error';
+                        return { meta, points: [] };
+                    }
+                }
                 if (this.isConsumption(i)) {
                     try {
-                        const step = unit === 'hour' ? 300_000 : 3_600_000;
-                        const readings = await loadPoints(socket, oid, {
+                        // hours, so a year stays fast; a longer interval would not fit the local days
+                        const readings = await loadCached(socket, oid, {
                             instance,
                             // the reading before the first interval is its starting point
                             start: borders[0] - 24 * 3_600_000,
                             end: borders[borders.length - 1],
                             aggregate: 'max',
                             count: 0,
-                            step,
+                            step: 3_600_000,
                         });
                         return { meta, points: consumption(readings, borders) };
                     } catch (error) {
@@ -378,14 +405,22 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
                 const bar = rxData[`seriesType${i}`] === 'bar';
                 const aggregate = rxData.aggregate || 'minmax';
                 try {
-                    const points = await loadPoints(socket, oid, {
+                    const query = {
                         instance,
                         start,
                         end,
                         // minimum and maximum per bar would be drawn as two bars
                         aggregate: bar && aggregate === 'minmax' ? 'average' : aggregate,
                         count: bar ? Math.min(48, num(rxData.points, 400)) : num(rxData.points, 400),
-                    });
+                    };
+                    // long ranges take long to read, so their intervals are kept
+                    const points =
+                        !bar && aggregate !== 'none' && end - start >= 2 * 86_400_000
+                            ? await loadCached(socket, oid, {
+                                  ...query,
+                                  step: intervalWidth(end - start, query.count),
+                              })
+                            : await loadPoints(socket, oid, query);
                     return { meta, points };
                 } catch (error) {
                     console.warn(`[inventwo chart] Cannot read the history of ${oid}`, error);
@@ -425,8 +460,22 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
             if (!series || !oid || this.getSeriesType(n + 1) === 'bar') {
                 return series;
             }
-            const value = toNumber(values[`${oid}.val`]);
             const ts = Number(values[`${oid}.ts`]) || now;
+            if (this.state.rxData.chartKind === 'states') {
+                const state = valueKey(values[`${oid}.val`]);
+                const previousState = series.states?.[series.states.length - 1];
+                if (
+                    state === null ||
+                    !series.states ||
+                    state === previousState?.[1] ||
+                    ts <= (previousState?.[0] ?? 0)
+                ) {
+                    return series;
+                }
+                changed = true;
+                return { ...series, states: [...series.states, [ts, state] as StatePoint] };
+            }
+            const value = toNumber(values[`${oid}.val`]);
             const last = series.points[series.points.length - 1];
             const previous = toNumber(prevState.values?.[`${oid}.val`]);
             // a past period like yesterday gets no new values
@@ -492,6 +541,7 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
                 historyInstance: '',
             },
             points,
+            states: points.map(([ts], i) => [ts, Math.sin(i / 7 + index * 2) > 0 ? '1' : '0'] as StatePoint),
         };
     }
 
@@ -531,11 +581,13 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
                 css: own || color.solid,
                 name: rxData[`seriesName${i}`] || data.meta.name,
                 unit,
+                texts: valueTexts(rxData[`seriesTexts${i}`], data.meta.states),
                 color,
                 type: this.getSeriesType(i),
                 width: num(rxData[`seriesWidth${i}`], 2),
                 fill: this.isTrue(rxData[`seriesFill${i}`] ?? true),
                 fillOpacity: Math.max(0, Math.min(100, num(rxData[`seriesFillOpacity${i}`], 35))) / 100,
+                fillSolid: rxData[`seriesFillStyle${i}`] === 'solid',
                 axis: axis === 'left' || axis === 'right' ? axis : units.indexOf(unit) === 0 ? 'left' : 'right',
                 points: data.points,
                 minMax: this.isTrue(rxData[`seriesMinMax${i}`]),
@@ -642,6 +694,10 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
             fromZero: this.isTrue(rxData.yFromZero),
             minStep: 10 ** -this.getDecimals(),
         };
+        if (rxData.chartKind === 'states') {
+            this.drawStates(element, series, style, scale);
+            return;
+        }
         const limits = this.getLimits(element);
         // setting the option again would close an open tooltip, so only changes are applied
         const key = JSON.stringify([
@@ -660,6 +716,64 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
         this.chart.setOption(buildOption(series, style, scale, format, limits), {
             replaceMerge: ['series', 'yAxis', 'visualMap'],
         });
+    }
+
+    /** Stretches of equal values of one series with their texts and colors */
+    private getLane(series: ChartSeries & { index: number }, context: Element): StateLane {
+        const example = this.props.editMode && !this.indices().some(i => this.getOid(i));
+        const data = example ? this.getExample(series.index) : this.state.loaded[series.index - 1];
+        const { start, end } = this.getTimeRange();
+        const known: string[] = [];
+        return {
+            name: series.name,
+            segments: segments(data?.states ?? [], start, Math.min(end, Date.now())).map(segment => {
+                const own = series.texts[segment.value];
+                if (!known.includes(segment.value)) {
+                    known.push(segment.value);
+                }
+                // on and off in the color of the series, other states in further colors
+                const fallback =
+                    segment.value === '1'
+                        ? series.color.solid
+                        : segment.value === '0'
+                          ? withAlpha(series.color.solid, 0.25)
+                          : (parseColor(
+                                defaultSeriesColor(known.indexOf(segment.value) + 1, series.color.solid, context),
+                                context,
+                            )?.solid ?? series.color.solid);
+                return {
+                    ...segment,
+                    text: own?.text ?? segment.value,
+                    color: parseColor(own?.color, context)?.solid ?? fallback,
+                };
+            }),
+        };
+    }
+
+    private drawStates(
+        context: Element,
+        series: (ChartSeries & { index: number })[],
+        style: ChartStyle,
+        range: { start: number; end: number },
+    ): void {
+        const lanes = series.map(s => this.getLane(s, context));
+        const key = JSON.stringify(['states', this.state.dataVersion, style, range.start, range.end, lanes]);
+        if (key === this.optionKey) {
+            return;
+        }
+        this.optionKey = key;
+        this.chart!.setOption(
+            buildStateOption(lanes, style, range, { time: this.formatTime, duration: this.t('chart_duration') }),
+            { replaceMerge: ['series', 'xAxis', 'yAxis', 'visualMap'] },
+        );
+    }
+
+    /** Current state of a series of the timeline */
+    private currentState(series: ChartSeries & { index: number }): string {
+        const oid = this.getOid(series.index);
+        const points = this.state.loaded[series.index - 1]?.states;
+        const value = valueKey(oid ? this.getValue(oid) : null) ?? points?.[points.length - 1]?.[1] ?? null;
+        return value === null ? '–' : (series.texts[value]?.text ?? value);
     }
 
     // ---------------------------------------------------------------- render
@@ -776,7 +890,11 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
         const oid = this.getOid(index);
         const live = oid && !this.isConsumption(index) && !this.state.offset ? toNumber(this.getValue(oid)) : null;
         const from = start || this.getTimeRange().start;
-        const value = statistics(series.points, from, live)[rxData.bigValueMode || 'current'];
+        const mode = rxData.bigValueMode || 'current';
+        const value = statistics(series.points, from, live)[mode];
+        // an average or a sum of texts would be meaningless
+        const own =
+            value === null || mode === 'avg' || mode === 'sum' ? undefined : series.texts[valueKey(value) ?? '']?.text;
         return (
             <Box
                 sx={{
@@ -788,8 +906,16 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
                     color: rxData.bigValueColor || series.color.solid,
                 }}
             >
-                {this.formatNumber(value)}
-                {value !== null && series.unit && <span style={{ fontSize: '0.6em' }}> {series.unit}</span>}
+                {rxData.chartKind === 'states' ? (
+                    this.currentState(series)
+                ) : own !== undefined ? (
+                    own
+                ) : (
+                    <>
+                        {this.formatNumber(value)}
+                        {value !== null && series.unit && <span style={{ fontSize: '0.6em' }}> {series.unit}</span>}
+                    </>
+                )}
             </Box>
         );
     }
@@ -800,15 +926,19 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
             return null;
         }
         const { start } = this.getTimeRange();
+        const { rxData } = this.state;
         const entries: LegendEntry[] = this.buildSeries(context).map(series => {
             const oid = this.getOid(series.index);
             return {
                 index: series.index,
                 name: series.name,
                 unit: series.unit,
-                color: series.css,
+                // the marker of a state row has the color of its "on" state
+                color: (rxData.chartKind === 'states' && series.texts['1']?.color) || series.css,
                 hidden: this.state.hidden.includes(series.index),
                 stats: statistics(series.points, start, oid ? toNumber(this.getValue(oid)) : null),
+                texts: series.texts,
+                state: rxData.chartKind === 'states' ? this.currentState(series) : undefined,
             };
         });
         const columns = (
@@ -825,7 +955,7 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
         return (
             <ChartLegend
                 entries={entries}
-                mode={legend.legendMode === 'table' ? 'table' : 'list'}
+                mode={legend.legendMode === 'table' && rxData.chartKind !== 'states' ? 'table' : 'list'}
                 vertical={legend.legendPosition === 'right'}
                 showValue={this.isTrue(legend.legendValue ?? true)}
                 columns={columns}
@@ -856,7 +986,7 @@ export default class InventwoWidgetChart extends InventwoGeneric<ChartRxData, Ch
         // the legend needs the element of the chart to resolve CSS variables of the colors
         const legendElement = this.renderLegend(this.plotElement);
         const bigValue = this.renderBigValue(this.plotElement);
-        const hasData = this.state.loaded.some(series => series?.points.length);
+        const hasData = this.state.loaded.some(series => series?.points.length || series?.states?.length);
         const noDatapoint = !this.indices().some(i => this.getOid(i));
         const message = noDatapoint
             ? this.props.editMode

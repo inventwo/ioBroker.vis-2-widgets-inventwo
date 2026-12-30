@@ -37,7 +37,7 @@ Every series has its own settings:
 | **Color** | Empty: the first series uses the accent color of the theme, further series get colors derived from it. Gradients (`linear-gradient(...)`) work too |
 | **Type** | Line, smooth line, step or bar. On/off datapoints are always drawn as steps |
 | **Line width** | Thickness of the line |
-| **Gradient** | Area below the line, or bars, that fade out downwards; with adjustable strength |
+| **Fill area** | Area below the line, or bars. **Fill style**: *Gradient* (fades out downwards) or *Solid* (the same everywhere); adjustable opacity |
 | **Y axis** | Automatic: the first unit on the left, other units on the right |
 
 ## Controls in the widget
@@ -82,4 +82,18 @@ The widget supports [themes](../themes.md) and [design presets](../design-preset
 
 Built-in design presets: **Chart Card**, **Light Chart**, **Table Below**, **Table Right**, **Mini Chart** (curve only), **Transparent Chart**, **Soft Chart** and **Gradient Chart**. A preset only changes the look, never datapoints, series or the time range.
 
-Three more also switch functions on: **Value Card** (large current value), **Consumption** (first series as consumption from a counter, large sum, buttons Today / Week / Month / Year; sets the range to **This month**) and **Explorer** (time range buttons, paging, zoom, fullscreen). These functions stay on when you apply a design-only preset afterwards.
+Three more also switch functions on: **Value Card** (large current value), **Consumption** (first series as consumption from a counter, large sum, buttons Today / Week / Month / Year; sets the range to **This month**) and **Explorer** (time range buttons, paging, zoom, fullscreen). These functions stay on when you apply a design-only preset afterwards. There are also **State Timeline** (switches the display to the state timeline), **Solid Area** (first series as a smooth curve with a solid fill) and **Year Overview** (one year with 2000 intervals, paging, zoom, fullscreen).
+
+## State timeline
+
+Choose **State timeline** under **Data → Display**: each series becomes a row with a colored block per state, as in Grafana. The tooltip shows from and to, the state and the duration. Suits on/off, presence, windows or text datapoints.
+
+## Texts instead of values
+
+For each series **Texts per value → Set texts** opens a table. Each row assigns a text to a value, e.g. 1 = "at home" and 0 = "away". **Take values from datapoint** fills in the possible values if the datapoint knows them (on/off or a list of values).
+
+The texts appear in the tooltip, the legend and the large value, for curves too. In the state timeline each row also has a color picker. Without own rows the texts of the datapoint are used.
+
+## Long ranges
+
+The history instance has to read many files for a year, so the first load takes a moment. After that the widget keeps the values and only reads the newest ones, also after switching views. For fine details set **Intervals** to up to 10000 and enable **Zoom**; 8760 intervals give one value per hour for a year.

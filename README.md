@@ -348,6 +348,7 @@ It shows a preview first, can write the result into a new project or back up the
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Chart: state timeline with own texts and colors per value, solid area fill, faster loading of long ranges, further design presets (#386)
 - Universal: rotated text, icons and images are no longer cut off (#392)
 - Event calendar: events no longer stay missing until a reload, mainly with large JSON in views opened in dialogs or tabs (#391)
 

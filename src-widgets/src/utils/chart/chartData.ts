@@ -8,6 +8,8 @@ export interface SeriesMeta {
     name: string;
     unit: string;
     boolean: boolean;
+    /** Texts of single values from `common.states` of the object */
+    states?: Record<string, string>;
     /** History instance that records the datapoint, '' if none was found */
     historyInstance: string;
 }
@@ -116,7 +118,8 @@ export function bucketUnit(setting: string | undefined, span: number): BucketUni
 /** Borders of the intervals that cover start..end; the first one begins at or before `start` */
 export function bucketBorders(start: number, end: number, unit: BucketUnit): number[] {
     const borders = [periodStart(start, unit)];
-    while (borders[borders.length - 1] < end && borders.length < 1000) {
+    // a year of hours still fits
+    while (borders[borders.length - 1] < end && borders.length < 10_000) {
         const last = borders[borders.length - 1];
         borders.push(unit === 'hour' ? last + 3_600_000 : periodStart(last, unit, -1));
     }
@@ -173,6 +176,18 @@ function loadDefaultHistory(socket: Connection): Promise<string> {
     return defaultHistory;
 }
 
+/** `common.states` is a map, a list or a `value:text;value:text` string */
+export function objectStates(states: unknown): Record<string, string> | undefined {
+    if (!states) {
+        return undefined;
+    }
+    const entries =
+        typeof states === 'string'
+            ? states.split(';').map(pair => pair.split(':'))
+            : Object.entries(states as Record<string, unknown>);
+    return Object.fromEntries(entries.map(([key, text]) => [String(key).trim(), String(text).trim()]));
+}
+
 /** Name, unit, type and recording history instance of a datapoint */
 export async function loadMeta(socket: Connection, oid: string, language: string): Promise<SeriesMeta> {
     let common: Record<string, any> = {};
@@ -189,6 +204,7 @@ export async function loadMeta(socket: Connection, oid: string, language: string
         name: name || oid.split('.').pop() || oid,
         unit: common.unit || '',
         boolean: common.type === 'boolean',
+        states: objectStates(common.states),
         historyInstance: recording || (await loadDefaultHistory(socket)),
     };
 }
@@ -204,7 +220,7 @@ export async function loadPoints(socket: Connection, oid: string, query: History
         ...(raw
             ? { count: 10_000, limit: 10_000, returnNewestEntries: true }
             : query.step
-              ? { step: query.step, count: Math.ceil((query.end - query.start) / query.step) + 2 }
+              ? { step: query.step, count: (Math.ceil((query.end - query.start) / query.step) + 2) * 4 }
               : { count: query.count }),
         from: false,
         ack: false,
@@ -271,4 +287,72 @@ export function statistics(points: Point[], start: number, current: number | nul
         avg: duration ? area / duration : count ? sum / count : null,
         sum: count ? sum : null,
     };
+}
+
+const STEPS = [
+    ...[1, 2, 5, 10, 15, 20, 30].map(s => s * 1000),
+    ...[1, 2, 3, 4, 5, 6, 10, 15, 20, 30].map(m => m * 60_000),
+    ...[1, 2, 3, 4, 6, 8, 12].map(h => h * 3_600_000),
+    ...[1, 2, 3, 7, 14].map(d => d * 86_400_000),
+];
+
+/** Interval width for about `count` intervals in `span`; fixed widths keep the intervals in place while time moves */
+export function intervalWidth(span: number, count: number): number {
+    const exact = span / Math.max(1, count);
+    return STEPS.find(step => step >= exact) ?? STEPS[STEPS.length - 1];
+}
+
+interface CacheEntry {
+    created: number;
+    start: number;
+    end: number;
+    points: Point[];
+}
+
+/** Aggregated history which was read before, shared by all charts */
+const cache = new Map<string, CacheEntry>();
+/** Values written into the past show up after this time at the latest */
+const CACHE_AGE = 30 * 60_000;
+const CACHE_ENTRIES = 60;
+
+/**
+ * Like loadPoints() with intervals of a fixed width, but only reads what is missing: the history adapter has to go
+ * through all files of the range, which takes long for a year. A past period is read once, of a running one only the
+ * last intervals.
+ */
+export async function loadCached(
+    socket: Connection,
+    oid: string,
+    query: HistoryQuery & { step: number },
+): Promise<Point[]> {
+    const { step } = query;
+    const start = Math.floor(query.start / step) * step;
+    const now = Date.now();
+    // consumption intervals reach into the future; nothing can be read there
+    const end = Math.min(query.end, now);
+    const running = now - end < 60_000;
+    const key = [oid, query.instance, query.aggregate, step, running ? 'now' : `${start}-${end}`].join('|');
+    const found = cache.get(key);
+    const entry = found && now - found.created < CACHE_AGE && found.start <= start && found.end > start ? found : null;
+    if (entry && !running) {
+        return entry.points;
+    }
+    // the last intervals were not complete yet
+    const from = entry ? Math.max(start, (Math.floor(entry.end / step) - 2) * step) : start;
+    const read = await loadPoints(socket, oid, {
+        ...query,
+        start: from,
+        end,
+    });
+    const points = entry
+        ? entry.points
+              .filter(point => point[0] >= start - step && point[0] < from)
+              .concat(read.filter(point => point[0] >= from))
+        : read;
+    cache.delete(key);
+    cache.set(key, { created: entry?.created ?? now, start, end, points });
+    if (cache.size > CACHE_ENTRIES) {
+        cache.delete(cache.keys().next().value!);
+    }
+    return points;
 }

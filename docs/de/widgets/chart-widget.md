@@ -37,7 +37,7 @@ Jede Serie hat eigene Einstellungen:
 | **Farbe** | Leer: die erste Serie nutzt die Akzentfarbe des Themes, weitere Serien davon abgeleitete Farben. Verläufe (`linear-gradient(...)`) sind auch möglich |
 | **Typ** | Linie, glatte Linie, Stufe oder Balken. An/Aus-Datenpunkte werden immer als Stufe gezeichnet |
 | **Linienstärke** | Dicke der Linie |
-| **Farbverlauf** | Fläche unter der Linie bzw. Balken, die nach unten ausblenden; Stärke einstellbar |
+| **Fläche füllen** | Fläche unter der Linie bzw. Balken. **Füllung**: *Farbverlauf* (blendet nach unten aus) oder *Vollflächig* (überall gleich); Deckkraft einstellbar |
 | **Y-Achse** | Automatisch: die erste Einheit links, weitere Einheiten rechts |
 
 ## Bedienung im Widget
@@ -82,4 +82,18 @@ Das Widget unterstützt [Themes](../themes.md) und [Design-Presets](../design-pr
 
 Mitgelieferte Design-Presets: **Chart Card**, **Light Chart**, **Table Below**, **Table Right**, **Mini Chart** (nur Kurve), **Transparent Chart**, **Soft Chart** und **Gradient Chart**. Ein Preset ändert nur das Aussehen, nie Datenpunkte, Serien oder Zeitraum.
 
-Drei weitere schalten zusätzlich Funktionen ein: **Value Card** (großer aktueller Wert), **Consumption** (erste Serie als Verbrauch aus Zählerstand, Summe groß, Buttons Heute / Woche / Monat / Jahr; stellt den Zeitraum auf **Dieser Monat**) und **Explorer** (Zeitraum-Buttons, Blättern, Zoom, Vollbild). Diese Funktionen bleiben eingeschaltet, wenn du danach ein reines Design-Preset anwendest.
+Drei weitere schalten zusätzlich Funktionen ein: **Value Card** (großer aktueller Wert), **Consumption** (erste Serie als Verbrauch aus Zählerstand, Summe groß, Buttons Heute / Woche / Monat / Jahr; stellt den Zeitraum auf **Dieser Monat**) und **Explorer** (Zeitraum-Buttons, Blättern, Zoom, Vollbild). Diese Funktionen bleiben eingeschaltet, wenn du danach ein reines Design-Preset anwendest. Außerdem gibt es **State Timeline** (stellt die Darstellung auf Zustandsleiste), **Solid Area** (erste Serie als glatte Kurve mit vollflächiger Füllung) und **Year Overview** (ein Jahr mit 2000 Intervallen, Blättern, Zoom, Vollbild).
+
+## Zustandsleiste
+
+Unter **Daten → Darstellung** die **Zustandsleiste** wählen: Jede Serie wird eine Zeile mit einem farbigen Block je Zustand, wie in Grafana. Der Tooltip zeigt Von und Bis, den Zustand und die Dauer. Geeignet für An/Aus, Anwesenheit, Fenster oder Text-Datenpunkte.
+
+## Texte statt Werten
+
+Bei jeder Serie öffnet **Texte je Wert → Texte festlegen** eine Tabelle. Jede Zeile ordnet einem Wert einen Text zu, zum Beispiel 1 = „zuhause“ und 0 = „unterwegs“. **Werte aus Datenpunkt übernehmen** trägt die möglichen Werte schon ein, wenn der Datenpunkt sie kennt (An/Aus oder eine Werteliste).
+
+Die Texte erscheinen im Tooltip, in der Legende und beim großen Wert, auch bei Kurven. In der Zustandsleiste hat jede Zeile zusätzlich eine Farbauswahl. Ohne eigene Zeilen gelten die Texte des Datenpunkts.
+
+## Lange Zeiträume
+
+Die History-Instanz muss für ein Jahr viele Dateien lesen, deshalb dauert das erste Laden etwas. Danach merkt sich das Widget die Werte und liest nur noch die neuesten nach, auch nach einem Wechsel der Ansicht. Für feine Details kannst du **Intervalle** auf bis zu 10000 stellen und **Zoom** einschalten; 8760 Intervalle entsprechen bei einem Jahr einem Wert pro Stunde.

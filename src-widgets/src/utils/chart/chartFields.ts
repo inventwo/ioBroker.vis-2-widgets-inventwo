@@ -11,6 +11,7 @@ import {
     slider,
     styleGroup,
 } from '../cardFields';
+import { createValueTextsField } from './ValueTextsField';
 
 export const CHART_TPL = 'tplInventwoWidgetChart';
 export const MAX_SERIES = 20;
@@ -40,6 +41,14 @@ export function createChartDataGroup(): any {
         name: 'attr_group_chart_data',
         label: 'attr_group_chart_data',
         fields: [
+            {
+                name: 'chartKind',
+                type: 'select',
+                options: options('chart_kind', ['curves', 'states']),
+                default: 'curves',
+                label: 'chart_kind',
+                tooltip: 'chart_kind_tooltip',
+            },
             {
                 name: 'range',
                 type: 'select',
@@ -87,16 +96,17 @@ export function createChartDataGroup(): any {
                 default: 'minmax',
                 label: 'chart_aggregate',
                 tooltip: 'chart_aggregate_tooltip',
+                hidden: 'data.chartKind === "states"',
             },
             {
                 name: 'points',
                 type: 'number',
                 min: 10,
-                max: 5000,
+                max: 10_000,
                 default: 400,
                 label: 'chart_points',
                 tooltip: 'chart_points_tooltip',
-                hidden: 'data.aggregate === "none"',
+                hidden: 'data.aggregate === "none" || data.chartKind === "states"',
             },
             {
                 name: 'consumptionInterval',
@@ -105,6 +115,7 @@ export function createChartDataGroup(): any {
                 default: 'auto',
                 label: 'chart_consumption_interval',
                 tooltip: 'chart_consumption_interval_tooltip',
+                hidden: 'data.chartKind === "states"',
             },
             checkbox('liveUpdate', 'chart_live_update', true, { tooltip: 'chart_live_update_tooltip' }),
             {
@@ -131,64 +142,80 @@ export function createChartDataGroup(): any {
 /** One entry per line of the chart */
 export function createChartSeriesGroup(): any {
     const isBar = 'data["seriesType" + index] === "bar"';
+    const states = 'data.chartKind === "states"';
     return {
         name: 'seriesCount',
         indexFrom: 1,
         indexTo: 'seriesCount',
         label: 'attr_group_chart_series',
-        fields: [
-            { name: 'seriesOid', type: 'id', label: 'chart_series_oid' },
-            { name: 'seriesName', type: 'text', label: 'chart_series_name', tooltip: 'chart_series_name_tooltip' },
-            {
-                name: 'seriesMode',
-                type: 'select',
-                options: options('chart_mode', ['values', 'consumption']),
-                default: 'values',
-                label: 'chart_series_mode',
-                tooltip: 'chart_series_mode_tooltip',
-            },
-            color('seriesColor', 'chart_series_color', undefined, { tooltip: 'chart_series_color_tooltip' }),
-            {
-                name: 'seriesType',
-                type: 'select',
-                options: options('chart_type', ['line', 'smooth', 'step', 'bar']),
-                default: 'line',
-                label: 'chart_series_type',
-            },
-            {
-                name: 'seriesWidth',
-                type: 'slider',
-                min: 0.5,
-                max: 8,
-                step: 0.5,
-                default: 2,
-                label: 'chart_series_width',
-                hidden: isBar,
-            },
-            checkbox('seriesFill', 'chart_series_fill', true, { tooltip: 'chart_series_fill_tooltip' }),
-            slider('seriesFillOpacity', 'chart_series_fill_opacity', 0, 100, 35, {
-                hidden: '!data["seriesFill" + index]',
-            }),
-            {
-                name: 'seriesAxis',
-                type: 'select',
-                options: options('chart_axis', ['auto', 'left', 'right']),
-                default: 'auto',
-                label: 'chart_series_axis',
-                tooltip: 'chart_series_axis_tooltip',
-            },
-            { name: 'seriesUnit', type: 'text', label: 'chart_series_unit', tooltip: 'chart_series_unit_tooltip' },
-            checkbox('seriesMinMax', 'chart_series_min_max', false),
-            {
-                name: 'seriesAboveValue',
-                type: 'number',
-                label: 'chart_series_above',
-                tooltip: 'chart_series_above_tooltip',
-            },
-            color('seriesAboveColor', 'chart_series_above_color'),
-            { name: 'seriesBelowValue', type: 'number', label: 'chart_series_below' },
-            color('seriesBelowColor', 'chart_series_below_color'),
-        ],
+        fields: (
+            [
+                { name: 'seriesOid', type: 'id', label: 'chart_series_oid' },
+                { name: 'seriesName', type: 'text', label: 'chart_series_name', tooltip: 'chart_series_name_tooltip' },
+                {
+                    name: 'seriesMode',
+                    type: 'select',
+                    options: options('chart_mode', ['values', 'consumption']),
+                    default: 'values',
+                    label: 'chart_series_mode',
+                    tooltip: 'chart_series_mode_tooltip',
+                },
+                color('seriesColor', 'chart_series_color', undefined, { tooltip: 'chart_series_color_tooltip' }),
+                createValueTextsField(),
+                {
+                    name: 'seriesType',
+                    type: 'select',
+                    options: options('chart_type', ['line', 'smooth', 'step', 'bar']),
+                    default: 'line',
+                    label: 'chart_series_type',
+                },
+                {
+                    name: 'seriesWidth',
+                    type: 'slider',
+                    min: 0.5,
+                    max: 8,
+                    step: 0.5,
+                    default: 2,
+                    label: 'chart_series_width',
+                    hidden: isBar,
+                },
+                checkbox('seriesFill', 'chart_series_filled', true, { tooltip: 'chart_series_filled_tooltip' }),
+                {
+                    name: 'seriesFillStyle',
+                    type: 'select',
+                    options: options('chart_fill', ['gradient', 'solid']),
+                    default: 'gradient',
+                    label: 'chart_series_fill_style',
+                    hidden: '!data["seriesFill" + index]',
+                },
+                slider('seriesFillOpacity', 'chart_series_fill_strength', 0, 100, 35, {
+                    hidden: '!data["seriesFill" + index]',
+                }),
+                {
+                    name: 'seriesAxis',
+                    type: 'select',
+                    options: options('chart_axis', ['auto', 'left', 'right']),
+                    default: 'auto',
+                    label: 'chart_series_axis',
+                    tooltip: 'chart_series_axis_tooltip',
+                },
+                { name: 'seriesUnit', type: 'text', label: 'chart_series_unit', tooltip: 'chart_series_unit_tooltip' },
+                checkbox('seriesMinMax', 'chart_series_min_max', false),
+                {
+                    name: 'seriesAboveValue',
+                    type: 'number',
+                    label: 'chart_series_above',
+                    tooltip: 'chart_series_above_tooltip',
+                },
+                color('seriesAboveColor', 'chart_series_above_color'),
+                { name: 'seriesBelowValue', type: 'number', label: 'chart_series_below' },
+                color('seriesBelowColor', 'chart_series_below_color'),
+            ] as Field[]
+        ).map(field =>
+            ['seriesOid', 'seriesName', 'seriesColor', 'seriesTexts'].includes(field.name)
+                ? field
+                : { ...field, hidden: field.hidden ? `${states} || (${field.hidden})` : states },
+        ),
     };
 }
 

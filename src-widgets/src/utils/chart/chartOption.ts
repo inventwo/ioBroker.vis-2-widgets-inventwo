@@ -1,16 +1,21 @@
 /** Builds the ECharts option of the Chart widget */
 import { withAlpha, type ParsedColor } from './chartColors';
 import { valueAt, type Point } from './chartData';
+import { valueKey, type ValueTexts } from './chartStates';
 
 export interface ChartSeries {
     name: string;
     unit: string;
+    /** Texts shown instead of single values */
+    texts: ValueTexts;
     color: ParsedColor;
     type: 'line' | 'smooth' | 'step' | 'bar';
     width: number;
     fill: boolean;
     /** 0..1 */
     fillOpacity: number;
+    /** Fill with one opacity everywhere instead of fading out downwards */
+    fillSolid: boolean;
     axis: 'left' | 'right';
     points: Point[];
     /** Mark the highest and lowest value */
@@ -295,12 +300,13 @@ export function buildOption(
                 const ts = Number(params[0]?.axisValue);
                 const rows = series.map(s => {
                     const value = valueAt(s.points, ts);
+                    const own = value === null ? undefined : s.texts[valueKey(value) ?? '']?.text;
                     const unit = value === null || !s.unit ? '' : ` ${escapeHtml(s.unit)}`;
                     return (
                         `<div style="display:flex;align-items:center;gap:6px">` +
                         `<span style="width:8px;height:8px;border-radius:50%;background:${s.color.solid}"></span>` +
                         `<span style="flex:1">${escapeHtml(s.name)}</span>` +
-                        `<b style="margin-left:10px">${format.value(value)}${unit}</b></div>`
+                        `<b style="margin-left:10px">${own !== undefined ? escapeHtml(own) : format.value(value) + unit}</b></div>`
                     );
                 });
                 return `<div style="margin-bottom:2px">${format.time(ts)}</div>${rows.join('')}`;
@@ -319,10 +325,22 @@ export function buildOption(
                     yAxisIndex,
                     data: s.points,
                     barMaxWidth: 40,
+                    // thousands of bars, e.g. the hours of a year
+                    large: s.points.length > 1000,
+                    largeThreshold: 1000,
                     ...extras,
                     itemStyle: {
                         // the stronger the gradient, the more the bars fade out downwards
-                        ...(mapped ? {} : { color: s.fill ? fading(s.color.solid, 1, 1 - s.fillOpacity) : color }),
+                        ...(mapped
+                            ? {}
+                            : {
+                                  color:
+                                      s.points.length > 1000
+                                          ? s.color.solid
+                                          : s.fill && !s.fillSolid
+                                            ? fading(s.color.solid, 1, 1 - s.fillOpacity)
+                                            : color,
+                              }),
                         borderRadius: [2, 2, 0, 0],
                     },
                 };
@@ -338,10 +356,16 @@ export function buildOption(
                 step: s.type === 'step' ? 'end' : false,
                 showSymbol: false,
                 connectNulls: false,
+                // draws only the extremes of each pixel column if there are more points than pixels
+                sampling: s.type === 'step' ? undefined : 'minmax',
                 ...extras,
                 lineStyle: mapped ? { width: s.width } : { color, width: s.width },
                 itemStyle: mapped ? {} : { color: s.color.solid },
-                areaStyle: s.fill ? { color: fading(s.color.solid, s.fillOpacity), opacity: 1 } : undefined,
+                areaStyle: !s.fill
+                    ? undefined
+                    : s.fillSolid
+                      ? { color, opacity: s.fillOpacity }
+                      : { color: fading(s.color.solid, s.fillOpacity), opacity: 1 },
                 emphasis: { disabled: true },
             };
         }),

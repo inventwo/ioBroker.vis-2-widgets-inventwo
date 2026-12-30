@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import React from 'react';
 
 import type { SeriesStats } from './chartData';
+import { valueKey, type ValueTexts } from './chartStates';
 
 export interface LegendEntry {
     index: number;
@@ -11,6 +12,10 @@ export interface LegendEntry {
     color: string;
     hidden: boolean;
     stats: SeriesStats;
+    /** Texts shown instead of single values */
+    texts: ValueTexts;
+    /** Current state of the timeline, shown instead of a value */
+    state?: string;
 }
 
 export type StatKey = keyof SeriesStats;
@@ -29,7 +34,13 @@ interface ChartLegendProps {
     onToggle: (index: number) => void;
 }
 
-function withUnit(entry: LegendEntry, value: number | null, format: (value: number | null) => string): string {
+function withUnit(entry: LegendEntry, key: StatKey, format: (value: number | null) => string): string {
+    const value = entry.stats[key];
+    // an average or a sum of texts would be meaningless
+    const own = value === null || key === 'avg' || key === 'sum' ? undefined : entry.texts[valueKey(value) ?? '']?.text;
+    if (own !== undefined) {
+        return own;
+    }
     return value === null || !entry.unit ? format(value) : `${format(value)} ${entry.unit}`;
 }
 
@@ -89,7 +100,7 @@ export default function ChartLegend(props: ChartLegendProps): React.JSX.Element 
                                         key={column.key}
                                         style={{ ...cell, fontVariantNumeric: 'tabular-nums' }}
                                     >
-                                        {withUnit(entry, entry.stats[column.key], format)}
+                                        {withUnit(entry, column.key, format)}
                                     </td>
                                 ))}
                             </tr>
@@ -123,7 +134,7 @@ export default function ChartLegend(props: ChartLegendProps): React.JSX.Element 
                         <Marker color={entry.color} />
                         <span>{entry.name}</span>
                         {props.showValue && (
-                            <span style={{ fontWeight: 600 }}>{withUnit(entry, entry.stats.current, format)}</span>
+                            <span style={{ fontWeight: 600 }}>{entry.state ?? withUnit(entry, 'current', format)}</span>
                         )}
                     </Box>
                 );
